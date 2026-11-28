@@ -417,7 +417,7 @@ API «популярных запросов» отдаёт данные **тол
 | OAuth scope `webmaster:verify` | право `COMMON` в Вебмастере: `hosts`, `diagnostics`, `sitemaps`, `search-queries`, `indexing` | есть |
 | Права в Метрике на счётчик 106746549 | запись целей (нужны вместе со scope) | владелец |
 | Вебмастер `https:godspace.github.io:443` | запросы, обход, диагностика | подтверждён, владелец |
-| Google Search Console API | показы/клики/CTR Google, отправка `sitemap` из скрипта | ключа нет |
+| Google Search Console API | показы/клики/CTR/позиции Google, sitemap, инспекция — `tools/gsc_fetch.py` | ключа нет; скрипт готов, нужен `google-auth` (§12.5) |
 | Bing Webmaster API | данные Bing (90 визитов за 90 дней) | ключа нет |
 
 `login:*` не нужны: `user_id` для Вебмастера берётся из `GET /v4/user/`. API переобхода у Вебмастера нет вообще (`/reindex/pages`, `/indexing/recrawl*` → 404), «Запросить переобход» и «Проверить URL» в GSC остаются ручными.
@@ -425,6 +425,32 @@ API «популярных запросов» отдаёт данные **тол
 При перевыпуске токена выдать все три scope разом (`metrika:read`, `metrika:write`, `webmaster:verify`), иначе отвалится уже работающее. Файл — `.secrets/yandex.txt`, одна строка без кавычек.
 
 Цели тренажёров уже созданы через API (ID — §12.3). Ручное создание (если понадобится пересоздать): Метрика → Настройки → Цели → «JavaScript-событие», идентификатор = имя события. В Management API это `type: "action"`; `javascript`/`js`/`event` — 400. Проверка цифр: `GET https://api-metrika.yandex.net/stat/v1/data?ids=106746549&metrics=ym:s:goal706308243reaches&date1=…&date2=…`.
+
+### 12.5 Google Search Console API
+
+Зачем: Метрика и Вебмастер не показывают данные Google. Через GSC API доступны запросы, страницы, клики/показы/CTR/позиция, состояние sitemap и инспекция URL. Скрипт — `tools/gsc_fetch.py` (зависимость `google-auth`, ставится один раз: `python -m pip install google-auth`).
+
+Что нельзя через API (только UI): «Проверить URL → Запрос индексирования».
+
+Подготовка (один раз, подробные шаги — в журнале задачи):
+
+1. Google Cloud → создать проект, включить **Google Search Console API**.
+2. `IAM и администрирование → Сервисные аккаунты → Создать` → ключ `JSON` → сохранить как `.secrets/google.json`.
+3. GSC → ресурс → `Настройки → Пользователи и разрешения` → добавить `client_email` из JSON с правом «Полный».
+4. `.secrets/google_site.txt` — одна строка, ровно `siteUrl` из GSC (`sc-domain:godspace.github.io` или `https://godspace.github.io/math-6-grade/`). Проверка: `python -X utf8 tools/gsc_fetch.py --sites`.
+
+Режимы:
+
+| Команда | Что делает |
+| --- | --- |
+| `--sites` | список ресурсов и уровень прав (проверка доступа) |
+| (без флагов) / `--days 90` | запросы за период → `_reports/gsc_query_<дата>.csv` + `.json` |
+| `--dims query,page` / `--dims page` | другие разрезы, шапка CSV на русском |
+| `--sitemaps` | статус sitemap: чтение, ошибки, число URL |
+| `--submit <URL>` | отправить sitemap (нужно право «Полный») |
+| `--inspect <URL>` | вердикт индексации, robots.txt, canonical у Google |
+
+Особенности: `siteUrl` в пути запроса кодируется целиком; данные отстают на ~2 дня (`--lag 2` по умолчанию); без `--start/--end` период = `--days` дней, `--limit` по умолчанию 100 строк.
 
 ## 13. Отдельная задача для `vpr-math-6` (не делать в этом репозитории)
 
