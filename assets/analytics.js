@@ -87,9 +87,29 @@ window.MissionStore = {
     }
 };
 
+// --- Метрика: конверсии тренажёров (SEO_PLAN.md §12.3) ---
+// Пока цели в счётчике нет, reachGoal просто игнорируется, а params работает сразу:
+// в отчётах это измерение «Параметры визитов» (mg6Goal / mg6Trainer).
+const METRIKA_COUNTER_ID = 106746549;
+
+function sendGoalToMetrica(goal, params) {
+    if (typeof window.ym !== 'function') return;
+    const data = { mg6Goal: String(goal) };
+    if (params && typeof params.trainer === 'string' && params.trainer) {
+        data.mg6Trainer = params.trainer;
+    }
+    try {
+        window.ym(METRIKA_COUNTER_ID, 'params', data);
+        window.ym(METRIKA_COUNTER_ID, 'reachGoal', goal);
+    } catch (err) {
+        console.warn('[trackGoal] отправка в Метрику не удалась:', err && err.message);
+    }
+}
+
 // Единая точка записи событий прогресса: страницы зовут window.trackGoal(...)
 window.trackGoal = function (goal, params) {
     if (window.MissionStore) window.MissionStore.record(goal, params || {});
+    sendGoalToMetrica(goal, params || {});
 };
 
 // --- Глобальная система наград и лутбоксов (Adv.Cake) ---
