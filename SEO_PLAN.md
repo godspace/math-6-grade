@@ -463,12 +463,20 @@ API «популярных запросов» отдаёт данные **тол
 | `Просканирована, но не проиндексирована` | 2 | `trainers/vpr/index.html`, `equations_construct.html` |
 | `Страница является копией` | 1 | главная (см. п. 2) |
 
-Корневая причина массового «URL неизвестен Google» — **карта сайта не скачивалась**: `--sitemaps` отдавал `isPending: true`, `lastSubmitted 2026-09-30`, `0 URL`, ошибок нет. При этом сам файл корректен (`urlset`, 43 `<loc>`, `application/xml`, `robots.txt` со строкой `Sitemap:`). Лечение — переотправка: `python -X utf8 tools/gsc_fetch.py --submit https://godspace.github.io/math-6-grade/sitemap.xml` (выполнено 2026-11-28), повторная проверка `--sitemaps` через 3–7 дней.
+Корневая причина массового «URL неизвестен Google» — **карта сайта не скачивалась**: `--sitemaps` отдавал `isPending: true`, `lastSubmitted 2026-09-30`, `0 URL`, ошибок нет. При этом сам файл корректен (`urlset`, 43 `<loc>` на момент проверки, `application/xml`), а `robots.txt` хоста `https://godspace.github.io/robots.txt` (роботы читают только корневой, файл внутри `math-6-grade/` им не виден) уже перечисляет нашу карту — то есть путь обнаружения был, но карту Google так и не забрал. Лечение — переотправка: `python -X utf8 tools/gsc_fetch.py --submit https://godspace.github.io/math-6-grade/sitemap.xml` (выполнено 2026-11-28), повторная проверка `--sitemaps` через 3–7 дней.
 
 Две правки по итогам:
 
 1. Из карты убран `index.html` (дубль главной, «URL неизвестен Google»): осталось 42 записи, единственный адрес главной — `/` (со слэшем). Аудит от этого не меняется: запись `/` в `sitemap_entries()` всё равно даёт `index.html`.
-2. Главная помечена Google как копия: `googleCanonical = https://godspace.github.io/`, `userCanonical = …/math-6-grade/`. На странице `canonical` верный, т.е. Google сам выбрал родительский домен. Причина — страница-заглушка `https://godspace.github.io/` (мета-редирект «Математика 6 класс — загрузка тренажеров», ~560 Б): контента нет, но URL «старше» и короче. Правка **в другом репозитории** (`godspace.github.io`): в заглушку добавить `<link rel="canonical" href="https://godspace.github.io/math-6-grade/">` (или заменить мета-редирект на `301`, если появится сервер), тогда дублем станет заглушка, а не витрина. До этой правки запрос индексирования главной бесполезен.
+2. Главная помечена Google как копия: `googleCanonical = https://godspace.github.io/`, `userCanonical = …/math-6-grade/` (подтверждено `--inspect`: «Duplicate, Google chose different canonical than user»). Причина — заглушка в **другом репозитории** `godspace.github.io`, проверено 2026-11-28: в `https://godspace.github.io/` нет ни `canonical`, ни `robots`, только мета-редирект:
+
+   ```html
+   <meta http-equiv="refresh" content="0; url=https://godspace.github.io/math-6-grade/">
+   <title>Математика 6 класс</title>
+   ```
+
+   Google считает мета-редирект «временным» и оставляет заглушку канонической. Правка там же: в `<head>` после `refresh` добавить `<link rel="canonical" href="https://godspace.github.io/math-6-grade/">` — тогда дублем станет заглушка, а витрина освободится. Пока правки нет, запрашивать индексирование главной смысла нет.
+
 
 Побочное наблюдение: у части проиндексированных страниц `userCanonical` в ответе API пустой, поэтому сравнение `googleCanonical != userCanonical` даёт ложные срабатывания (7 из 13 `PASS`). Сравнение годится только как «googleCanonical указывает на этот же адрес» — на главной он указывает на другой URL.
 
