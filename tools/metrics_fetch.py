@@ -175,13 +175,42 @@ def fetch_metrika(token: str, date1: str, date2: str) -> None:
         print(f"  {path.name}: строк {len(rows)}", flush=True)
 
 
-QUERY_TITLES = {
-    "TOTAL_SHOWS": "Показы",
-    "TOTAL_CLICKS": "Клики",
-    "AVG_SHOW_POSITION": "Ср. позиция показа",
-    "AVG_CLICK_POSITION": "Ср. позиция клика",
-}
-QUERY_INDICATORS = ",".join(QUERY_TITLES)
+QUERY_INDICATORS = ["TOTAL_SHOWS", "TOTAL_CLICKS", "AVG_SHOW_POSITION", "AVG_CLICK_POSITION"]
+
+
+def week_windows(date1: str, date2: str) -> list[tuple[str, str]]:
+    """Вебмастер отдаёт запросы окнами не длиннее недели — режем период на недели."""
+    start = dt.date.fromisoformat(date1)
+    end = dt.date.fromisoformat(date2)
+    windows = []
+    while end >= start:
+        begin = max(start, end - dt.timedelta(days=6))
+        windows.append((begin.isoformat(), end.isoformat()))
+        end = begin - dt.timedelta(days=1)
+    return windows
+
+
+def query_week(url: str, headers: dict, begin: str, end: str) -> list[dict]:
+    """Все запросы одного недельного окна (с постраничной догрузкой)."""
+    items, limit = [], 500
+    while True:
+        resp = get(
+            url,
+            headers,
+            order_by="TOTAL_SHOWS",
+            query_indicator=QUERY_INDICATORS,
+            device_type_indicator="ALL",
+            date_from=begin,
+            date_to=end,
+            limit=limit,
+            offset=len(items),
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"{resp.status_code} {api_error(resp)}")
+        page = resp.json().get("queries", [])
+        items += page
+        if len(page) < limit:
+            return items
 
 
 def webmaster_headers(token: str) -> dict:
@@ -205,38 +234,67 @@ def fetch_webmaster(token: str, date1: str, date2: str) -> None:
     headers = webmaster_headers(token)
     url = f"{WEBMASTER}/user/{uid}/hosts/{HOST_ID}/search-queries/popular"
 
-    rows, limit = [], 500
-    while True:
-        resp = get(
-            url,
-            headers,
-            order_by="TOTAL_SHOWS",
-            query_indicator=QUERY_INDICATORS,
-            device_type_indicator="ALL",
-            date_from=date1,
-            date_to=date2,
-            limit=limit,
-            offset=len(rows),
+    windows = week_windows(date1, date2)
+    agg: dict[str, dict] = {}
+    week_rows = []
+    for begin, end in windows:
+        try:
+            items = query_week(url, headers, begin, end)
+        except RuntimeError as err:
+            print(f"  запросы {begin}..{end}: {err}", flush=True)
+            if "403" in str(err):
+                print("  → в приложении OAuth не хватает доступа Вебмастера (scope COMMON)", flush=True)
+                return
+            continue
+        shows = clicks = 0.0
+        for item in items:
+            text = (item.get("query_text") or "").strip().lower()
+            if not text:
+                continue
+            ind = item.get("indicators") or {}
+            cur = agg.setdefault(
+                text,
+                {"shows": 0.0, "clicks": 0.0, "pos_show": 0.0, "pos_click": 0.0},
+            )
+            w_shows = float(ind.get("TOTAL_SHOWS") or 0)
+            w_clicks = float(ind.get("TOTAL_CLICKS") or 0)
+            cur["shows"] += w_shows
+            cur["clicks"] += w_clicks
+            cur["pos_show"] += float(ind.get("AVG_SHOW_POSITION") or 0) * w_shows
+            cur["pos_click"] += float(ind.get("AVG_CLICK_POSITION") or 0) * w_clicks
+            shows += w_shows
+            clicks += w_clicks
+        week_rows.append([f"{begin}..{end}", len(items), int(shows), int(clicks)])
+
+    rows = []
+    for text, cur in agg.items():
+        shows, clicks = cur["shows"], cur["clicks"]
+        rows.append(
+            [
+                text,
+                int(shows),
+                int(clicks),
+                round(clicks / shows * 100, 1) if shows else 0,
+                round(cur["pos_show"] / shows, 1) if shows else None,
+                round(cur["pos_click"] / clicks, 1) if clicks else None,
+            ]
         )
-        if resp.status_code == 403:
-            print(f"  запросы: 403 {api_error(resp)}", flush=True)
-            print("  → в приложении OAuth не хватает доступа Вебмастера (scope COMMON)", flush=True)
-            return
-        if resp.status_code != 200:
-            print(f"  запросы: {resp.status_code} {api_error(resp)}", flush=True)
-            return
-        data = resp.json()
-        for item in data.get("queries", []):
-            ind = item.get("indicators", {})
-            rows.append([item.get("query_text", "")] + [ind.get(k) for k in QUERY_TITLES])
-        if len(data.get("queries", [])) < limit:
-            break
+    rows.sort(key=lambda row: (-row[1], -row[2], row[0]))
     path = write_csv(
         "webmaster_queries.csv",
-        ["Запрос"] + list(QUERY_TITLES.values()),
+        ["Запрос", "Показы", "Клики", "CTR, %", "Ср. позиция показа", "Ср. позиция клика"],
         rows,
     )
     print(f"  {path.name}: строк {len(rows)}", flush=True)
+    path = write_csv(
+        "webmaster_queries_weeks.csv",
+        ["Неделя", "Запросов", "Показы", "Клики"],
+        week_rows,
+    )
+    live = [row for row in week_rows if row[1]]
+    print(f"  {path.name}: строк {len(week_rows)}, недель с данными {len(live)}", flush=True)
+    if live:
+        print(f"  последняя неделя с данными: {live[0][0]}", flush=True)
 
     resp = get(
         f"{WEBMASTER}/user/{uid}/hosts/{HOST_ID}/indexing/history/",
