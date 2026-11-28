@@ -386,10 +386,21 @@ API «популярных запросов» отдаёт данные **тол
 
 До 2026-11-28 конверсии тренажёров не считались вообще: `trackGoal` в `assets/analytics.js` только писал в `localStorage` (`MissionStore`), вызовов `reachGoal` в проекте не было ни одного. Теперь `trackGoal` дублирует событие в счётчик 106746549 двумя способами:
 
-- `ym(id, 'reachGoal', goal)` — точный счёт конверсий; даёт цифры только после создания цели с **точно таким же** идентификатором в счётчике, до этого вызов молча игнорируется (ошибки в консоли нет).
+- `ym(id, 'reachGoal', goal)` — точный счёт конверсий; работает только при наличии цели с **точно таким же** идентификатором: без цели вызов молча игнорируется (ошибки в консоли нет). С 2026-11-28 цели созданы — см. ниже.
 - `ym(id, 'params', {mg6Goal, mg6Trainer})` — «Параметры визитов», начинает работать сразу, без целей. Ограничение: Метрика хранит **последние** переданные параметры визита, поэтому таблица показывает последнее событие визита, а не все подряд; количественный счёт («сколько задач решено») возможен только через цели.
 
-События (уже вызываются страницами): `trainer_started`, `task_solved`, `reward_shown` (лутбокс), `course_finished` (финальный экран). Цели в счётчике — тип «JavaScript-событие», идентификаторы ровно как выше; создать либо в UI, либо через `POST /management/v1/counter/106746549/goal` (нужен scope `metrika:write`, у токена только на чтение).
+События (уже вызываются страницами): `trainer_started`, `task_solved`, `reward_shown` (лутбокс), `course_finished` (финальный экран). Цели в счётчике **созданы 2026-11-28** через `POST /management/v1/counter/106746549/goals`:
+
+| идентификатор | ID цели |
+| --- | --- |
+| `trainer_started` | 706308224 |
+| `task_solved` | 706308243 |
+| `reward_shown` | 706308251 |
+| `course_finished` | 706308266 |
+
+Тело запроса: `{"goal":{"name":"…","type":"action","conditions":[{"type":"exact","url":"<идентификатор>"}]}}`. В Management API «JavaScript-событие» кодируется типом **`action`**; значения `javascript`, `js`, `event`, `js_event`, `custom_event` дают `400 Could not read JSON` (колонка = значение `type`). Удаление — `DELETE /management/v1/counter/106746549/goal/<id>` (путь `/goals/<id>` → 404). Остальные валидные типы: `url`, `button`, `file`, `email`, `payment_system`, `messenger`, `number`, `step`, `form`.
+
+В отчётах: `ym:s:goal<id>reaches`, `ym:s:goal<id>visits`, `ym:s:goal<id>conversionRate` — суффикс строго строчными, `…Reaches` → `400 Incorrectly specified metric`.
 
 Первый замер после появления данных: отчёт по измерению «Параметры визитов» (`mg6Goal`, `mg6Trainer`) с метрикой `ym:s:visits`; если `mg6Goal = course_finished` пусто при живых визитах на тренажёрах — смотреть консоль страницы на `[trackGoal] отправка в Метрику не удалась`.
 
@@ -400,7 +411,7 @@ API «популярных запросов» отдаёт данные **тол
 | Доступ | Зачем нужен | Состояние |
 | --- | --- | --- |
 | OAuth scope `metrika:read` | отчёты Метрики (`/stat/v1/data`), чтение целей | есть |
-| OAuth scope `metrika:write` | создание целей тренажёров | **нет**: валидное тело → `403 Access Denied` |
+| OAuth scope `metrika:write` | создание/удаление целей тренажёров | есть, добавлен 2026-11-28 |
 | OAuth scope `webmaster:verify` | право `COMMON` в Вебмастере: `hosts`, `diagnostics`, `sitemaps`, `search-queries`, `indexing` | есть |
 | Права в Метрике на счётчик 106746549 | запись целей (нужны вместе со scope) | владелец |
 | Вебмастер `https:godspace.github.io:443` | запросы, обход, диагностика | подтверждён, владелец |
@@ -411,7 +422,7 @@ API «популярных запросов» отдаёт данные **тол
 
 При перевыпуске токена выдать все три scope разом (`metrika:read`, `metrika:write`, `webmaster:verify`), иначе отвалится уже работающее. Файл — `.secrets/yandex.txt`, одна строка без кавычек.
 
-Цели тренажёров (Метрика → Настройки → Цели → «JavaScript-событие», идентификаторы `trainer_started`, `task_solved`, `reward_shown`, `course_finished`): тип цели в Management API — не `javascript` (400 на схеме); валидный enum включает `action`, точное значение для JS-события подобрать при появлении `metrika:write`.
+Цели тренажёров уже созданы через API (ID — §12.3). Ручное создание (если понадобится пересоздать): Метрика → Настройки → Цели → «JavaScript-событие», идентификатор = имя события. В Management API это `type: "action"`; `javascript`/`js`/`event` — 400. Проверка цифр: `GET https://api-metrika.yandex.net/stat/v1/data?ids=106746549&metrics=ym:s:goal706308243reaches&date1=…&date2=…`.
 
 ## 13. Отдельная задача для `vpr-math-6` (не делать в этом репозитории)
 
