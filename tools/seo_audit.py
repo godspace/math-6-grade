@@ -46,7 +46,7 @@ SKIP_DIRS = {"tests", "tools", "assets", "node_modules", ".git", ".vscode"}
 SKIP_FILES = {"head-snippet.html"}
 SKIP_RE = re.compile(r"^(google[0-9a-f]+\.html|yandex_[0-9a-f]+\.html)$", re.IGNORECASE)
 # Служебные страницы: обязателен только title, остальное — WARN, а не ERR.
-SERVICE = {"privacy.html"}
+SERVICE = {"privacy.html", "trainers/equations/construct/teacher.html"}
 
 # Пороги (символы/слова). Ниже — только эвристика «как у нормальных страниц».
 TITLE_MIN, TITLE_MAX = 30, 70
@@ -472,7 +472,9 @@ def main() -> int:
 
     sm = sitemap_entries()
     sm_rel = {p for p in sm if not p.startswith("http")}
-    sm_missing = sorted(set(all_pages) - sm_rel - {"index.html"})
+    # noindex-страницы (ключи ответов и т.п.) в карту не кладём — и не требуем их там.
+    noindex_pages = {r["page"] for r in rows if any(c == "noindex" for _, c, _ in r["issues"])}
+    sm_missing = sorted(set(all_pages) - sm_rel - {"index.html"} - noindex_pages)
     sm_extra = sorted(p for p in sm if p.startswith("http") or p not in set(all_pages))
 
     errs = sum(1 for r in rows for lvl, _, _ in r["issues"] if lvl == "ERR")
