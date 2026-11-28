@@ -186,7 +186,9 @@ def cmd_sitemaps(args, token: str) -> int:
         return 0
     for item in items:
         submitted = (item.get("contents") or [{}])[0].get("submitted", 0)
-        print(f"{item.get('path')} | прочитан: {item.get('lastDownloaded', '-')} | "
+        pending = "да" if item.get("isPending") else "нет"
+        print(f"{item.get('path')} | отправлен: {item.get('lastSubmitted', '-')} | "
+              f"прочитан: {item.get('lastDownloaded', '-')} | ожидает обхода: {pending} | "
               f"ошибки: {item.get('errors', 0)} | предупреждения: {item.get('warnings', 0)} | "
               f"URL в файле: {submitted}")
     return 0
