@@ -103,10 +103,51 @@
     sidebarToggle.addEventListener('click', toggleSidebar);
     sidebarOverlay.addEventListener('click', toggleSidebar);
 
+    // S10: диалог «Поделиться» — QR-код для скана с экрана и копирование ссылки
+    const shareDialog = document.getElementById('share-dialog');
+    const shareCopyBtn = document.getElementById('share-copy');
+
+    function copyShareLink() {
+        // Копируем canonical, а не location.href: иначе в пересланную ссылку утекут ?utm и #якоря
+        const canonical = document.querySelector('link[rel="canonical"]');
+        const url = canonical ? canonical.href : location.origin + location.pathname;
+        const done = () => {
+            if (!shareCopyBtn) return;
+            shareCopyBtn.textContent = '✓ Ссылка скопирована';
+            setTimeout(() => { shareCopyBtn.textContent = '📋 Скопировать ссылку'; }, 2000);
+        };
+        const fail = () => {
+            // Clipboard API нет или доступ запрещён — выделяем адрес, чтобы скопировать вручную
+            const target = document.getElementById('share-url');
+            const selection = window.getSelection ? window.getSelection() : null;
+            if (target && selection) {
+                const range = document.createRange();
+                range.selectNodeContents(target);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+            if (shareCopyBtn) shareCopyBtn.textContent = 'Выделите адрес и скопируйте';
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done, fail);
+        } else {
+            fail();
+        }
+    }
+
+    if (shareDialog) {
+        // Клик по затемнению вокруг карточки закрывает диалог (Esc браузер делает сам)
+        shareDialog.addEventListener('click', (e) => {
+            if (e.target === shareDialog) shareDialog.close();
+        });
+    }
+
     // Кнопки панели и HUD: разметка хранит только data-action, обработчики навешиваются здесь
     document.querySelectorAll('[data-action]').forEach((btn) => {
         btn.addEventListener('click', () => {
             switch (btn.dataset.action) {
+                case 'share': if (shareDialog) shareDialog.showModal(); break;
+                case 'copy-link': copyShareLink(); break;
                 case 'reset-view': resetView(); break;
                 case 'clear-all': clearAll(); break;
                 case 'nudge': nudgeSelected(Number(btn.dataset.dx), Number(btn.dataset.dy)); break;

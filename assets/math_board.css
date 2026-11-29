@@ -801,3 +801,71 @@
             font-family: 'Cambria Math', 'Times New Roman', serif;
             pointer-events: none;
         }
+
+        /* S10: «Поделиться» — кнопка в палитре и диалог с QR-кодом доски */
+        .btn-share {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            border: 1px solid #c7d2fe;
+        }
+        .btn-share:hover { background: #e0e7ff; color: #4338ca; }
+
+        .share-dialog {
+            box-sizing: border-box;
+            width: min(92vw, 380px);
+            max-width: none;
+            margin: auto;
+            padding: 24px 22px;
+            border: none;
+            border-radius: 16px;
+            background: #fff;
+            color: var(--text-color);
+            text-align: center;
+            box-shadow: var(--shadow-floating);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .share-dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+        .share-dialog h2 { margin: 0 0 6px; font-size: 1.1rem; line-height: 1.3; }
+        .share-dialog-hint { margin: 0 0 14px; font-size: 0.85rem; line-height: 1.4; color: #64748b; }
+
+        /* 45 модулей с тихой зоной × 7px = 315px: модуль ложится на целый пиксель,
+           край не мылится даже на проекторе */
+        .share-qr {
+            display: block;
+            width: 315px;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto;
+            border-radius: 6px;
+            background: #fff;
+        }
+        .share-url {
+            margin: 12px 0 16px;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #64748b;
+            overflow-wrap: anywhere;
+        }
+        .share-dialog-actions { display: flex; flex-direction: column; gap: 8px; }
+        .share-dialog-actions form { margin: 0; }
+        .share-dialog-actions .action-btn { width: 100%; }
+        .share-close {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius);
+            background: #f8fafc;
+            color: #475569;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .share-close:hover { background: #f1f5f9; }
+
+        @media (max-width: 420px) {
+            .share-dialog { padding: 18px 16px; }
+        }

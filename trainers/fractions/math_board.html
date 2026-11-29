@@ -309,6 +309,11 @@
         </div>
     </div>
     
+    <div>
+        <div class="section-title">Поделиться</div>
+        <button class="action-btn btn-share" data-action="share" aria-haspopup="dialog" title="QR-код и ссылка, чтобы открыть доску на телефоне">📱 Показать QR-код</button>
+    </div>
+
     <button class="action-btn btn-reset" data-action="reset-view">🎯 Центр камеры</button>
     <button class="action-btn btn-danger" data-action="clear-all">🗑 Очистить всё</button>
 
@@ -344,6 +349,20 @@
 </div>
 
 </div><!-- /#board-shell -->
+
+<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-dialog-title">
+    <h2 id="share-dialog-title">Открыть доску на телефоне</h2>
+    <p class="share-dialog-hint">Наведите камеру на QR-код — доска откроется в браузере. Бесплатно, без регистрации.</p>
+    <img class="share-qr" src="../../assets/img/qr-math-board.svg"
+         alt="QR-код со ссылкой на интерактивную доску по математике"
+         width="315" height="315" decoding="async">
+    <p class="share-url" id="share-url">godspace.github.io/math-6-grade/trainers/fractions/math_board.html</p>
+    <div class="share-dialog-actions">
+        <button type="button" class="action-btn btn-share" id="share-copy" data-action="copy-link">📋 Скопировать ссылку</button>
+        <form method="dialog"><button type="submit" class="share-close">Закрыть</button></form>
+    </div>
+</dialog>
+
 
 <section class="seo-note" id="about-board">
     <a class="seo-top" href="#board-shell">↑ К доске</a>
