@@ -18,7 +18,7 @@
 - Деление дробей (https://godspace.github.io/math-6-grade/trainers/fractions/division.html)
 - Сложение смешанных (https://godspace.github.io/math-6-grade/trainers/fractions/mixed.html)
 - Сложные примеры (https://godspace.github.io/math-6-grade/trainers/fractions/mixed_complex.html)
-- Math Board — интерактивная доска, песочница без прогресса (https://godspace.github.io/math-6-grade/trainers/fractions/math_board.html)
+- Math Board — интерактивная доска и графики по таблице, песочница без прогресса (https://godspace.github.io/math-6-grade/trainers/fractions/math_board.html)
 
 ## 🔢 Делимость
 - Разложение на простые (https://godspace.github.io/math-6-grade/trainers/divisibility/primes.html)

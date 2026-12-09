@@ -211,6 +211,9 @@
             if (item._getColData) {
                 data.colData = item._getColData();
             }
+            if (item._getGraphData) {
+                data.graphData = item._getGraphData();
+            }
             itemsData.push(data);
         });
         return {
@@ -271,7 +274,7 @@
                     item.style.zIndex = itemData.zIndex;
                     state.zIndex = Math.max(state.zIndex, itemData.zIndex);
                 }
-                if (itemData.type !== 'segment' && !itemData.type.startsWith('col-') && itemData.inputs) {
+                if (itemData.type !== 'segment' && itemData.type !== 'graph' && !itemData.type.startsWith('col-') && itemData.inputs) {
                     const inputs = item.querySelectorAll('.smart-input');
                     itemData.inputs.forEach((val, i) => {
                         if (inputs[i]) {
@@ -1664,6 +1667,12 @@
         } else if (type === 'col-div') {
             item.classList.add('item-auto');
             buildColDivWidget(item, initData ? initData.colData : null);
+        } else if (type === 'graph') {
+            item.classList.add('item-auto');
+            var graphApi = window.MathBoardGraph.build(item, initData ? initData.graphData : null, {
+                onChange: scheduleSave
+            });
+            item._getGraphData = graphApi.getData;
         } else if (type === 'fraction-bar') {
             item.classList.add('item-single');
             item.classList.add('item-fraction-bar');
@@ -1922,6 +1931,15 @@
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.type === 'checkbox') return;
             if (e.type === 'mousedown' && e.button !== 0) return; 
 
+            if (item.dataset.type === 'graph' && !e.target.closest('.gw-head')) {
+                if (!e.shiftKey && !e.ctrlKey && !e.metaKey && !item.classList.contains('selected')) {
+                    clearSelection();
+                    item.classList.add('selected');
+                    updateSelectionUI();
+                }
+                return;
+            }
+
             e.stopPropagation();
 
             if (e.shiftKey || e.ctrlKey || e.metaKey) {
@@ -1943,7 +1961,7 @@
         surface.appendChild(item);
         
         const firstInput = item.querySelector('input');
-        if (firstInput && type !== 'segment' && type !== 'fraction-bar' && !isRestoring) {
+        if (firstInput && type !== 'segment' && type !== 'fraction-bar' && type !== 'graph' && !isRestoring) {
             setTimeout(() => firstInput.focus(), 10);
         }
 
@@ -1992,7 +2010,10 @@
         const addFromPalette = () => {
             const rect = viewport.getBoundingClientRect();
             const worldPos = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
-            const item = createItem(p.dataset.type, p.dataset.val, worldPos.x - 40, worldPos.y - 30);
+            const isGraph = p.dataset.type === 'graph';
+            const item = createItem(p.dataset.type, p.dataset.val,
+                worldPos.x - (isGraph ? 180 : 40),
+                worldPos.y - (isGraph ? 60 : 30));
             clearSelection();
             item.classList.add('selected');
             updateSelectionUI();

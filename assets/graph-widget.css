@@ -1,0 +1,138 @@
+/* Файл: assets/graph-widget.css
+   Виджет «График по таблице» для math_board. Стили только под .graph-widget/.gw-*,
+   чтобы не задевать палитру и остальные элементы доски. */
+.graph-widget {
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --green: #059669;
+    --red: #dc2626;
+    --amber: #d97706;
+    --ink: #0f172a;
+}
+
+    .graph-widget {
+        width: 440px; max-width: calc(100vw - 40px); position: relative;
+        padding: 11px 12px 11px;
+        background: rgba(255, 255, 255, .97);
+        border: 1.5px solid #cbd5e1; border-radius: 12px;
+        box-shadow: 0 6px 18px -10px rgba(15, 23, 42, .3);
+        display: flex; flex-direction: column; gap: 7px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .gw-head { display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none; }
+    .gw-grip { color: #cbd5e1; font-size: 14px; letter-spacing: -2px; }
+    .gw-icon { font-size: 17px; }
+    .gw-head-text { flex: 1; min-width: 0; }
+    .gw-head-text b { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #334155; }
+    .gw-head-text small { display: block; font-size: 10px; font-weight: 600; color: #64748b; }
+    .gw-saved { font-size: 9.5px; font-weight: 800; color: var(--green); opacity: 0; transition: opacity .25s; }
+    .gw-saved.on { opacity: 1; }
+
+    /* Таблица: столбцы — точки */
+    .gw-table-wrap { overflow-x: hidden; border: 1px solid #e2e8f0; border-radius: 8px; touch-action: pan-x; overscroll-behavior-x: contain; }
+    .gw-table-wrap.many { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .gw-table-wrap.many::-webkit-scrollbar { height: 7px; }
+    .gw-table-wrap.many::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    table.gw-values { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 0; }
+    table.gw-values th, table.gw-values td { border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; padding: 0; }
+    table.gw-values tr:last-child th, table.gw-values tr:last-child td { border-bottom: none; }
+    table.gw-values th:last-child, table.gw-values td:last-child { border-right: none; }
+    table.gw-values thead th { height: 27px; background: #f8fafc; }
+    .gw-corner { width: 24px; }
+    .gw-axis-label { width: 24px; font-size: 12px; font-weight: 800; color: #334155; text-align: center; background: #f8fafc; }
+    .gw-col { position: relative; transition: background .2s; }
+    .gw-col.done { background: #ecfdf5; }
+    .gw-col.bad { background: #fef2f2; }
+    .gw-col.hover { background: #eef2ff; box-shadow: inset 0 -2px 0 var(--primary); }
+    .gw-col.hover .gw-num { color: var(--primary); }
+    .gw-num { display: block; font-size: 10px; font-weight: 800; color: #64748b; line-height: 1.1; }
+    .gw-col.done .gw-num { color: #047857; }
+    .gw-col.bad .gw-num { color: #b91c1c; }
+    .gw-dot {
+        display: flex; align-items: center; justify-content: center;
+        width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1;
+        margin: 3px auto 0; color: #fff; font-size: 8px; font-weight: 900; line-height: 1;
+    }
+    .gw-dot.on { background: var(--green); box-shadow: 0 0 0 2px #d1fae5; }
+    .gw-dot.on::after { content: '✓'; }
+    .gw-dot.bad { background: var(--red); box-shadow: 0 0 0 2px #fee2e2; }
+    .gw-dot.bad::after { content: '!'; }
+    .gw-actions { width: 46px; white-space: nowrap; }
+    .gw-actions button {
+        width: 21px; height: 21px; margin: 1px; border: 1px solid #e2e8f0; border-radius: 5px;
+        background: #fff; color: #475569; font-size: 13px; line-height: 1; cursor: pointer; padding: 0;
+    }
+    .gw-actions button:hover:not(:disabled) { border-color: #a5b4fc; color: var(--primary); background: var(--primary-soft); }
+    .gw-actions button:disabled { opacity: .35; cursor: default; }
+    table.gw-values input {
+        width: 100%; height: 30px; border: none; background: transparent;
+        padding: 2px 4px; text-align: center;
+        font-family: 'Cambria Math', Georgia, serif; font-size: 14px; font-weight: 700;
+        color: var(--ink); outline: none;
+    }
+    table.gw-values input:focus { background: #eef2ff; box-shadow: inset 0 0 0 1.5px #a5b4fc; }
+    table.gw-values input.bad { background: #fef2f2; box-shadow: inset 0 0 0 1.5px #fca5a5; color: #991b1b; }
+    table.gw-values input::placeholder { color: #94a3b8; font-weight: 400; }
+
+    /* График */
+    .gw-plot { position: relative; border-radius: 8px; overflow: hidden; background: #fbfdff; border: 1px solid #eef2f7; transition: box-shadow .15s; }
+    .gw-plot.error { box-shadow: inset 0 0 0 2px #ef4444; animation: gwShake .28s; }
+    @keyframes gwShake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+    .gw-plot svg { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+    .gw-grid { stroke: #e8edf4; stroke-width: 1.1; }
+    .gw-grid.major { stroke: #dbe3ee; }
+    .gw-axis { stroke: #64748b; stroke-width: 1.8; }
+    .gw-tick { fill: #475569; font-size: 16px; font-weight: 600; font-family: Inter, sans-serif; }
+    .gw-axis-title { fill: #334155; font-size: 16px; font-weight: 800; font-family: Inter, sans-serif; }
+    .gw-line { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+    .gw-dot-point { fill: var(--green); stroke: #fff; stroke-width: 2; }
+    .gw-dot-label { fill: #065f46; font-size: 15px; font-weight: 800; font-family: Inter, sans-serif; }
+    .gw-magnet { fill: none; stroke: var(--green); stroke-width: 2; stroke-dasharray: 4 3; opacity: .95; }
+    .gw-magnet-dot { fill: var(--green); }
+    .gw-error-ring { fill: none; stroke: #ef4444; stroke-width: 3; animation: gwRing .7s ease-out forwards; }
+    @keyframes gwRing { from { r: 7; opacity: 1; } to { r: 22; opacity: 0; } }
+    .gw-empty { fill: #64748b; font-size: 18px; font-weight: 700; font-family: Inter, sans-serif; }
+    .gw-coord {
+        position: absolute; top: 7px; right: 8px; z-index: 2;
+        padding: 3px 7px; border-radius: 5px; pointer-events: none;
+        background: rgba(255, 255, 255, .93); border: 1px solid #e2e8f0;
+        font-size: 10px; font-weight: 800; color: #475569; font-variant-numeric: tabular-nums;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+        opacity: 0; transition: opacity .15s;
+    }
+    .gw-coord.on { opacity: 1; }
+    .gw-coord.magnet { border-color: #a7f3d0; color: #047857; background: #ecfdf5; }
+
+    .gw-msg { min-height: 18px; font-size: 11px; font-weight: 700; line-height: 1.35; color: #64748b; }
+    .gw-msg.ok { color: var(--green); }
+    .gw-msg.err { color: var(--red); }
+    .gw-msg.warn { color: var(--amber); }
+
+    .gw-foot { display: flex; align-items: center; gap: 6px; padding-right: 22px; }
+    .gw-count { flex: 1; font-size: 10px; font-weight: 700; color: #64748b; white-space: nowrap; }
+    .gw-foot button {
+        border: 1px solid #e2e8f0; background: #fff; border-radius: 5px;
+        font-family: inherit; font-size: 9.5px; font-weight: 800; color: #475569;
+        padding: 4px 7px; cursor: pointer; white-space: nowrap;
+    }
+    .gw-foot button:hover { border-color: #a5b4fc; color: var(--primary); background: var(--primary-soft); }
+    .gw-foot button.danger:hover { border-color: #fca5a5; color: var(--red); background: #fef2f2; }
+
+    .gw-resize {
+        position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px;
+        border: none; background: transparent; padding: 0; margin: 0;
+        color: #94a3b8; font-family: inherit; font-size: 15px; line-height: 1;
+        cursor: nwse-resize; touch-action: none; z-index: 6;
+    }
+    .gw-resize:hover { color: var(--primary); }
+    .gw-resize:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-radius: 4px; }
+
+@media (max-width: 980px) {
+    .graph-widget { width: min(440px, calc(100vw - 40px)); }
+}
+@media (max-width: 420px) {
+    .gw-foot { flex-wrap: wrap; }
+    .gw-count { flex: 1 1 100%; }
+    .gw-foot button { flex: 1; }
+}

@@ -334,6 +334,58 @@
         const finalState = parseStored(win);
         check('Финальное состояние сохранено (3 items)', !!finalState && finalState.items.length === 3,
             finalState ? 'items=' + finalState.items.length : 'нет данных');
+
+        // 13. Виджет «График по таблице»: добавление, данные, ширина, восстановление
+        clickPalette(doc, 'graph');
+        await wait(WAIT_MS);
+        const graphItem = doc.querySelector('.board-item[data-type="graph"]');
+        check('График добавлен', !!graphItem);
+
+        if (graphItem) {
+            const setCell = (col, axis, value) => {
+                const input = graphItem.querySelector('.gw-values input[data-col="' + col + '"][data-axis="' + axis + '"]');
+                if (!input) return;
+                input.value = value;
+                input.dispatchEvent(new win.Event('input', { bubbles: true }));
+            };
+            setCell(0, 'x', '0.5');
+            setCell(0, 'y', '12');
+            setCell(1, 'x', '1');
+            setCell(1, 'y', '6');
+            await wait(WAIT_MS);
+
+            const graphAdd = graphItem.querySelector('.gw-actions [data-act="add"]');
+            if (graphAdd) graphAdd.click();
+            await wait(WAIT_MS);
+
+            const graphData = win.serializeBoard().items.find(it => it.type === 'graph');
+            check('graphData: cols, placed, width',
+                !!graphData && !!graphData.graphData &&
+                    graphData.graphData.cols.length === 5 &&
+                    Array.isArray(graphData.graphData.placed) &&
+                    typeof graphData.graphData.width === 'number' &&
+                    graphData.graphData.width >= 260,
+                graphData ? JSON.stringify(graphData.graphData) : 'нет graphData');
+
+            const savedGraph = win.serializeBoard();
+            const graphDel = graphItem.querySelector('.delete-btn');
+            if (graphDel) graphDel.click();
+            await wait(WAIT_MS);
+            check('График удаляется', countItems(doc) === 3, 'items=' + countItems(doc));
+
+            win.applyBoardState(savedGraph);
+            const restoredGraph = doc.querySelector('.board-item[data-type="graph"]');
+            const restoredData = win.serializeBoard().items.find(it => it.type === 'graph');
+            check('График восстанавливается с данными',
+                !!restoredGraph && !!restoredData && !!restoredData.graphData &&
+                    restoredData.graphData.cols.length === 5 &&
+                    restoredData.graphData.cols[0].x === '0.5',
+                restoredData ? JSON.stringify(restoredData.graphData) : 'нет данных');
+
+            const restoredDel = restoredGraph ? restoredGraph.querySelector('.delete-btn') : null;
+            if (restoredDel) restoredDel.click();
+            await wait(WAIT_MS);
+        }
     }
 
     function start() {

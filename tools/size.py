@@ -2,7 +2,7 @@
 """Размеры math_board: строки, символы и ≈токены по файлам (метрика оптимизации).
 
 После шага 4.1/4.2 inline-секций в HTML нет: страница меряется целиком, рядом
-показываются вынесенные assets/math_board.css и assets/math_board.js, внизу итог.
+показываются вынесенные assets/math_board.css/js и assets/graph-widget.css/js, внизу итог.
 
 Запуск: python tools/size.py
 Всегда возвращает 0: это измеритель, а не тест.
@@ -25,6 +25,8 @@ PAGE = ROOT / "trainers" / "fractions" / "math_board.html"
 EXTERNAL = (
     ROOT / "assets" / "math_board.css",
     ROOT / "assets" / "math_board.js",
+    ROOT / "assets" / "graph-widget.css",
+    ROOT / "assets" / "graph-widget.js",
 )
 FILES = (PAGE, *EXTERNAL)
 
