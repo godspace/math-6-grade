@@ -277,6 +277,7 @@
             grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
             gap: 30px;
             align-items: center;
+            min-width: 0;
             padding: 32px;
             margin-bottom: 40px;
             border: 1px solid rgba(0, 242, 254, 0.22);
@@ -287,6 +288,7 @@
             backdrop-filter: blur(20px);
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
         }
+        .board-showcase > * { min-width: 0; }
         .showcase-eyebrow {
             display: inline-block;
             margin-bottom: 10px;
@@ -403,6 +405,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 14px;
             padding: 20px 16px;
             background-color: #f4f6f8;
             background-image:
@@ -413,11 +416,70 @@
         .mock-expr {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex: 0 0 auto;
             font-family: 'Inter', sans-serif;
-            font-size: 1.5rem;
+            font-size: 1.35rem;
             font-weight: 700;
             color: #1e293b;
+        }
+
+        /* Мини-карточка нового виджета «График по таблице» */
+        .mock-graph {
+            flex: 0 0 190px;
+            padding: 8px 9px 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 6px 16px -9px rgba(15, 23, 42, 0.35);
+            font-family: 'Inter', sans-serif;
+        }
+        .mock-graph-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #334155;
+        }
+        .mock-graph-head span {
+            font-size: 8px;
+            letter-spacing: 0;
+            text-transform: none;
+            color: #64748b;
+        }
+        .mock-graph-table {
+            display: grid;
+            grid-template-columns: 13px repeat(3, minmax(0, 1fr));
+            align-items: center;
+            gap: 2px 4px;
+            margin-bottom: 5px;
+            padding: 3px 4px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #0f172a;
+        }
+        .mock-graph-table .axis { color: #4f46e5; font-weight: 800; }
+        .mock-graph-table i {
+            padding: 1px 0;
+            border-radius: 3px;
+            background: #f8fafc;
+            font-style: normal;
+            text-align: center;
+        }
+        .mock-graph-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            background: #f8fafc;
         }
         .mock-frac {
             display: inline-flex;
@@ -436,8 +498,8 @@
 
         .mock-drag {
             position: absolute;
-            right: 30px;
-            bottom: 64px;
+            left: 22px;
+            top: 18px;
             padding: 6px 10px;
             border: 1px solid #c7d2fe;
             border-radius: 8px;
@@ -497,7 +559,20 @@
         @media (max-width: 900px) {
             .board-showcase { grid-template-columns: 1fr; padding: 24px 20px; gap: 22px; }
             .mock-body { min-height: 186px; }
-            .mock-drag { right: 16px; bottom: 48px; }
+            .mock-drag { left: 14px; top: 12px; }
+        }
+        @media (max-width: 520px) {
+            .mock-body { min-height: 318px; }
+            .mock-surface {
+                flex-direction: column;
+                justify-content: flex-start;
+                gap: 8px;
+                padding: 18px 12px 38px;
+            }
+            .mock-expr { font-size: 1.2rem; }
+            .mock-graph { flex: 0 0 auto; width: 200px; }
+            .mock-drag { left: 12px; top: 10px; }
+            .mock-foot { flex-wrap: wrap; font-size: 0.72rem; }
         }
 
         .cta-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: stretch; }
@@ -787,7 +862,7 @@
             .mock-chip { height: 24px; font-size: 10px; }
             .mock-expr { font-size: 1.2rem; gap: 8px; }
             .mock-url { display: none; }
-            .mock-drag { right: 12px; bottom: 44px; }
+            .mock-drag { left: 12px; top: 10px; }
             .mock-hud span { padding: 2px 6px; font-size: 9px; }
         }
     </style>
@@ -852,12 +927,37 @@
                         <span>=</span>
                         <span>1</span>
                     </div>
+                    <div class="mock-graph">
+                        <div class="mock-graph-head"><b>График</b><span>x / y</span></div>
+                        <div class="mock-graph-table">
+                            <span class="axis">x</span><i>1</i><i>2</i><i>3</i>
+                            <span class="axis">y</span><i>6</i><i>3</i><i>2</i>
+                        </div>
+                        <svg class="mock-graph-svg" viewBox="0 0 180 78" role="presentation">
+                            <g fill="none" stroke="#e2e8f0" stroke-width="1">
+                                <path d="M20 64H170M20 48H170M20 32H170M20 16H170"/>
+                                <path d="M56 8V64M92 8V64M128 8V64M164 8V64"/>
+                            </g>
+                            <path d="M20 64H170M20 8V64" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                            <path d="M56 16C66 25 82 36 92 40S110 46 128 48" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+                            <g fill="#059669" stroke="#fff" stroke-width="1.2">
+                                <circle cx="56" cy="16" r="3"/>
+                                <circle cx="92" cy="40" r="3"/>
+                                <circle cx="128" cy="48" r="3"/>
+                            </g>
+                            <g fill="#64748b" font-family="Inter, sans-serif" font-size="6">
+                                <text x="20" y="74">0</text>
+                                <text x="170" y="74" text-anchor="end">x</text>
+                                <text x="14" y="12" text-anchor="end">y</text>
+                            </g>
+                        </svg>
+                    </div>
                     <div class="mock-drag"><span class="mock-frac"><span>1</span><span>4</span></span></div>
                     <div class="mock-hud"><span>↶</span><span>↷</span><span>100%</span></div>
                 </div>
             </div>
             <div class="mock-foot" aria-hidden="true">
-                <span>Перетащи дробь на доску</span>
+                <span>Двигай элементы и строй график</span>
                 <span class="mock-cta">Попробовать →</span>
             </div>
         </a>

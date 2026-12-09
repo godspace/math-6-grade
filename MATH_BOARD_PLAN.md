@@ -234,6 +234,8 @@ Git: рабочее дерево чистое, всё запушено. Хеши
 `assets/math_board.js` (6 точек: `createItem`, `serializeBoard`, `applyBoardState`, фокус, drag, палитра),
 `tests/math_board.smoke.html` (+5 проверок: палитра, данные, удаление, восстановление, ширина),
 `tools/size.py` (5 файлов), `SEO_PLAN.md` (запись), `assets/img/og-math-board-graph.png` (новое OG 1200×630).
+Витрина главной: в мок Math Board добавлена мини-карточка «График» (таблица x/y + кривая), а мобильный
+`.mock-drag` исправлен — на узком экране он больше не растягивается на всю сцену и не перекрывает график.
 
 Проверки: `seo_audit.py --quiet` → 43 страницы, ERR 0, WARN 16 (thin 15 + noindex 1);
 `size.py` → 5 файлов; `check.py` → **49/49**; `page_console.py --offline` → 0 ошибок JS;
