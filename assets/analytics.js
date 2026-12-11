@@ -107,7 +107,12 @@ function sendGoalToMetrica(goal, params) {
 }
 
 // Единая точка записи событий прогресса: страницы зовут window.trackGoal(...)
+let trainerStartedSent = false;
 window.trackGoal = function (goal, params) {
+    if (goal === 'trainer_started') {
+        if (trainerStartedSent) return;
+        trainerStartedSent = true;
+    }
     if (window.MissionStore) window.MissionStore.record(goal, params || {});
     sendGoalToMetrica(goal, params || {});
 };
@@ -300,7 +305,26 @@ document.addEventListener("DOMContentLoaded", function() {
     window.RewardSystem.init();
 
     const isTrainerPage = window.location.pathname.includes('/trainers/');
+    const trainerPath = window.location.pathname;
     const isMobile = window.innerWidth <= 600;
+
+    // Первый осмысленный жест на странице тренажёра = старт.
+    // Раньше trainer_started размечивался только в opening.html; из-за этого
+    // воронка «старт → решение → завершение» была неполной.
+    if (isTrainerPage && !/math_board\.html|teacher\.html|\/vpr\//.test(trainerPath)) {
+        const trainerSlug = trainerPath.split('/').pop().replace(/\.html$/, '') || 'trainer';
+        const ignoredUi = '#accept-cookie-btn, .floating-ui-element, #global-lifeline, #global-lootbox, .see-also, .seo-links';
+        const markTrainerStarted = (event) => {
+            if (event && event.target && event.target.closest && event.target.closest(ignoredUi)) return;
+            window.trackGoal('trainer_started', { trainer: trainerSlug });
+            ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+                document.removeEventListener(eventName, markTrainerStarted);
+            });
+        };
+        ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+            document.addEventListener(eventName, markTrainerStarted, { passive: true });
+        });
+    }
     
     // 1. Google Translate
     const hiddenTranslateDiv = document.createElement('div');

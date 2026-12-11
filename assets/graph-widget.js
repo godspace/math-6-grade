@@ -97,6 +97,8 @@ window.MathBoardGraph = (function () {
             width: clampInt(source.width || 440, 280, 760),
             hoverTarget: null,
             hoverCol: null,
+            pointGoalSent: false,
+            completedGoalSent: false,
             lastPx: 0,
             lastPy: 0,
             lastTol: 0,
@@ -552,6 +554,12 @@ window.MathBoardGraph = (function () {
             if (typeof opts.onChange === 'function') opts.onChange();
         }
 
+        function trackGraphGoal(goal) {
+            if (typeof window.trackGoal === 'function') {
+                window.trackGoal(goal, { trainer: 'math_board_graph' });
+            }
+        }
+
         function getData() {
             return {
                 v: 1,
@@ -685,6 +693,14 @@ window.MathBoardGraph = (function () {
                     setMessage('Точка (' + fmt(target.x) + '; ' + fmt(target.y) + ') отмечена.', 'ok');
                 }
                 changed();
+                if (!state.pointGoalSent) {
+                    state.pointGoalSent = true;
+                    trackGraphGoal('graph_point_placed');
+                }
+                if (!state.completedGoalSent && placedCount() === expected.length) {
+                    state.completedGoalSent = true;
+                    trackGraphGoal('graph_completed');
+                }
                 return;
             }
 

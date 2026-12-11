@@ -238,6 +238,30 @@
     .see-also a { color: #4f46e5; font-weight: 600; text-decoration: none; }
     .see-also a:hover { text-decoration: underline; }
     @media (max-width: 420px) { .seo-links { margin-top: 20px; padding: 13px 14px; } .see-also li { font-size: 14.5px; } }
+
+    .landing-intro {
+        max-width: 850px; margin: 0 auto 22px; padding: 22px 26px;
+        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
+        background: rgba(30, 41, 59, 0.55); backdrop-filter: blur(10px);
+    }
+    .landing-intro h1 {
+        margin: 0 0 8px; padding: 0; border: 0; text-transform: none; letter-spacing: 0;
+        font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.2; color: var(--text-main);
+    }
+    .landing-intro p { margin: 0 0 8px; color: var(--text-muted); line-height: 1.55; }
+    .landing-intro .landing-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; }
+    .landing-intro .landing-start {
+        display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--primary);
+        color: #fff; font-weight: 700; text-decoration: none;
+    }
+    .landing-intro .landing-start:hover { filter: brightness(1.1); }
+    .landing-intro .landing-links a { color: #93c5fd; font-weight: 600; text-decoration: none; margin-right: 10px; }
+    .landing-intro .landing-links a:hover { text-decoration: underline; }
+    @media (max-width: 520px) {
+        .landing-intro { padding: 18px 16px; margin-bottom: 16px; }
+        .landing-intro .landing-actions { align-items: stretch; }
+        .landing-intro .landing-start { text-align: center; }
+    }
 </style>
 <!-- ─── S5a: хлебные крошки ─── -->
 <script type="application/ld+json">{
@@ -265,6 +289,18 @@
     <div class="progress-text" id="progress-text">Задача 1 из 6</div>
     <div class="progress-dots" id="progress-dots"></div>
 </div>
+
+<header class="landing-intro">
+    <h1>Конструктор уравнений: текстовые задачи 5–7 класс</h1>
+    <p>Прочитай условие, выбери неизвестное и собери уравнение по шагам. Первая задача уже открыта ниже — начни с неё.</p>
+    <div class="landing-actions">
+        <a class="landing-start" href="#task1">Начать первую задачу ↓</a>
+        <span class="landing-links">
+            <a href="equations.html">Другие задачи на уравнения</a>
+            <a href="opening.html">Раскрытие скобок</a>
+        </span>
+    </div>
+</header>
 
 <div class="workbook">
 
@@ -944,7 +980,7 @@
     </div>
 
     <div class="completion-screen" id="completion-screen">
-        <h1>🎉 Поздравляем! 🎉</h1>
+        <h2 style="text-transform:none;border:0;padding:0;letter-spacing:0;font-size:2.5rem;color:var(--success);margin:0 0 12px;">🎉 Поздравляем! 🎉</h2>
         <p>Вы успешно решили все 6 задач и отлично потренировали уравнения!</p>
     </div>
 
