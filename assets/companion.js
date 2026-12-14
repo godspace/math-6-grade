@@ -182,7 +182,6 @@
     var ui = document.createElement('div');
     ui.innerHTML = [
       '<button class="kl-klyuch" data-kl="toggle" aria-expanded="false" aria-label="Ключ: открыть прогресс" title="Ключ">',
-      '  <span class="kl-klyuch-pins" id="kl-pins" aria-hidden="true"></span>',
       '  <img src="' + base + 'klyuch/klyuch.webp" alt="" id="kl-character">',
       '</button>',
       '<div class="kl-klyuch-hint" id="kl-hint"></div>',
@@ -194,7 +193,6 @@
     shadow.appendChild(ui);
 
     var character = shadow.getElementById('kl-character');
-    var pins = shadow.getElementById('kl-pins');
     var hint = shadow.getElementById('kl-hint');
     var panel = shadow.getElementById('kl-panel');
     var world = shadow.getElementById('kl-world');
@@ -254,29 +252,33 @@
       var p = compute();
       var last = p.last ? p.last.data : null;
       var next = p.next ? p.next.data : null;
-      var zoneHtml = ZONES.map(function (z) {
-        var on = (p.byZone[z.id] || 0) > 0;
-        return '<span class="kl-mini-zone' + (on ? ' is-on' : '') + '">' + esc(z.label) + '</span>';
-      }).join('');
+      var artifacts = ARTIFACTS.map(function (a) { return { data: a, on: artUnlocked(a, p) }; });
+      var artCount = artifacts.filter(function (a) { return a.on; }).length;
       var lastHtml = last
         ? '<strong>' + esc(last.title) + '</strong><span>' + esc(dateText(p.last.at)) + '</span>'
-        : '<strong>Пока пусто</strong><span>Первый навык появится после задания</span>';
+        : '<strong>Пока пусто</strong><span>Первый навык — после задания</span>';
       var nextHtml = next
         ? '<a class="kl-info-row" href="' + esc(rootUrl + next.url) + '" style="text-decoration:none;display:block">' +
           '<small>СЛЕДУЮЩИЙ ШАГ</small><strong>' + esc(next.title) + '</strong>' +
           '<span>Открыть тренажёр →</span></a>'
         : '<div class="kl-info-row"><small>СЛЕДУЮЩИЙ ШАГ</small><strong>Все 30 навыков открыты</strong><span>Можно повторить любимый тренажёр</span></div>';
+      var artHtml = artifacts.map(function (a) {
+        return '<button type="button" class="kl-panel-artifact' + (a.on ? '' : ' is-locked') + '" data-kl="artifact" data-artifact="' + esc(a.data.id) + '" title="' + esc(a.data.title + (a.on ? '' : ' — закрыто')) + '">' +
+          '<img src="' + base + a.data.image + '" alt=""><span>' + esc(a.data.title) + '</span></button>';
+      }).join('');
 
       panel.innerHTML = '<div class="kl-panel-head">' +
         '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
         '<span class="kl-panel-stage">' + esc(p.stage.label) + '</span></div>' +
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div>' +
-        '<div class="kl-stats"><div class="kl-stat"><b>' + p.count + '</b><span>из 30 навыков</span></div>' +
-        '<div class="kl-stat"><b>' + p.zones + '</b><span>из 7 зон</span></div></div>' +
-        '<div class="kl-mini-zones">' + zoneHtml + '</div>' +
+        '<div class="kl-stats"><div class="kl-stat"><b>' + p.count + '</b><span>из 30</span></div>' +
+        '<div class="kl-stat"><b>' + p.zones + '</b><span>из 7</span></div>' +
+        '<div class="kl-stat"><b>' + artCount + '</b><span>из 4</span></div></div>' +
+        '<div class="kl-panel-subhead"><span>ПРЕДМЕТЫ</span><em>' + artCount + ' из 4</em></div>' +
+        '<div class="kl-panel-artifacts">' + artHtml + '</div>' +
         '<div class="kl-info"><div class="kl-info-row"><small>ПОСЛЕДНИЙ НАВЫК</small>' + lastHtml + '</div>' + nextHtml + '</div>' +
         '<button type="button" class="kl-world-btn" data-kl="open-world">В мастерскую →</button>' +
-        '<div class="kl-panel-note">Прогресс хранится в этом браузере. Ключ читает только уже пройденные тренажёры и ничего не меняет в заданиях.</div>';
+        '<div class="kl-panel-note">Прогресс хранится в этом браузере.</div>';
     }
 
     function renderWorld() {
@@ -320,7 +322,7 @@
 
     function syncCookieBanner() {
       try {
-        root.classList.toggle('kl-has-cookie', !!document.getElementById('accept-cookie-btn'));
+        ui.classList.toggle('kl-has-cookie', !!document.getElementById('accept-cookie-btn'));
       } catch (e) {}
     }
 
@@ -330,10 +332,6 @@
       character.src = base + p.stage.image;
       var toggleBtn = shadow.querySelector('[data-kl="toggle"]');
       if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Ключ: открыть прогресс. Открыто ' + p.count + ' из 30 навыков');
-      pins.innerHTML = ARTIFACTS.filter(function (a) { return artUnlocked(a, p); }).map(function (a) {
-        return '<span class="kl-pin kl-pin-' + esc(a.id) + '" title="' + esc(a.title + ' — ' + a.subtitle) + '">' +
-          '<img src="' + base + a.image + '" alt=""></span>';
-      }).join('');
       if (panel.classList.contains('is-open')) renderPanel();
       if (world.classList.contains('is-open') && !artifactModal.classList.contains('is-open')) renderWorld();
     }
