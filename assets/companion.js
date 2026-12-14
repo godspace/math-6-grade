@@ -369,7 +369,6 @@
 
     function renderPanel() {
       var p = compute();
-      var artifacts = ARTIFACTS.map(function (a) { return { data: a, on: artUnlocked(a, p) }; });
       var zoneHtml = ZONES.map(function (z) {
         var total = p.skills.filter(function (s) { return s.data.zone === z.id; }).length;
         var on = p.byZone[z.id] || 0;
@@ -378,10 +377,6 @@
           '<div class="kl-zone-track"><div class="kl-zone-fill" style="width:' + pct + '%"></div></div>' +
           '<b>' + on + '/' + total + '</b></div>';
       }).join('');
-      var artHtml = artifacts.map(function (a) {
-        return '<button type="button" class="kl-panel-artifact' + (a.on ? '' : ' is-locked') + '" data-kl="artifact" data-artifact="' + esc(a.data.id) + '" title="' + esc(a.data.title + (a.on ? '' : ' — закрыто')) + '">' +
-          '<img src="' + base + a.data.image + '" alt=""><span>' + esc(a.data.title) + '</span></button>';
-      }).join('');
 
       panel.innerHTML = '<div class="kl-panel-head">' +
         '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
@@ -389,8 +384,6 @@
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div>' +
         '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span></div>' +
         '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
-        '<div class="kl-panel-subhead"><span>ПРЕДМЕТЫ</span></div>' +
-        '<div class="kl-panel-artifacts">' + artHtml + '</div>' +
         '<div class="kl-panel-actions">' +
         '<button type="button" class="kl-world-btn" data-kl="open-inspector">Герой</button>' +
         '<button type="button" class="kl-inspector-btn" data-kl="open-world">Мастерская</button>' +

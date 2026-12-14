@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ключ — презентация проекта</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#e8f5f8;font-family:"Segoe UI",Arial,sans-serif;color:#102a36}
+.slide{
+  position:relative;width:1280px;height:720px;margin:0 auto;background:#fff;overflow:hidden;
+  page-break-after:always;break-after:page;padding:52px 64px 56px;
+}
+.slide:last-child{page-break-after:auto;break-after:auto}
+.slide.dark{background:linear-gradient(135deg,#06354d 0%,#0b5f80 55%,#0a405d 100%);color:#fff}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;position:relative;z-index:2}
+.kicker{font-size:12px;letter-spacing:.18em;font-weight:800;text-transform:uppercase;color:#0b7899}
+.dark .kicker{color:#8ee9f2}
+.logo{width:214px;height:auto;display:block}
+.logo-pill{background:#fff;border-radius:12px;padding:8px 14px;display:inline-flex;align-items:center}
+h1,h2,h3,p{margin:0}
+h1{font-size:110px;line-height:.92;letter-spacing:-.055em;font-weight:800}
+h2{font-size:42px;line-height:1.06;letter-spacing:-.035em;font-weight:800;color:#0b5e7c}
+.dark h2{color:#fff}
+.sub{font-size:19px;line-height:1.42;color:#5d7480;margin-top:9px}
+.dark .sub{color:#c9eef5}
+.footer{position:absolute;left:64px;right:64px;bottom:24px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#8aa0aa;letter-spacing:.02em;z-index:2}
+.dark .footer{color:#9fd1de}
+.page{font-weight:700;color:#0b7899}
+.dark .page{color:#8ee9f2}
+.content{position:relative;z-index:2;margin-top:28px}
+.card{background:#f3fbfd;border:1px solid #d8edf4;border-radius:20px;padding:24px}
+.card.dark-card{background:#0b3147;border-color:#0b3147;color:#fff}
+.label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#0b7899}
+.dark .label,.dark-card .label{color:#8ee9f2}
+.muted{color:#5f7782;font-size:15px;line-height:1.45}
+.dark .muted{color:#c9eef5}
+.tiny{font-size:12px;color:#8aa0aa}
+.chip{display:inline-flex;align-items:center;gap:10px;background:#f5a623;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px}
+.btn-line{display:inline-block;border:1px solid #c9e7ef;background:#fff;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:700;color:#0b5e7c}
+
+/* 1 */
+.title-copy{position:absolute;left:64px;top:138px;width:690px;z-index:3}
+.title-copy h1{font-size:142px;color:#fff;margin-top:12px}
+.title-copy .subtitle{font-size:40px;line-height:1.12;color:#fff;font-weight:700;max-width:620px;margin-top:2px}
+.title-copy .desc{font-size:19px;line-height:1.48;color:#c9eef5;margin-top:18px;max-width:560px}
+.title-chip{margin-top:28px}
+.title-stats{position:absolute;left:64px;bottom:54px;display:flex;gap:26px;z-index:3}
+.title-stats b{display:block;font-size:25px;color:#fff}
+.title-stats span{display:block;font-size:11px;letter-spacing:.1em;color:#9fd1de;margin-top:3px}
+.hero-glow{position:absolute;right:28px;top:80px;width:570px;height:570px;border-radius:50%;background:radial-gradient(circle,rgba(85,214,232,.35),rgba(85,214,232,.06) 58%,transparent 70%)}
+.hero{position:absolute;right:72px;bottom:0;width:330px;height:610px;display:block;z-index:2;filter:none}
+.hero img{width:330px;height:auto;display:block}
+
+/* 2 */
+.team-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:26px}
+.name{font-size:32px;font-weight:800;letter-spacing:-.03em;color:#0b3348;margin:12px 0 3px}
+.role-list{margin-top:18px;display:grid;gap:10px}
+.role{display:flex;gap:11px;align-items:flex-start;font-size:15px}
+.role b{display:block;font-size:15px;color:#173f51}
+.role span{display:block;font-size:12px;color:#78909a;margin-top:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:#2bb673;flex:0 0 9px;margin-top:6px}
+.big-quote{font-size:26px;line-height:1.2;letter-spacing:-.025em;font-weight:800;margin:14px 0 18px;color:#fff}
+.limit{margin-top:30px;padding-top:16px;border-top:1px solid rgba(142,233,242,.25);font-size:14px;line-height:1.45;color:#ffbd62}
+
+/* 3 */
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.problem-card{min-height:225px}
+.problem-card h3{font-size:20px;color:#0b7899;letter-spacing:.04em;margin-bottom:10px}
+.problem-card p{font-size:16px;line-height:1.4;color:#173f51;font-weight:700}
+.problem-card small{display:block;font-size:12px;line-height:1.4;color:#78909a;margin-top:15px}
+.metric-bar{display:flex;gap:0;background:#0b3147;border-radius:16px;margin-top:20px;overflow:hidden}
+.metric{flex:1;padding:15px 18px;color:#fff}
+.metric b{display:block;font-size:22px;color:#8ee9f2}
+.metric span{display:block;font-size:10px;letter-spacing:.06em;color:#a8ccd5;margin-top:2px}
+.quote-line{font-size:14px;color:#78909a;margin-top:15px}
+.quote-line b{color:#f5a623}
+
+/* 4 */
+.solution-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:28px;align-items:center;margin-top:20px}
+.solution h3{font-size:31px;line-height:1.12;letter-spacing:-.03em;color:#0b3348;margin:8px 0 14px}
+.solution p{font-size:16px;line-height:1.48;color:#506b77;max-width:500px}
+.solution .tagline{display:inline-block;background:#e8f8fb;color:#0b7899;border-left:4px solid #f5a623;border-radius:6px;padding:10px 14px;font-weight:800;font-size:14px;margin-top:18px}
+.solution-list{margin-top:20px;display:grid;gap:9px}
+.solution-list div{font-size:14px;line-height:1.35;display:flex;gap:9px;color:#173f51}
+.solution-list b{color:#0b7899}
+.phone-frame{border:8px solid #0b3147;border-radius:22px;overflow:hidden;background:#0b3147;box-shadow:0 18px 36px rgba(11,49,71,.18);transform:rotate(1deg)}
+.phone-frame img{width:100%;display:block}
+.screenshot-label{text-align:center;font-size:11px;color:#8aa0aa;margin-top:9px;letter-spacing:.03em}
+
+/* 5 */
+.now-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.arch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.arch .box{background:#fff;border:1px solid #d5eef6;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:700;color:#0b5e7c;text-align:center}
+.arch .arrow{color:#f5a623;font-size:18px;font-weight:800}
+.roadmap-card{border:2px solid #f5a623;background:#fffaf0}
+.roadmap-card .label{color:#9b6510}
+.roadmap-card h3{font-size:21px;line-height:1.2;color:#173f51;margin:10px 0 8px}
+.roadmap-card p{font-size:14px;line-height:1.45;color:#6a5a43}
+.not-real{display:inline-block;background:#f5a623;color:#fff;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;margin-top:14px}
+
+/* 6 */
+.mvp-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.step{background:#f3fbfd;border:1px solid #d8edf4;border-radius:16px;padding:15px}
+.step b{display:block;color:#f5a623;font-size:16px;margin-bottom:5px}
+.step span{font-size:13px;line-height:1.35;color:#173f51;font-weight:700}
+.mvp-shots{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:16px;align-items:end}
+.mvp-shots img{width:100%;height:216px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid #d8edf4;display:block}
+.mvp-note{font-size:13px;line-height:1.45;color:#6b818b;margin-top:16px}
+.mvp-note b{color:#0b7899}
+.link{color:#0b7899;font-weight:700;text-decoration:none}
+
+/* 7 */
+.risk-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+.risk-table th{background:#0b3147;color:#fff;text-align:left;padding:12px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.risk-table td{padding:12px 14px;border-bottom:1px solid #e0eff4;vertical-align:top;line-height:1.35;color:#173f51}
+.risk-table tr:nth-child(even) td{background:#f4fbfd}
+.risk-table td:first-child{font-weight:700}
+.risk-bottom{font-size:14px;color:#9b6510;margin-top:16px;background:#fff8ea;border-radius:10px;padding:12px 15px;font-weight:700}
+
+/* 8 */
+.final-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;margin-top:50px;position:relative;z-index:2}
+.final h2{font-size:56px;color:#fff;letter-spacing:-.04em;line-height:1.05}
+.final p{font-size:19px;line-height:1.45;color:#c9eef5;margin-top:14px;max-width:600px}
+.final-links{display:grid;gap:10px;margin-top:30px}
+.final-link{font-size:14px;color:#c9eef5}
+.final-link b{display:inline-block;width:132px;color:#8ee9f2;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.final-contact{font-size:12px;color:#9fd1de;margin-top:28px;line-height:1.5}
+.final-hero{position:relative;height:520px;display:flex;align-items:flex-end;justify-content:center}
+.final-hero img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 30px 32px rgba(0,0,0,.35))}
+.final-glow{position:absolute;right:0;bottom:20px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(85,214,232,.32),transparent 66%)}
+.final .logo-pill{position:absolute;right:64px;top:48px;z-index:3}
+.screen-note{font-size:11px;line-height:1.4;color:#8aa0aa;margin-top:10px}
+@media print { html,body{background:#fff} .slide{margin:0} }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide dark">
+  <div class="top">
+    <div class="kicker">ХАКАТОН · ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ ДЛЯ ОБРАЗОВАНИЯ</div>
+  </div>
+  <div class="logo-pill" style="position:absolute;right:64px;top:42px;z-index:4"><img class="logo" src="assets/sber-logo.png" alt="СберОбразование"></div>
+  <div class="hero-glow"></div>
+  <div class="title-copy">
+    <h1>КЛЮЧ</h1>
+    <div class="subtitle">Напарник, который растёт от прогресса</div>
+    <div class="desc">Игровой слой поверх математических тренажёров 6 класса: реальный прогресс открывает 30 инструментов, 7 зон и 7 полноценных скинов Ключа.</div>
+    <div class="title-chip"><span class="chip">Соло-участник · 15.12.2026</span></div>
+  </div>
+  <div class="hero"><img src="assets/klyuch-paint.png" alt="Ключ в форме «Покраска»"></div>
+  <div class="title-stats">
+    <div><b>30</b><span>НАВЫКОВ-ИНСТРУМЕНТОВ</span></div>
+    <div><b>7</b><span>ЗОН МАСТЕРСКОЙ</span></div>
+    <div><b>7</b><span>ПОЛНОЦЕННЫХ СКИНОВ</span></div>
+    <div><b>1</b><span>НАПАРНИК</span></div>
+  </div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="top">
+    <div><div class="kicker">КОМАНДА</div><h2>Команда</h2><div class="sub">Соло-формат: полный цикл на одном участнике</div></div>
+    <img class="logo" src="assets/sber-logo.png" alt="СберОбразование">
+  </div>
+  <div class="team-grid">
+    <div class="card">
+      <div class="label">УЧАСТНИК</div>
+      <div class="name">Козлов Сергей Владимирович</div>
+      <div class="muted">Продукт, визуал, прототип и аналитика</div>
+      <div class="role-list">
+        <div class="role"><i class="dot"></i><div><b>Концепция и сценарий</b><span>мечта, персонаж, путь ребёнка</span></div></div>
+        <div class="role"><i class="dot"></i><div><b>Визуал и персонаж</b><span>Ключ, 3 стадии, 7 скинов, мастерская</span></div></div>
+        <div class="role"><i class="dot"></i><div><b>Frontend и прототип</b><span>HTML/CSS/JS, публичная ссылка, ассеты</span></div></div>
+        <div class="role"><i class="dot"></i><div><b>Аналитика и упаковка</b><span>Метрика, карточка, презентация</span></div></div>
+      </div>
+    </div>
+    <div class="card dark-card">
+      <div class="label">СИЛЬНАЯ СТОРОНА</div>
+      <div class="big-quote">Полный цикл: идея → образ → прототип → код → презентация</div>
+      <div class="muted">Один автор держит и продуктовую логику, и визуальный язык, и реализацию. Поэтому концепт и продукт совпадают.</div>
+      <div class="limit">Ограничение: соло = меньше времени на LLM и глубокую интеграцию. Фокус — на визуальном слое и проверяемой ценности.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="top">
+    <div><div class="kicker">ПРОБЛЕМА И ПОЛЬЗОВАТЕЛИ</div><h2>Прогресс виден,<br>но не пережит</h2><div class="sub">Что мешает ученику, родителю и учителю</div></div>
+    <img class="logo" src="assets/sber-logo.png" alt="СберОбразование">
+  </div>
+  <div class="problem-grid">
+    <div class="card problem-card">
+      <h3>УЧЕНИК</h3>
+      <p>Решает задания, видит баллы и галочки — но не видит, как меняется его собственный навык.</p>
+      <small>Нужна история: «я умею это» → «это помогло персонажу».</small>
+    </div>
+    <div class="card problem-card">
+      <h3>РОДИТЕЛЬ</h3>
+      <p>Хочет понять, что ребёнок реально умеет, а не сколько баллов он набрал.</p>
+      <small>Нужна наглядная карта навыков без оценок и сравнений.</small>
+    </div>
+    <div class="card problem-card">
+      <h3>УЧИТЕЛЬ / РЕПЕТИТОР</h3>
+      <p>Даёт тренажёры как дополнительный материал, но не видит, что мотивирует ученика возвращаться.</p>
+      <small>Нужен видимый прогресс и повод для следующего шага.</small>
+    </div>
+  </div>
+  <div class="metric-bar">
+    <div class="metric"><b>43</b><span>СТРАНИЦЫ САЙТА</span></div>
+    <div class="metric"><b>30+</b><span>МИССИЙ</span></div>
+    <div class="metric"><b>660</b><span>ВИЗИТОВ / 30 ДНЕЙ</span></div>
+    <div class="metric"><b>31 старт</b><span>11 ФИНИШЕЙ · НЕПОЛНЫЕ ЦЕЛИ</span></div>
+  </div>
+  <div class="quote-line"><b>Сценарий:</b> ученик получил 20 примеров на дроби, не понял, где ошибка, и закрыл вкладку.</div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="top">
+    <div><div class="kicker">РЕШЕНИЕ</div><h2>Ключ живёт в углу сайта</h2><div class="sub">Не отдельная игра, а слой поверх существующих тренажёров</div></div>
+    <img class="logo" src="assets/sber-logo.png" alt="СберОбразование">
+  </div>
+  <div class="solution-grid">
+    <div class="solution">
+      <div class="label">ЧТО ДЕЛАЕТ ПРОДУКТ</div>
+      <h3>Ребёнок видит,<br>что его навык<br>меняет персонажа.</h3>
+      <p>Каждый пройденный тренажёр открывает навык и инструмент. Полностью пройденная зона открывает большой скин и уголок мастерской; в «Герое» — семь форм и фон выбранной зоны.</p>
+      <div class="tagline">Без новых заданий в тренажёрах и без изменения их механик</div>
+      <div class="solution-list">
+        <div><b>01</b><span>Клик по персонажу — панель прогресса</span></div>
+        <div><b>02</b><span>Кнопка «Герой» — 7 скинов и 7 фонов</span></div>
+        <div><b>03</b><span>«Мастерская» — 30 инструментов и 7 трофеев</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="phone-frame"><img src="assets/klyuch-hero.png" alt="Герой: семь форм Ключа"></div>
+      <div class="screenshot-label">Герой: 7 форм, текущая зона и фон мастерской</div>
+    </div>
+  </div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="top">
+    <div><div class="kicker">КАК ЭТО РАБОТАЕТ</div><h2>Сейчас — слой,<br>дальше — ИИ-наставник</h2><div class="sub">Честно разделяем работающее и roadmap</div></div>
+    <img class="logo" src="assets/sber-logo.png" alt="СберОбразование">
+  </div>
+  <div class="now-grid">
+    <div class="card">
+      <div class="label">СЕЙЧАС · РАБОТАЕТ</div>
+      <h3 style="font-size:22px;margin:10px 0 8px;color:#0b3348">HTML/CSS/JS + локальные ассеты</h3>
+      <div class="arch">
+        <div class="box">Тренажёры<br>сайта</div><span class="arrow">→</span>
+        <div class="box">MissionStore<br>localStorage</div><span class="arrow">→</span>
+        <div class="box">Ключ<br>в углу</div><span class="arrow">→</span>
+        <div class="box">Панель / Герой<br>/ Мастерская</div>
+      </div>
+      <div class="muted" style="margin-top:18px">Работает без backend. 30 навыков, 7 зон, 3 стадии и 7 полноценных скинов; прогресс читается из реальных тренажёров и не сгорает.</div>
+      <div class="screen-note">Вымышленных данных нет: скин и фон меняются по фактически завершённым зонам. Проверено на 30/30 навыков и 7/7 зон.</div>
+    </div>
+    <div class="card roadmap-card">
+      <div class="label">СЛЕДУЮЩИЙ ЭТАП · НЕ РЕАЛИЗОВАНО</div>
+      <h3>ИИ-наставник:<br>вопрос вместо ответа</h3>
+      <p>Если ребёнок застрял: LLM получает текст задачи, ответ и уровень подсказки — и задаёт один наводящий вопрос. Не выдаёт готовое решение и не оценивает.</p>
+      <div class="arch">
+        <div class="box">Задача</div><span class="arrow">→</span>
+        <div class="box">Контекст</div><span class="arrow">→</span>
+        <div class="box">LLM</div><span class="arrow">→</span>
+        <div class="box">Вопрос<br>без ответа</div>
+      </div>
+      <div class="not-real">ROADMAP · не входит в MVP</div>
+    </div>
+  </div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="top">
+    <div><div class="kicker">MVP</div><h2>Что уже можно открыть</h2><div class="sub">Один короткий путь: от клика по Ключу до внутреннего мира</div></div>
+    <img class="logo" src="assets/sber-logo.png" alt="СберОбразование">
+  </div>
+  <div class="mvp-steps">
+    <div class="step"><b>01</b><span>Клик по Ключу в углу сайта</span></div>
+    <div class="step"><b>02</b><span>Панель: 7 зон, прогресс, «Герой»</span></div>
+    <div class="step"><b>03</b><span>«Герой»: 7 скинов и фон зоны</span></div>
+    <div class="step"><b>04</b><span>«Мастерская»: 30 инструментов и 7 трофеев</span></div>
+  </div>
+  <div class="mvp-shots">
+    <div><img src="assets/demo-panel.png" alt="Панель Ключа"><div class="screenshot-label">Панель прогресса</div></div>
+    <div><img src="assets/klyuch-hero.png" alt="Герой: семь форм"><div class="screenshot-label">Герой: 7 форм и фон зоны</div></div>
+  </div>
+  <div class="mvp-note"><b>Ссылка:</b> <span class="link">godspace.github.io/math-6-grade/</span> · <b>Репозиторий:</b> github.com/godspace/math-6-grade<br><b>Ограничения MVP:</b> LLM-подсказки — roadmap; прогресс локальный; регистрации нет. 30 навыков, 7 зон и 7 скинов уже работают.</div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="top">
+    <div><div class="kicker">РИСКИ И ЭТИКА</div><h2>Что может сломать<br>и как это снизить</h2><div class="sub">Детская аудитория и честность важнее хайпа</div></div>
+    <img class="logo" src="assets/sber-logo.png" alt="СберОбразование">
+  </div>
+  <table class="risk-table">
+    <thead><tr><th>Риск</th><th>Влияние</th><th>Мера</th></tr></thead>
+    <tbody>
+      <tr><td>«Ещё один милый питомец»</td><td>Насмешка вместо привязанности</td><td>Ключ — взрослый робот-мастер, без чиби и детсадовской милоты</td></tr>
+      <tr><td>Ожидание работающего ИИ</td><td>Потеря доверия</td><td>AI-наставник явно помечен как roadmap, не входит в MVP</td></tr>
+      <tr><td>Давление и чувство вины</td><td>Вред для ребёнка</td><td>Нет смертей, штрафов, стриков и «ты меня подвёл»; прогресс не сгорает</td></tr>
+      <tr><td>Приватность детей</td><td>Юридический и родительский риск</td><td>Нет регистрации и ПДн; прогресс — локально; сайт без аккаунтов</td></tr>
+      <tr><td>Несвязный визуал</td><td>Дешёвое впечатление</td><td>Один персонаж, 3 стадии, 7 скинов и единая палитра; случайные формы не показываем</td></tr>
+    </tbody>
+  </table>
+  <div class="risk-bottom">Главный риск — обещать больше, чем работает. Поэтому в MVP только визуальный слой, а ИИ — следующий этап.</div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide dark final">
+  <div class="logo-pill"><img class="logo" src="assets/sber-logo.png" alt="СберОбразование"></div>
+  <div class="final-layout">
+    <div>
+      <div class="kicker">СПАСИБО</div>
+      <h2>Персонаж<br>как зеркало<br>навыка</h2>
+      <p>Ключ не заменяет тренажёры. Он делает видимым то, что ребёнок уже умеет, и даёт повод вернуться.</p>
+      <div class="final-links">
+        <div class="final-link"><b>Сайт</b> godspace.github.io/math-6-grade/</div>
+        <div class="final-link"><b>Репозиторий</b> github.com/godspace/math-6-grade</div>
+        <div class="final-link"><b>Карточка</b> PDF + XLSX в папке hackathon</div>
+      </div>
+      <div class="final-contact">Козлов Сергей Владимирович<br>@kozlovstereo · kozlov.stereo@yandex.ru</div>
+    </div>
+    <div class="final-hero">
+      <div class="final-glow"></div>
+      <img src="assets/klyuch-opening.png" alt="Ключ в финальной форме «Открытие»">
+    </div>
+  </div>
+  <div class="footer"><span>Ключ · хакатон «Искусственный интеллект для образования» · 2026</span><span class="page">8</span></div>
+</section>
+
+</body>
+</html>
