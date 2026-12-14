@@ -557,7 +557,7 @@
       return '<span class="kl-eyebrow">ФОРМЫ</span>' +
         '<h3>Наведи на скин</h3>' +
         '<p>Каждая полностью пройденная зона открывает Ключу новый большой образ.</p>' +
-        '<p>Нажми на картинку формы, чтобы рассмотреть её крупнее. Название формы откроет следующий непройденный тренажёр этой зоны.</p>';
+        '<p>Нажми на картинку открытой формы, чтобы рассмотреть её крупнее. Закрытая картинка или название формы откроют следующий непройденный тренажёр этой зоны.</p>';
     }
 
     function updateInspectorInfo(kind, id) {
@@ -598,7 +598,7 @@
       }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
-        '<p>Рассмотри, как меняется Ключ. Название формы ведёт к следующему непройденному тренажёру её зоны.</p></div>' +
+        '<p>Рассмотри, как меняется Ключ. Открытая форма показывается крупнее, закрытая — ведёт к следующему тренажёру её зоны.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
         '<div class="kl-inspector-layout">' +
         '<div class="kl-insp-skin-rail" aria-label="Выбор формы">' + skins + '</div>' +
@@ -750,7 +750,7 @@
           updateInspectorInfo('skin', skin.id);
           playItemVoiceOnce('skin', skin.id, SKIN_VOICES[skin.id]);
         } else {
-          updateInspectorInfo('skin', skin.id);
+          goToZoneNext(skin.zone);
         }
         return;
       }
