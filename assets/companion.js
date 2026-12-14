@@ -75,6 +75,31 @@
     { id: 'opening', zone: 'opening', title: 'Открытие', imageLarge: 'klyuch/skins/opening-large.webp', imageSmall: 'klyuch/skins/opening-small.webp', text: 'Финальная форма Хранителя: тёмный рабочий плащ с латунной отделкой, ряд заклёпок на груди и спокойная поза мастера.' }
   ];
 
+  var MENU_VOICES = {
+    hero: { file: 'klyuch/voice/menu-hero.ogg', text: 'Это мой Герой. Здесь три стадии и семь форм. Слева — те, что уже открыты.' },
+    world: { file: 'klyuch/voice/menu-world.ogg', text: 'Это мастерская. Тридцать инструментов и семь трофеев. Каждый открыт твоим навыком.' }
+  };
+
+  var SKIN_VOICES = {
+    paint: { file: 'klyuch/voice/skins/paint.ogg', text: 'Покраска. Фартук в краске, палитра на плече и кисти на поясе.' },
+    bench: { file: 'klyuch/voice/skins/bench.ogg', text: 'Верстак. Латунные очки, инструменты на поясе и ключи на плече.' },
+    storage: { file: 'klyuch/voice/skins/storage.ogg', text: 'Склад. Ранец с шестернями и ящиками, а на поясе — шестерня-брелок.' },
+    furniture: { file: 'klyuch/voice/skins/furniture.ogg', text: 'Мебель. Деревянные наплечники и вставки на перчатках.' },
+    showcase: { file: 'klyuch/voice/skins/showcase.ogg', text: 'Витрина. Монокль с бирюзовой линзой и оранжевый ценник.' },
+    delivery: { file: 'klyuch/voice/skins/delivery.ogg', text: 'Доставка. Ботинки с колёсиками и ранец с картой маршрута.' },
+    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Тёмный плащ Хранителя и спокойная уверенность мастера.' }
+  };
+
+  var ARTIFACT_VOICES = {
+    paint: { file: 'klyuch/voice/artifacts/paint.ogg', text: 'Краска. Открылась с первыми дробями. Целое можно делить на части и соединять обратно.' },
+    bench: { file: 'klyuch/voice/artifacts/bench.ogg', text: 'Весы. Появились с уравнениями. Равновесие — главный инструмент алгебры.' },
+    storage: { file: 'klyuch/voice/artifacts/storage.ogg', text: 'Шестерни. Открылись с делимостью. Числа сцепляются, как зубцы.' },
+    furniture: { file: 'klyuch/voice/artifacts/furniture.ogg', text: 'Рамка. Пришла с геометрией. Помогает измерять, сравнивать и строить формы.' },
+    showcase: { file: 'klyuch/voice/artifacts/showcase.ogg', text: 'Ценник. Открылся с процентами. Часть всегда выражается от целого.' },
+    delivery: { file: 'klyuch/voice/artifacts/delivery.ogg', text: 'Колесо. Появилось с движением и координатами. Связывает скорость, время и путь.' },
+    opening: { file: 'klyuch/voice/artifacts/opening.ogg', text: 'Сертификат. Это первый шаг к ВПР и Math Board. Не финиш, а приглашение идти дальше.' }
+  };
+
   var ARTIFACTS = [
     { id: 'paint', zone: 'paint', title: 'Краска', subtitle: 'Дроби', image: 'klyuch/tools/fraction_addition.webp', text: 'Краска появляется вместе с первым навыком по дробям. Она напоминает, что целое можно делить на части и соединять обратно.' },
     { id: 'bench', zone: 'bench', title: 'Весы', subtitle: 'Уравнения', image: 'klyuch/tools/equations_test.webp', text: 'Весы открываются с первым навыком по уравнениям. Равновесие — главный инструмент алгебры.' },
@@ -361,6 +386,11 @@
       renderPanel();
     }
 
+    function playVoiceEntry(entry) {
+      if (!voiceEnabled || !entry) return;
+      speakAudio(entry.file, entry.text);
+    }
+
     function playTrainerHelp() {
       if (!currentTrainer) return;
       stopVoice();
@@ -389,7 +419,8 @@
     function setWorld(open) {
       world.classList.toggle('is-open', open);
       world.setAttribute('aria-hidden', open ? 'false' : 'true');
-      if (open) { setPanel(false); renderWorld(); }
+      if (open) { setPanel(false); renderWorld(); playVoiceEntry(MENU_VOICES.world); }
+      else stopVoice();
     }
 
     function setInspector(open) {
@@ -400,7 +431,8 @@
         setWorld(false);
         heroPreviewSkin = null;
         renderInspector();
-      }
+        playVoiceEntry(MENU_VOICES.hero);
+      } else stopVoice();
     }
 
     function inspectorDefaultInfo() {
@@ -471,11 +503,13 @@
         '<p>' + esc(artifact.text) + '</p><p style="margin-top:10px;color:#8ee9f2">' + esc(extra) + '</p></div></div>';
       artifactModal.classList.add('is-open');
       artifactModal.setAttribute('aria-hidden', 'false');
+      playVoiceEntry(ARTIFACT_VOICES[id]);
     }
 
     function closeArtifact() {
       artifactModal.classList.remove('is-open');
       artifactModal.setAttribute('aria-hidden', 'true');
+      stopVoice();
     }
 
     function renderPanel() {
@@ -586,6 +620,7 @@
           heroPreviewSkin = skin.id;
           renderInspector();
           updateInspectorInfo('skin', skin.id);
+          playVoiceEntry(SKIN_VOICES[skin.id]);
         } else {
           updateInspectorInfo('skin', skin.id);
         }
