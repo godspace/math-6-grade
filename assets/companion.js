@@ -182,8 +182,8 @@
     var ui = document.createElement('div');
     ui.innerHTML = [
       '<button class="kl-klyuch" data-kl="toggle" aria-expanded="false" aria-label="Ключ: открыть прогресс" title="Ключ">',
+      '  <span class="kl-klyuch-pins" id="kl-pins" aria-hidden="true"></span>',
       '  <img src="' + base + 'klyuch/klyuch.webp" alt="" id="kl-character">',
-      '  <span class="kl-klyuch-badge is-empty" id="kl-badge">0</span>',
       '</button>',
       '<div class="kl-klyuch-hint" id="kl-hint"></div>',
       '<aside class="kl-panel" id="kl-panel" aria-hidden="true"></aside>',
@@ -194,7 +194,7 @@
     shadow.appendChild(ui);
 
     var character = shadow.getElementById('kl-character');
-    var badge = shadow.getElementById('kl-badge');
+    var pins = shadow.getElementById('kl-pins');
     var hint = shadow.getElementById('kl-hint');
     var panel = shadow.getElementById('kl-panel');
     var world = shadow.getElementById('kl-world');
@@ -328,12 +328,12 @@
       syncCookieBanner();
       var p = compute();
       character.src = base + p.stage.image;
-      if (p.count > 0) {
-        badge.textContent = p.count;
-        badge.classList.remove('is-empty');
-      } else {
-        badge.classList.add('is-empty');
-      }
+      var toggleBtn = shadow.querySelector('[data-kl="toggle"]');
+      if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Ключ: открыть прогресс. Открыто ' + p.count + ' из 30 навыков');
+      pins.innerHTML = ARTIFACTS.filter(function (a) { return artUnlocked(a, p); }).map(function (a) {
+        return '<span class="kl-pin kl-pin-' + esc(a.id) + '" title="' + esc(a.title + ' — ' + a.subtitle) + '">' +
+          '<img src="' + base + a.image + '" alt=""></span>';
+      }).join('');
       if (panel.classList.contains('is-open')) renderPanel();
       if (world.classList.contains('is-open') && !artifactModal.classList.contains('is-open')) renderWorld();
     }

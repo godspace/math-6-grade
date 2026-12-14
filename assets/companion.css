@@ -1,15 +1,21 @@
 /* Ключ: слой поверх сайта. Все стили живут в Shadow DOM. */
-.kl-klyuch{position:absolute;right:16px;bottom:74px;width:92px;height:126px;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;z-index:3;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));transition:transform .2s ease}
+.kl-klyuch{position:absolute;right:16px;bottom:74px;width:124px;height:174px;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;z-index:3;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35));transition:transform .2s ease}
+.kl-klyuch::before{content:"";position:absolute;left:50%;bottom:10px;width:118px;height:138px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(142,233,242,.16),rgba(142,233,242,0) 68%);pointer-events:none;z-index:-1}
 .kl-klyuch:hover{transform:translateY(-3px)}
 .kl-klyuch:focus-visible{outline:2px solid #8ee9f2;outline-offset:6px;border-radius:18px}
-.kl-klyuch img{height:120px;width:auto;display:block;object-fit:contain;pointer-events:none;animation:kl-float 4.5s ease-in-out infinite}
-.kl-klyuch-badge{position:absolute;right:-2px;top:2px;min-width:27px;height:27px;border-radius:999px;background:#f5a623;color:#082536;font:800 11px/27px "Segoe UI",Arial,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0 6px}
-.kl-klyuch-badge.is-empty{display:none}
-.kl-klyuch-hint{position:absolute;right:98px;bottom:82px;background:#fff;color:#173f51;border:1px solid #cfe8f0;border-radius:14px;padding:9px 12px;font:600 12px/1.35 "Segoe UI",Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.18);white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.kl-klyuch>img{height:166px;width:auto;display:block;object-fit:contain;pointer-events:none;animation:kl-float 4.5s ease-in-out infinite;filter:brightness(1.28) contrast(1.03) saturate(1.08)}
+.kl-klyuch-pins{position:absolute;inset:0;pointer-events:none;z-index:2}
+.kl-pin{position:absolute;width:28px;height:28px;border-radius:50%;overflow:hidden;border:2px solid #f5a623;background:#0b3147;box-shadow:0 3px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%)}
+.kl-pin img{width:100%;height:100%;object-fit:cover;display:block}
+.kl-pin-paint{left:19%;top:55%}
+.kl-pin-scale{left:45%;top:52%}
+.kl-pin-ruler{left:76%;top:58%}
+.kl-pin-certificate{left:70%;top:13%}
+.kl-klyuch-hint{position:absolute;right:124px;bottom:86px;background:#fff;color:#173f51;border:1px solid #cfe8f0;border-radius:14px;padding:9px 12px;font:600 12px/1.35 "Segoe UI",Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.18);white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
 .kl-klyuch-hint.is-show{opacity:1;transform:translateY(0)}
 @keyframes kl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
-.kl-panel{position:absolute;right:16px;bottom:202px;width:352px;max-width:calc(100vw - 24px);max-height:calc(100vh - 170px);overflow:auto;background:linear-gradient(160deg,#092a3b,#0b3d53);color:#eaf9ff;border:1px solid rgba(142,233,242,.28);border-radius:22px;box-shadow:0 22px 55px rgba(0,0,0,.42);padding:18px;display:none;pointer-events:auto;z-index:4;font:14px/1.35 "Segoe UI",Arial,sans-serif}
+.kl-panel{position:absolute;right:16px;bottom:258px;width:352px;max-width:calc(100vw - 24px);max-height:440px;overflow:auto;background:linear-gradient(160deg,#092a3b,#0b3d53);color:#eaf9ff;border:1px solid rgba(142,233,242,.28);border-radius:22px;box-shadow:0 22px 55px rgba(0,0,0,.42);padding:18px;display:none;pointer-events:auto;z-index:4;font:14px/1.35 "Segoe UI",Arial,sans-serif}
 .kl-panel.is-open{display:block}
 .kl-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .kl-eyebrow{display:block;color:#8ee9f2;text-transform:uppercase;letter-spacing:.14em;font:800 10px/1.3 "Segoe UI",Arial,sans-serif}
@@ -75,10 +81,11 @@
 .kl-toast.is-show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:700px){
-  .kl-klyuch{right:8px;bottom:74px;width:72px;height:100px}
-  .kl-klyuch img{height:96px}
+  .kl-klyuch{right:8px;bottom:74px;width:88px;height:124px}
+  .kl-klyuch>img{height:116px}
+  .kl-pin{width:20px;height:20px;border-width:1.5px}
   .kl-klyuch-hint{display:none}
-  .kl-panel{right:8px;left:8px;bottom:178px;width:auto;max-height:66vh}
+  .kl-panel{right:8px;left:8px;bottom:210px;width:auto;max-height:64vh}
   .kl-world-inner{padding:16px 12px 30px}
   .kl-world-head h2{font-size:23px}
   .kl-wall{grid-template-columns:repeat(5,1fr)}
