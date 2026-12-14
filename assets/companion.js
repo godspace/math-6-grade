@@ -1,0 +1,413 @@
+/* Ключ: настоящий слой поверх сайта.
+   Читает только существующий прогресс: MissionStore, vpr_progress и mathBoardData.
+   Ничего не записывает в тренажёры. */
+(function () {
+  'use strict';
+
+  var script = document.currentScript || Array.prototype.slice.call(document.scripts).filter(function (s) {
+    return /companion\.js(\?|$)/.test(s.src);
+  })[0];
+  var base = script ? new URL('.', script.src).href : new URL('/assets/', location.href).href;
+  var rootUrl = new URL('../', base).href;
+
+  var SKILLS = [
+    { id: 'fraction_addition', trainer: 'fraction_addition', zone: 'paint', title: 'Складывать дроби', icon: '½', url: 'trainers/fractions/addition.html' },
+    { id: 'fraction_comparison', trainer: 'fraction_comparison', zone: 'paint', title: 'Сравнивать дроби', icon: '⚖', url: 'trainers/fractions/comparison.html' },
+    { id: 'fraction_conversion', trainer: 'fraction_conversion', zone: 'paint', title: 'Переводить дроби', icon: '↔', url: 'trainers/fractions/conversion.html' },
+    { id: 'fraction_division', trainer: 'fraction_division', zone: 'paint', title: 'Делить дроби', icon: '÷', url: 'trainers/fractions/division.html' },
+    { id: 'fraction_multiplication', trainer: 'fraction_multiplication', zone: 'paint', title: 'Умножать дроби', icon: '×', url: 'trainers/fractions/multiplication.html' },
+    { id: 'fraction_mixed', trainer: 'fraction_mixed', zone: 'paint', title: 'Смешанные числа', icon: '1½', url: 'trainers/fractions/mixed.html' },
+    { id: 'fraction_mixed_complex', trainer: 'mixed_complex', zone: 'paint', title: 'Смешанные дроби: сложный уровень', icon: '½+', url: 'trainers/fractions/mixed_complex.html' },
+
+    { id: 'opening', trainer: 'opening', zone: 'bench', title: 'Раскрывать скобки', icon: '( )', url: 'trainers/equations/opening.html' },
+    { id: 'opening_test', trainer: 'opening_test', zone: 'bench', title: 'Проверочная: скобки', icon: '✓', url: 'trainers/equations/opening-test.html' },
+    { id: 'equations_test', trainer: 'equations_test', zone: 'bench', title: 'Итоговая по уравнениям', icon: '=', url: 'trainers/equations/equations-test.html' },
+    { id: 'equations_construct', trainer: 'equations_construct', zone: 'bench', title: 'Составлять уравнения', icon: 'x', url: 'trainers/equations/equations_construct.html' },
+    { id: 'equations_construct_2', trainer: 'equations_construct_2', zone: 'bench', title: 'Задачи на составление уравнений', icon: 'x+', url: 'trainers/equations/equations_construct-2.html' },
+
+    { id: 'gcd', trainer: 'gcd', zone: 'storage', title: 'Находить НОД', icon: 'НОД', url: 'trainers/divisibility/gcd.html' },
+    { id: 'lcm', trainer: 'lcm', zone: 'storage', title: 'Находить НОК', icon: 'НОК', url: 'trainers/divisibility/lcm.html' },
+    { id: 'primes', trainer: 'primes', zone: 'storage', title: 'Простые множители', icon: 'p', url: 'trainers/divisibility/primes.html' },
+    { id: 'divisibility_signs', trainer: 'divisibility_signs', zone: 'storage', title: 'Признаки делимости', icon: '3', url: 'trainers/divisibility/signs.html' },
+
+    { id: 'perimeter_area', trainer: 'perimeter_area', zone: 'furniture', title: 'Периметр и площадь', icon: '□', url: 'trainers/geometry/perimeter-area.html' },
+    { id: 'area_constructor', trainer: 'area_constructor', zone: 'furniture', title: 'Окружность и круг', icon: '○', url: 'trainers/geometry/area.html' },
+    { id: 'area_metaphor', trainer: 'area_metaphor', zone: 'furniture', title: 'Площадь круга', icon: 'πr²', url: 'trainers/geometry/area-metaphor.html' },
+    { id: 'pi', trainer: 'pi', zone: 'furniture', title: 'Число π', icon: 'π', url: 'trainers/geometry/pi.html' },
+
+    { id: 'percent_of', trainer: 'percent_of', zone: 'showcase', title: 'Процент от числа', icon: '%', url: 'trainers/percents/percent-of.html' },
+    { id: 'number_by', trainer: 'number_by', zone: 'showcase', title: 'Число по проценту', icon: '?%', url: 'trainers/percents/number-by.html' },
+    { id: 'ratio', trainer: 'ratio', zone: 'showcase', title: 'Доли и отношения', icon: ':', url: 'trainers/percents/ratio.html' },
+    { id: 'percent_tiles', trainer: 'percent_tiles', zone: 'showcase', title: 'Проценты на плитке', icon: '▦', url: 'trainers/percents/tiles.html' },
+    { id: 'base_change', trainer: 'base_change', zone: 'showcase', title: 'Изменение процентов', icon: '±%', url: 'trainers/percents/base-change.html' },
+
+    { id: 'motion', trainer: 'motion', zone: 'delivery', title: 'Задачи на движение', icon: '→', url: 'trainers/motion/motion.html' },
+    { id: 'coordinates_pro', trainer: 'coordinates_pro', zone: 'delivery', title: 'Координатная прямая', icon: '↔', url: 'trainers/rational/coordinates-pro.html' },
+    { id: 'phone_balance', trainer: 'phone_balance', zone: 'delivery', title: 'Сложение и вычитание', icon: '+−', url: 'trainers/rational/phone-balance.html' },
+
+    { id: 'vpr', trainer: 'vpr', zone: 'opening', title: 'Подготовка к ВПР', icon: 'ВПР', url: 'trainers/vpr/index.html', special: 'vpr' },
+    { id: 'math_board', trainer: 'math_board', zone: 'opening', title: 'Math Board', icon: '📐', url: 'trainers/fractions/math_board.html', special: 'math_board' }
+  ];
+
+  var ZONES = [
+    { id: 'paint', label: 'Покраска' },
+    { id: 'bench', label: 'Верстак' },
+    { id: 'storage', label: 'Склад' },
+    { id: 'furniture', label: 'Мебель' },
+    { id: 'showcase', label: 'Витрина' },
+    { id: 'delivery', label: 'Доставка' },
+    { id: 'opening', label: 'Открытие' }
+  ];
+
+  var STAGES = [
+    { id: 'base', label: 'Подмастерье', image: 'klyuch/klyuch.webp' },
+    { id: 'mechanic', label: 'Механик', image: 'klyuch/klyuch-mechanic.webp' },
+    { id: 'keeper', label: 'Хранитель', image: 'klyuch/klyuch-keeper.webp' }
+  ];
+
+  var ARTIFACTS = [
+    { id: 'paint', zone: 'paint', title: 'Краска', subtitle: 'Дроби', image: 'klyuch/artifact-paint.webp', text: 'Краска появляется вместе с первым навыком по дробям. Ключ смешивает цвет и показывает, что кусочки можно соединять.' },
+    { id: 'scale', zone: 'bench', title: 'Весы', subtitle: 'Уравнения', image: 'klyuch/artifact-scale.webp', text: 'Весы открываются, когда в мастерской появляется первый навык по уравнениям. Равновесие — главный инструмент алгебры.' },
+    { id: 'ruler', zone: 'furniture', title: 'Линейка', subtitle: 'Геометрия', image: 'klyuch/artifact-ruler.webp', text: 'Линейка появляется вместе с первым геометрическим навыком. Она помогает измерять, сравнивать и строить формы.' },
+    { id: 'certificate', zone: 'opening', title: 'Сертификат ВПР', subtitle: 'ВПР', image: 'klyuch/artifact-certificate.webp', text: 'Сертификат — следующий шаг после тренировок. В демо-макете он открывается, когда в разделе ВПР появляется первый решённый вопрос.' }
+  ];
+
+  function readJSON(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readProgress() {
+    var state = readJSON('mg6.progress.v1');
+    return state && state.v === 1 && state.m && typeof state.m === 'object' ? state : { v: 1, m: {} };
+  }
+
+  function countVpr() {
+    var p = readJSON('vpr_progress');
+    if (!p || typeof p !== 'object') return 0;
+    return Object.keys(p).filter(function (k) { return p[k] === true; }).length;
+  }
+
+  function mathBoardHasWork() {
+    var b = readJSON('mathBoardData');
+    return !!(b && Array.isArray(b.items) && b.items.length > 0);
+  }
+
+  function compute() {
+    var state = readProgress();
+    var vprCount = countVpr();
+    var board = mathBoardHasWork();
+    var byZone = {};
+    byZone.paint = 0; byZone.bench = 0; byZone.storage = 0; byZone.furniture = 0; byZone.showcase = 0; byZone.delivery = 0; byZone.opening = 0;
+
+    var skills = SKILLS.map(function (s) {
+      var unlocked = false;
+      var at = 0;
+      if (s.special === 'vpr') {
+        unlocked = vprCount > 0;
+        var t = readJSON('vpr_finish_time');
+        at = typeof t === 'number' ? t : 0;
+      } else if (s.special === 'math_board') {
+        unlocked = board;
+      } else {
+        var e = state.m[s.id] || state.m[s.trainer] || null;
+        if (e) {
+          unlocked = !!(e.d || (e.w && e.w > 0));
+          at = Number(e.d || e.l || 0) || 0;
+        }
+      }
+      if (unlocked) byZone[s.zone] = (byZone[s.zone] || 0) + 1;
+      return { data: s, unlocked: unlocked, at: at };
+    });
+
+    var unlocked = skills.filter(function (s) { return s.unlocked; });
+    var zones = Object.keys(byZone).filter(function (k) { return byZone[k] > 0; }).length;
+    var next = skills.filter(function (s) { return !s.unlocked; })[0] || null;
+    var last = unlocked.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); })[0] || null;
+
+    var stage = STAGES[0];
+    if (unlocked.length >= 20) stage = STAGES[2];
+    else if (unlocked.length >= 10) stage = STAGES[1];
+
+    return {
+      skills: skills,
+      unlocked: unlocked,
+      count: unlocked.length,
+      zones: zones,
+      byZone: byZone,
+      next: next,
+      last: last,
+      stage: stage,
+      vprCount: vprCount
+    };
+  }
+
+  function artUnlocked(artifact, progress) {
+    if (artifact.id === 'certificate') return progress.vprCount > 0;
+    return (progress.byZone[artifact.zone] || 0) > 0;
+  }
+
+  function dateText(at) {
+    if (!at) return 'недавно';
+    try {
+      return new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    } catch (e) { return 'недавно'; }
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function boot() {
+    if (window.__klyuchMounted) return;
+    window.__klyuchMounted = true;
+
+    var root = document.createElement('div');
+    root.setAttribute('data-klyuch-root', '');
+    root.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;';
+    document.body.appendChild(root);
+    var shadow = root.attachShadow({ mode: 'open' });
+
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = base + 'companion.css';
+    shadow.appendChild(link);
+
+    var ui = document.createElement('div');
+    ui.innerHTML = [
+      '<button class="kl-klyuch" data-kl="toggle" aria-expanded="false" aria-label="Ключ: открыть прогресс" title="Ключ">',
+      '  <img src="' + base + 'klyuch/klyuch.webp" alt="" id="kl-character">',
+      '  <span class="kl-klyuch-badge is-empty" id="kl-badge">0</span>',
+      '</button>',
+      '<div class="kl-klyuch-hint" id="kl-hint"></div>',
+      '<aside class="kl-panel" id="kl-panel" aria-hidden="true"></aside>',
+      '<div class="kl-world" id="kl-world" aria-hidden="true"></div>',
+      '<div class="kl-artifact-modal" id="kl-artifact-modal" aria-hidden="true"></div>',
+      '<div class="kl-toast" id="kl-toast" role="status" aria-live="polite"></div>'
+    ].join('');
+    shadow.appendChild(ui);
+
+    var character = shadow.getElementById('kl-character');
+    var badge = shadow.getElementById('kl-badge');
+    var hint = shadow.getElementById('kl-hint');
+    var panel = shadow.getElementById('kl-panel');
+    var world = shadow.getElementById('kl-world');
+    var artifactModal = shadow.getElementById('kl-artifact-modal');
+    var toast = shadow.getElementById('kl-toast');
+    var toastTimer = null;
+
+    function showToast(text) {
+      if (!text) return;
+      toast.textContent = text;
+      toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 2600);
+    }
+
+    function setPanel(open) {
+      panel.classList.toggle('is-open', open);
+      panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      var btn = shadow.querySelector('[data-kl="toggle"]');
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) renderPanel();
+      if (open) hint.classList.remove('is-show');
+    }
+
+    function setWorld(open) {
+      world.classList.toggle('is-open', open);
+      world.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (open) { setPanel(false); renderWorld(); }
+    }
+
+    function openArtifact(id) {
+      var artifact = ARTIFACTS.filter(function (a) { return a.id === id; })[0];
+      if (!artifact) return;
+      var p = compute();
+      if (!artUnlocked(artifact, p)) {
+        showToast('Этот предмет ещё не открыт');
+        return;
+      }
+      var extra = artifact.id === 'certificate' && p.vprCount > 0
+        ? 'Уже решено заданий ВПР: ' + p.vprCount + '.'
+        : 'Навык уже открыт в мастерской.';
+      artifactModal.innerHTML = '<div class="kl-artifact-dialog">' +
+        '<button type="button" class="kl-x" data-kl="close-artifact" aria-label="Закрыть">×</button>' +
+        '<img src="' + base + artifact.image + '" alt="">' +
+        '<div><span class="kl-eyebrow">' + esc(artifact.subtitle) + '</span><h3>' + esc(artifact.title) + '</h3>' +
+        '<p>' + esc(artifact.text) + '</p><p style="margin-top:10px;color:#8ee9f2">' + esc(extra) + '</p></div></div>';
+      artifactModal.classList.add('is-open');
+      artifactModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeArtifact() {
+      artifactModal.classList.remove('is-open');
+      artifactModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderPanel() {
+      var p = compute();
+      var last = p.last ? p.last.data : null;
+      var next = p.next ? p.next.data : null;
+      var zoneHtml = ZONES.map(function (z) {
+        var on = (p.byZone[z.id] || 0) > 0;
+        return '<span class="kl-mini-zone' + (on ? ' is-on' : '') + '">' + esc(z.label) + '</span>';
+      }).join('');
+      var lastHtml = last
+        ? '<strong>' + esc(last.title) + '</strong><span>' + esc(dateText(p.last.at)) + '</span>'
+        : '<strong>Пока пусто</strong><span>Первый навык появится после задания</span>';
+      var nextHtml = next
+        ? '<a class="kl-info-row" href="' + esc(rootUrl + next.url) + '" style="text-decoration:none;display:block">' +
+          '<small>СЛЕДУЮЩИЙ ШАГ</small><strong>' + esc(next.title) + '</strong>' +
+          '<span>Открыть тренажёр →</span></a>'
+        : '<div class="kl-info-row"><small>СЛЕДУЮЩИЙ ШАГ</small><strong>Все 30 навыков открыты</strong><span>Можно повторить любимый тренажёр</span></div>';
+
+      panel.innerHTML = '<div class="kl-panel-head">' +
+        '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
+        '<span class="kl-panel-stage">' + esc(p.stage.label) + '</span></div>' +
+        '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div>' +
+        '<div class="kl-stats"><div class="kl-stat"><b>' + p.count + '</b><span>из 30 навыков</span></div>' +
+        '<div class="kl-stat"><b>' + p.zones + '</b><span>из 7 зон</span></div></div>' +
+        '<div class="kl-mini-zones">' + zoneHtml + '</div>' +
+        '<div class="kl-info"><div class="kl-info-row"><small>ПОСЛЕДНИЙ НАВЫК</small>' + lastHtml + '</div>' + nextHtml + '</div>' +
+        '<button type="button" class="kl-world-btn" data-kl="open-world">В мастерскую →</button>' +
+        '<div class="kl-panel-note">Прогресс хранится в этом браузере. Ключ читает только уже пройденные тренажёры и ничего не меняет в заданиях.</div>';
+    }
+
+    function renderWorld() {
+      var p = compute();
+      var zoneHtml = ZONES.map(function (z) {
+        var on = p.byZone[z.id] || 0;
+        return '<button type="button" class="kl-zone" data-kl="zone" data-zone="' + esc(z.id) + '">' +
+          '<span>' + esc(z.label) + '</span><em>' + on + ' / ' + p.skills.filter(function (s) { return s.data.zone === z.id; }).length + '</em></button>';
+      }).join('');
+
+      var wallHtml = p.skills.map(function (s) {
+        var d = s.data;
+        var cls = 'kl-slot' + (s.unlocked ? ' is-open' : '');
+        var attr = s.unlocked
+          ? ' data-kl="skill" data-url="' + esc(d.url) + '" title="' + esc(d.title) + '" role="button" tabindex="0"'
+          : ' title="Навык ещё закрыт"';
+        return '<div class="' + cls + '"' + attr + ' aria-label="' + esc(d.title + (s.unlocked ? '' : ' — закрыт')) + '">' +
+          (s.unlocked ? esc(d.icon || '•') : '') + '</div>';
+      }).join('');
+
+      var artHtml = ARTIFACTS.map(function (a) {
+        var on = artUnlocked(a, p);
+        return '<button type="button" class="kl-artifact' + (on ? '' : ' is-locked') + '" data-kl="artifact" data-artifact="' + esc(a.id) + '">' +
+          '<img src="' + base + a.image + '" alt="">' +
+          '<span><b>' + esc(a.title) + '</b><span>' + esc(a.category || a.subtitle) + (on ? '' : ' · закрыто') + '</span></span></button>';
+      }).join('');
+
+      world.innerHTML = '<div class="kl-world-inner">' +
+        '<div class="kl-world-head"><div><span class="kl-eyebrow">ВНУТРЕННИЙ МИР</span><h2>Верстак Ключа</h2>' +
+        '<p>Каждый предмет появился из тренажёра. Нажми на открытый навык, чтобы перейти к заданию, или на предмет — чтобы вспомнить, откуда он.</p></div>' +
+        '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть мастерскую">×</button></div>' +
+        '<div class="kl-world-top"><div class="kl-world-topline"><b>' + p.count + ' / 30 навыков</b>' +
+        '<span>' + p.zones + ' / 7 зон · ' + esc(p.stage.label) + '</span></div>' +
+        '<div class="kl-zone-grid">' + zoneHtml + '</div>' +
+        '<div class="kl-wall" aria-label="Стена навыков: ' + p.count + ' из 30">' + wallHtml + '</div></div>' +
+        '<div class="kl-artifacts">' + artHtml + '</div>' +
+        '<div class="kl-world-note">' + (p.next ? 'Следующий шаг: ' + esc(p.next.data.title) + '.' : 'Все 30 навыков открыты.') +
+        ' В демо-режиме Ключ читает локальный прогресс; после прохождения тренажёров он обновляется автоматически.</div>' +
+        '</div>';
+    }
+
+    function syncCookieBanner() {
+      try {
+        root.classList.toggle('kl-has-cookie', !!document.getElementById('accept-cookie-btn'));
+      } catch (e) {}
+    }
+
+    function render() {
+      syncCookieBanner();
+      var p = compute();
+      character.src = base + p.stage.image;
+      if (p.count > 0) {
+        badge.textContent = p.count;
+        badge.classList.remove('is-empty');
+      } else {
+        badge.classList.add('is-empty');
+      }
+      if (panel.classList.contains('is-open')) renderPanel();
+      if (world.classList.contains('is-open') && !artifactModal.classList.contains('is-open')) renderWorld();
+    }
+
+    function closePanelFromOutside() {
+      // The panel is deliberately modal-like for keyboard accessibility; Esc and the close button are enough.
+    }
+
+    shadow.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-kl]') : null;
+      if (!el) return;
+      var action = el.getAttribute('data-kl');
+      if (action === 'toggle') {
+        setPanel(!panel.classList.contains('is-open'));
+        return;
+      }
+      if (action === 'close-panel') { setPanel(false); return; }
+      if (action === 'open-world') { setWorld(true); return; }
+      if (action === 'close-world') { setWorld(false); return; }
+      if (action === 'close-artifact') { closeArtifact(); return; }
+      if (action === 'zone') {
+        var z = ZONES.filter(function (x) { return x.id === el.getAttribute('data-zone'); })[0];
+        if (z) {
+          var p = compute();
+          showToast(z.label + ': ' + (p.byZone[z.id] || 0) + ' из ' + p.skills.filter(function (s) { return s.data.zone === z.id; }).length);
+        }
+        return;
+      }
+      if (action === 'skill') {
+        var url = el.getAttribute('data-url');
+        if (url) location.href = rootUrl + url;
+        return;
+      }
+      if (action === 'artifact') {
+        openArtifact(el.getAttribute('data-artifact'));
+      }
+    });
+
+    shadow.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = e.target.closest ? e.target.closest('[data-kl="skill"]') : null;
+      if (!el) return;
+      e.preventDefault();
+      el.click();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (artifactModal.classList.contains('is-open')) closeArtifact();
+      else if (world.classList.contains('is-open')) setWorld(false);
+      else if (panel.classList.contains('is-open')) setPanel(false);
+    });
+
+    window.addEventListener('storage', function () { render(); });
+    setInterval(render, 1800);
+
+    // A short, unobtrusive first-visit hint.
+    try {
+      if (!sessionStorage.getItem('klyuchHintSeen')) {
+        var hp = compute();
+        hint.textContent = hp.count > 0 ? 'У меня уже ' + hp.count + ' навыков. Нажми — покажу.' : 'Привет! Я Ключ. Нажми, чтобы посмотреть прогресс.';
+        setTimeout(function () {
+          hint.classList.add('is-show');
+          setTimeout(function () { hint.classList.remove('is-show'); }, 5200);
+        }, 900);
+        sessionStorage.setItem('klyuchHintSeen', '1');
+      }
+    } catch (e) {}
+
+    render();
+    setPanel(false);
+    setWorld(false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
