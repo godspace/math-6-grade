@@ -291,7 +291,7 @@
           ? ' data-kl="skill" data-url="' + esc(d.url) + '" title="' + esc(d.title) + '" role="button" tabindex="0"'
           : ' title="Навык ещё закрыт"';
         return '<div class="' + cls + '"' + attr + ' aria-label="' + esc(d.title + (s.unlocked ? '' : ' — закрыт')) + '">' +
-          (s.unlocked ? esc(d.icon || '•') : '') + '</div>';
+          (s.unlocked ? '<img src="' + base + 'klyuch/tools/' + esc(d.id) + '.webp" alt="" loading="lazy">' : '') + '</div>';
       }).join('');
 
       var artHtml = ARTIFACTS.map(function (a) {
@@ -311,7 +311,7 @@
         '<div class="kl-wall" aria-label="Стена навыков: ' + p.count + ' из 30">' + wallHtml + '</div></div>' +
         '<div class="kl-artifacts">' + artHtml + '</div>' +
         '<div class="kl-world-note">' + (p.next ? 'Следующий шаг: ' + esc(p.next.data.title) + '.' : 'Все 30 навыков открыты.') +
-        ' В демо-режиме Ключ читает локальный прогресс; после прохождения тренажёров он обновляется автоматически.</div>' +
+        ' Ключ читает локальный прогресс; после прохождения тренажёров он обновляется автоматически.</div>' +
         '</div>';
     }
 

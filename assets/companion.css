@@ -66,8 +66,9 @@
 .kl-zone em{font-style:normal;color:#f5a623;font-size:10px;white-space:nowrap}
 .kl-wall{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}
 .kl-slot{aspect-ratio:1;border-radius:9px;border:1px solid rgba(142,233,242,.14);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;color:#5d8796;font:700 13px/1 "Segoe UI",Arial,sans-serif;cursor:default;min-height:34px}
-.kl-slot.is-open{background:rgba(142,233,242,.13);border-color:rgba(142,233,242,.42);color:#dff7fc;cursor:pointer}
-.kl-slot.is-open:hover{background:rgba(245,166,35,.2);border-color:#f5a623}
+.kl-slot.is-open{background:rgba(142,233,242,.06);border-color:rgba(142,233,242,.3);color:#dff7fc;cursor:pointer;padding:2px}
+.kl-slot.is-open:hover{background:rgba(245,166,35,.16);border-color:#f5a623}
+.kl-slot img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .kl-artifacts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
 .kl-artifact{background:rgba(7,27,39,.82);border:1px solid rgba(142,233,242,.18);border-radius:12px;padding:8px;text-align:left;cursor:pointer;color:#dff7fc;display:flex;gap:9px;align-items:center;min-height:72px}
 .kl-artifact:hover{border-color:#f5a623}
