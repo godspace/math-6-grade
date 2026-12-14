@@ -334,7 +334,7 @@
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
         renderPanel();
-        if (voiceEnabled && !voiceGreeted) playGreeting(false);
+        if (voiceEnabled) playPanelVoice(false);
         hint.classList.remove('is-show');
       } else {
         stopVoice();
@@ -386,20 +386,62 @@
       } catch (e) { if (seq === voiceSeq) browserSpeak(text); }
     }
 
-    function playGreeting(force) {
-      if (!voiceEnabled && !force) return;
-      if (!force && voiceGreeted) return;
-      voiceGreeted = true;
-      try { sessionStorage.setItem('klyuch.voice.greeted', '1'); } catch (e) {}
-      var key = currentVoiceKey();
-      speakAudio('klyuch/voice/greet-' + key + '.ogg', VOICE_TEXTS[key]);
+    function statsItems() {
+      var p = compute();
+      var count = Math.max(0, Math.min(30, p.count));
+      var zones = Math.max(0, Math.min(7, p.zones));
+      var formId = p.skin ? p.skin.id : p.stage.id;
+      return [
+        { file: 'klyuch/voice/stats/count-' + count + '.ogg', text: 'Твой прогресс: ' + count + ' из 30 навыков.' },
+        { file: 'klyuch/voice/stats/zones-' + zones + '.ogg', text: 'Пройдено зон: ' + zones + ' из 7.' },
+        { file: 'klyuch/voice/stats/form-' + formId + '.ogg', text: 'Текущая форма — ' + p.formLabel + '.' }
+      ];
+    }
+
+    function speakQueue(items) {
+      stopVoice();
+      var seq = ++voiceSeq;
+      var index = 0;
+      function next() {
+        if (seq !== voiceSeq || index >= items.length) return;
+        var item = items[index++];
+        var called = false;
+        function fallback() {
+          if (called || seq !== voiceSeq) return;
+          called = true;
+          browserSpeak(item.text);
+          setTimeout(next, 2600);
+        }
+        try {
+          voiceAudio = new Audio(base + item.file);
+          voiceAudio.volume = 0.9;
+          voiceAudio.onerror = fallback;
+          voiceAudio.onended = function () { if (seq === voiceSeq) setTimeout(next, 180); };
+          var promise = voiceAudio.play();
+          if (promise && promise.catch) promise.catch(fallback);
+        } catch (e) { fallback(); }
+      }
+      next();
+    }
+
+    function playPanelVoice(forceGreeting) {
+      if (!voiceEnabled) return;
+      var items = [];
+      if (forceGreeting || !voiceGreeted) {
+        voiceGreeted = true;
+        try { sessionStorage.setItem('klyuch.voice.greeted', '1'); } catch (e) {}
+        var key = currentVoiceKey();
+        items.push({ file: 'klyuch/voice/greet-' + key + '.ogg', text: VOICE_TEXTS[key] });
+      }
+      items = items.concat(statsItems());
+      speakQueue(items);
     }
 
     function setVoice(on) {
       voiceEnabled = !!on;
       try { localStorage.setItem('klyuch.voice', voiceEnabled ? 'on' : 'off'); } catch (e) {}
       if (!voiceEnabled) stopVoice();
-      else playGreeting(true);
+      else playPanelVoice(true);
       renderPanel();
     }
 
