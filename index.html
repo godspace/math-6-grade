@@ -201,6 +201,74 @@
             background: linear-gradient(90deg, transparent, var(--accent-neon), var(--accent-purple), transparent);
         }
 
+        /* Новогоднее настроение: 1 декабря — 14 января */
+        .ny-greeting {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 18px;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 210, 120, .38);
+            background: rgba(255, 210, 120, .13);
+            color: #ffe2a6;
+            font: 800 12px/1.2 "Montserrat", "Segoe UI", Arial, sans-serif;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            box-shadow: 0 0 24px rgba(255, 193, 94, .12);
+        }
+        .ny-greeting span[aria-hidden] { font-size: 14px; }
+        .ny-garland {
+            position: absolute;
+            top: 10px;
+            left: 9%;
+            right: 9%;
+            height: 22px;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+        .ny-garland::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 2px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+        }
+        .ny-garland i {
+            width: 7px;
+            height: 11px;
+            margin-top: 5px;
+            border-radius: 50% 50% 45% 45%;
+            background: #ffd36e;
+            box-shadow: 0 0 10px #ffd36e;
+            animation: ny-twinkle 2.4s ease-in-out infinite;
+        }
+        .ny-garland i:nth-child(3n+1) { background: #ffd36e; box-shadow: 0 0 10px #ffd36e; }
+        .ny-garland i:nth-child(3n+2) { background: #ff7b8a; box-shadow: 0 0 10px #ff7b8a; animation-delay: .7s; }
+        .ny-garland i:nth-child(3n) { background: #7be3ef; box-shadow: 0 0 10px #7be3ef; animation-delay: 1.3s; }
+        @keyframes ny-twinkle {
+            0%, 100% { opacity: .45; transform: scale(.9); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+        #ny-snow {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2147482000;
+            pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ny-garland i { animation: none; opacity: .8; }
+        }
+
         .hero-lobby h1 { 
             font-size: 3.5rem; 
             margin: 0 0 15px 0; 
@@ -892,6 +960,7 @@
     <script src="assets/missions.js" defer></script>
     <script src="assets/progress.js" defer></script>
     <script src="assets/companion.js" defer></script>
+    <script src="assets/newyear.js" defer></script>
 </head>
 <body>
 
