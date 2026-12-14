@@ -44,8 +44,44 @@
 .kl-panel-artifact.is-locked img{filter:grayscale(1);opacity:.3;border-color:rgba(255,255,255,.18)}
 .kl-panel-artifact.is-locked{opacity:.55}
 .kl-panel-artifact span{display:block}
-.kl-world-btn{display:block;width:100%;background:#f5a623;color:#082536;border:0;border-radius:14px;padding:12px 14px;font:800 14px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer;margin-top:6px}
+.kl-panel-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kl-world-btn{display:block;width:100%;background:#f5a623;color:#082536;border:0;border-radius:14px;padding:12px 10px;font:800 13px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer;margin-top:0}
 .kl-world-btn:hover{background:#ffbc4d}
+.kl-inspector-btn{display:block;width:100%;background:rgba(255,255,255,.06);color:#dff7fc;border:1px solid rgba(142,233,242,.35);border-radius:14px;padding:12px 10px;font:800 13px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.kl-inspector-btn:hover{border-color:#f5a623;color:#ffc46b}
+
+.kl-inspector{position:fixed;inset:0;z-index:11;display:none;overflow:auto;color:#eaf9ff;pointer-events:auto;font:14px/1.35 "Segoe UI",Arial,sans-serif;background:linear-gradient(90deg,rgba(3,15,23,.93),rgba(3,15,23,.65)),url("klyuch/workshop.webp") center/cover no-repeat}
+.kl-inspector,.kl-inspector *{box-sizing:border-box}
+.kl-inspector.is-open{display:block}
+.kl-inspector-inner{max-width:1180px;margin:0 auto;padding:26px 22px 40px}
+.kl-inspector-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.kl-inspector-head h2{margin:4px 0 6px;color:#fff;font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.kl-inspector-head p{margin:0;max-width:720px;color:#b3d8e3;font-size:13px}
+.kl-insp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.kl-insp-tab{border:1px solid rgba(142,233,242,.2);background:rgba(255,255,255,.05);color:#bfe2ec;border-radius:999px;padding:7px 11px;font:700 11px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.kl-insp-tab:hover{border-color:#f5a623;color:#ffc46b}
+.kl-insp-tab.is-active{background:#8ee9f2;border-color:#8ee9f2;color:#082536}
+.kl-inspector-layout{display:grid;grid-template-columns:380px minmax(260px,360px);justify-content:center;gap:32px;align-items:start;margin-top:18px}
+.kl-inspector-stage{position:relative;width:380px;height:680px;border:1px solid rgba(142,233,242,.2);border-radius:26px;background:radial-gradient(circle at 50% 58%,rgba(142,233,242,.16),rgba(4,17,26,.65) 62%);overflow:hidden}
+.kl-insp-base{position:absolute;left:50%;bottom:20px;height:620px;width:auto;transform:translateX(-50%);z-index:3;pointer-events:none;filter:drop-shadow(0 12px 20px rgba(0,0,0,.45))}
+.kl-insp-module{position:absolute;left:50%;transform:translateX(-50%);border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;z-index:5;line-height:0}
+.kl-insp-module:hover{filter:drop-shadow(0 0 16px rgba(245,166,35,.45))}
+.kl-insp-module img{display:block;width:100%;height:auto;pointer-events:none}
+.kl-mod-paint_apron{top:280px;width:190px;z-index:6}
+.kl-mod-bench_harness{top:235px;width:190px;z-index:7}
+.kl-mod-storage_backpack{top:170px;width:210px;z-index:2}
+.kl-mod-furniture_pads{top:120px;width:260px;z-index:4}
+.kl-mod-showcase_monocle{left:62%;top:36px;width:72px;z-index:9}
+.kl-mod-delivery_boots{top:480px;width:185px;z-index:9}
+.kl-mod-opening_cape{top:80px;width:320px;z-index:1}
+.kl-insp-charms{position:absolute;left:50%;top:315px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(15,18px);gap:2px;padding:5px;border-radius:7px;background:linear-gradient(180deg,#3a2a1b,#271a10);border:1px solid #b07a34;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.4);z-index:12}
+.kl-insp-charm{width:18px;height:18px;border:0;border-radius:3px;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.kl-insp-charm.is-locked{opacity:.35;cursor:default;background:rgba(0,0,0,.22);border:1px solid rgba(245,166,35,.18)}
+.kl-insp-charm.is-open:hover,.kl-insp-charm.is-open:focus-visible{transform:scale(1.85);border-color:#f5a623;background:#0b3147;box-shadow:0 3px 10px rgba(0,0,0,.5);z-index:20;outline:none}
+.kl-insp-charm img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.kl-insp-info{background:rgba(5,26,38,.86);border:1px solid rgba(142,233,242,.22);border-radius:20px;padding:20px;min-height:260px;position:sticky;top:18px;backdrop-filter:blur(6px)}
+.kl-insp-info h3{margin:5px 0 10px;color:#fff;font-size:23px;line-height:1.15}
+.kl-insp-info p{margin:0 0 10px;color:#b6d9e4;font-size:13px;line-height:1.5}
 .kl-panel-note{color:#88b9c7;font-size:10px;line-height:1.4;margin-top:10px}
 
 .kl-world{position:fixed;inset:0;background:#061c28;pointer-events:auto;display:none;z-index:8;overflow:auto;color:#eaf9ff;font:14px/1.35 "Segoe UI",Arial,sans-serif}
@@ -104,6 +140,11 @@
   .kl-artifacts{grid-template-columns:repeat(2,1fr)}
   .kl-artifact-dialog{grid-template-columns:1fr}
   .kl-artifact-dialog img{max-height:170px;min-height:0}
+  .kl-inspector-inner{padding:14px 10px 30px}
+  .kl-inspector-head h2{font-size:25px}
+  .kl-inspector-layout{grid-template-columns:1fr;gap:16px;justify-items:center}
+  .kl-inspector-stage{width:360px;height:680px;max-width:100%}
+  .kl-insp-info{width:100%;position:static}
   .kl-has-cookie .kl-klyuch{bottom:178px}
   .kl-has-cookie .kl-klyuch-hint{bottom:186px}
   .kl-has-cookie .kl-panel{bottom:286px;max-height:60vh}
