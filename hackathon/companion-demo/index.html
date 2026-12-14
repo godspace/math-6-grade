@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ключ на сайте — концепт</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- Фон реального сайта -->
+  <img class="site-shot" src="assets/site.png" alt="Сайт math-6-grade">
+  <div class="site-shade"></div>
+  <header class="site-bar">
+    <span class="site-mark">М6</span>
+    <span class="site-name">ТРЕНАЖЁРЫ ПО МАТЕМАТИКЕ · 6 КЛАСС</span>
+    <span class="site-note">реальный сайт + слой Ключа</span>
+  </header>
+
+  <!-- Ключ в углу -->
+  <button class="klyuch" id="klyuch" aria-expanded="false" aria-controls="panel" title="Открыть Ключа">
+    <span class="klyuch-glow"></span>
+    <img id="klyuch-img" src="assets/klyuch.png" alt="Ключ — робот-механик">
+    <span class="klyuch-badge" id="klyuch-badge">12</span>
+    <span class="klyuch-hint" id="klyuch-hint">привет</span>
+  </button>
+
+  <!-- Панель статистики -->
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">ТВОЙ НАПАРНИК</div>
+        <h1>КЛЮЧ <span class="stage-label" id="stage-label">подмастерье</span></h1>
+      </div>
+      <button class="close" id="panel-close" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="big-stats">
+      <div><b>12</b><span>из 30 навыков</span></div>
+      <div><b>4</b><span>из 7 зон</span></div>
+    </div>
+
+    <div class="skill-bars">
+      <div class="skill-bar"><span>Дроби</span><i><em style="width:43%"></em></i><b>3/7</b></div>
+      <div class="skill-bar"><span>Геометрия</span><i><em style="width:50%"></em></i><b>2/4</b></div>
+      <div class="skill-bar"><span>Проценты</span><i><em style="width:20%"></em></i><b>1/5</b></div>
+    </div>
+
+    <div class="last-skill">
+      <span class="mini-label">ПОСЛЕДНИЙ НАВЫК</span>
+      <b>Соединять части</b>
+      <small>Сложение дробей · 12 декабря</small>
+    </div>
+
+    <div class="next-step">
+      <span class="mini-label">СЛЕДУЮЩИЙ ШАГ</span>
+      <b>Процент от числа</b>
+      <small>без спешки, когда захочешь</small>
+    </div>
+
+    <div class="stages">
+      <span class="mini-label">ЭТАПЫ</span>
+      <div class="stage-row">
+        <button class="stage is-active" data-img="assets/klyuch.png" data-label="подмастерье">
+          <img src="assets/klyuch.png" alt=""><span>Подмастерье</span>
+        </button>
+        <button class="stage" data-img="assets/klyuch-mechanic.png" data-label="механик">
+          <img src="assets/klyuch-mechanic.png" alt=""><span>Механик</span>
+        </button>
+        <button class="stage" data-img="assets/klyuch-keeper.png" data-label="хранитель">
+          <img src="assets/klyuch-keeper.png" alt=""><span>Хранитель</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="open-world">В мастерскую <span>→</span></button>
+  </aside>
+
+  <!-- Внутренний мир -->
+  <section class="world" id="world" aria-hidden="true">
+    <div class="world-bg"></div>
+    <div class="world-shade"></div>
+
+    <header class="world-top">
+      <div class="world-brand"><span class="world-mark">В</span><div><b>ВЕРСТАК</b><small>внутренний мир Ключа</small></div></div>
+      <div class="world-stats"><span>4 / 7 зон</span><span>12 / 30 навыков</span></div>
+      <button class="close close-world" id="world-close" aria-label="Закрыть">×</button>
+    </header>
+
+    <div class="world-character">
+      <img src="assets/klyuch.png" alt="Ключ">
+      <div class="world-character-label">КЛЮЧ · ПОДМАСТЕРЬЕ</div>
+    </div>
+
+    <div class="world-copy">
+      <div class="eyebrow">ТВОЯ МАСТЕРСКАЯ</div>
+      <h2>Здесь видно,<br>что ты уже умеешь.</h2>
+      <p>Каждый предмет появился из тренажёра. Нажми на него, чтобы вспомнить, откуда он.</p>
+    </div>
+
+    <div class="zones" id="zones">
+      <button class="zone is-done" data-zone="Покраска">Покраска <span>3</span></button>
+      <button class="zone is-done" data-zone="Верстак">Верстак <span>2</span></button>
+      <button class="zone is-done" data-zone="Склад">Склад <span>1</span></button>
+      <button class="zone is-done" data-zone="Мебель">Мебель <span>2</span></button>
+      <button class="zone" data-zone="Витрина">Витрина <span>1</span></button>
+      <button class="zone" data-zone="Доставка">Доставка <span>0</span></button>
+      <button class="zone" data-zone="Открытие">Открытие <span>0</span></button>
+    </div>
+
+    <div class="artifacts">
+      <button class="artifact" data-artifact="paint">
+        <img src="assets/artifact-paint.png" alt="">
+        <span>Краска</span><small>дроби</small>
+      </button>
+      <button class="artifact" data-artifact="scale">
+        <img src="assets/artifact-scale.png" alt="">
+        <span>Весы</span><small>уравнения</small>
+      </button>
+      <button class="artifact" data-artifact="ruler">
+        <img src="assets/artifact-ruler.png" alt="">
+        <span>Линейка</span><small>геометрия</small>
+      </button>
+      <button class="artifact" data-artifact="certificate">
+        <img src="assets/artifact-certificate.png" alt="">
+        <span>Сертификат</span><small>ВПР</small>
+      </button>
+    </div>
+
+    <button class="tool-wall-btn" id="tool-wall">Стена навыков · 12 / 30</button>
+  </section>
+
+  <!-- Карточка артефакта -->
+  <div class="modal" id="artifact-modal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="close" id="artifact-close">×</button>
+      <img id="artifact-img" src="assets/artifact-paint.png" alt="">
+      <div class="modal-copy">
+        <div class="eyebrow" id="artifact-kicker">ПОКРАСКА</div>
+        <h3 id="artifact-title">Сложение дробей</h3>
+        <p id="artifact-text">Ты научился соединять части. Ключ смешал краску и покрасил вывеску.</p>
+        <div class="modal-meta"><span>12 декабря</span><b>навык открыт</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Стена навыков -->
+  <div class="modal" id="wall-modal" aria-hidden="true">
+    <div class="wall-card">
+      <button class="close" id="wall-close">×</button>
+      <div class="eyebrow">СТЕНА НАВЫКОВ</div>
+      <h3>12 инструментов из 30</h3>
+      <div class="wall-grid" id="wall-grid"></div>
+      <p class="wall-note">Серые гнёзда — то, что ещё можно открыть. Без спешки.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
