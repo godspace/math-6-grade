@@ -262,7 +262,7 @@
       return '<span class="kl-eyebrow">ДЕТАЛИ</span>' +
         '<h3>Наведи на модуль</h3>' +
         '<p>Каждая полностью пройденная зона приносит Ключу крупный модуль.</p>' +
-        '<p>Наведи на модуль — увидишь, какая зона его открыла. Выбери зону сверху, чтобы рассмотреть её отдельно.</p>';
+        '<p>Наведи на модуль — увидишь, какая зона его открыла. Сами модули показаны отдельными карточками ниже.</p>';
     }
 
     function updateInspectorInfo(kind, id) {
@@ -283,34 +283,31 @@
         if (!mod) return;
         info.innerHTML = '<span class="kl-eyebrow">' + esc(mod.subtitle) + '</span>' +
           '<h3>' + esc(mod.title) + '</h3>' +
-          '<p>' + esc(mod.text) + '</p>';
+          '<p>' + esc(mod.text) + '</p>' +
+          '<p>' + (zoneDone(p, mod.zone) ? 'Модуль открыт.' : 'Зона ещё не пройдена.') + '</p>';
       }
     }
 
     function renderInspector() {
       var p = compute();
-      var tabs = '<button type="button" class="kl-insp-tab' + (inspectorZone === 'all' ? ' is-active' : '') + '" data-kl="inspect-filter" data-zone="all">Все</button>' +
-        ZONES.map(function (z) {
-          return '<button type="button" class="kl-insp-tab' + (inspectorZone === z.id ? ' is-active' : '') + '" data-kl="inspect-filter" data-zone="' + esc(z.id) + '">' + esc(z.label) + '</button>';
-        }).join('');
-      var modules = MODULES.filter(function (m) {
-        return zoneDone(p, m.zone) && (inspectorZone === 'all' || m.zone === inspectorZone);
-      }).map(function (m) {
-        return '<button type="button" class="kl-insp-module kl-mod-' + esc(m.id) + '" data-kl="inspect-zone" data-module="' + esc(m.id) + '" title="' + esc(m.title + ' — ' + m.subtitle) + '">' +
-          '<img src="' + base + m.image + '" alt=""></button>';
+      var modules = MODULES.map(function (m) {
+        var on = zoneDone(p, m.zone);
+        return '<button type="button" class="kl-insp-module-card' + (on ? '' : ' is-locked') + '" data-kl="inspect-zone" data-module="' + esc(m.id) + '" title="' + esc(m.title + ' — ' + m.subtitle + (on ? '' : ' (закрыто)')) + '">' +
+          '<img src="' + base + m.image + '" alt=""><b>' + esc(m.title) + '</b><span>' + esc(m.subtitle) + (on ? '' : ' · закрыто') + '</span></button>';
       }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
-        '<p>Рассмотри, как меняется Ключ. Маленькие инструменты появляются за тренажёры, крупные модули — за полностью пройденные зоны.</p></div>' +
+        '<p>Рассмотри, как меняется Ключ. Зональные модули показаны отдельно: они не накладываются на корпус.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
-        '<div class="kl-insp-tabs" role="tablist" aria-label="Зоны">' + tabs + '</div>' +
         '<div class="kl-inspector-layout">' +
         '<div class="kl-inspector-stage" aria-label="Ключ крупным планом">' +
         '<img class="kl-insp-base" src="' + base + (p.stage.large || p.stage.image) + '" alt="">' +
-        modules +
         '</div>' +
         '<aside class="kl-insp-info" id="kl-insp-info">' + inspectorDefaultInfo() + '</aside>' +
-        '</div></div>';
+        '</div>' +
+        '<div class="kl-insp-modules-head"><span class="kl-eyebrow">ЗОНАЛЬНЫЕ МОДУЛИ</span><span>7 предметов</span></div>' +
+        '<div class="kl-insp-modules">' + modules + '</div>' +
+        '</div>';
     }
 
     function openArtifact(id) {

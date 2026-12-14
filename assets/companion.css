@@ -82,6 +82,16 @@
 .kl-insp-info{background:rgba(5,26,38,.86);border:1px solid rgba(142,233,242,.22);border-radius:20px;padding:20px;min-height:260px;position:sticky;top:18px;backdrop-filter:blur(6px)}
 .kl-insp-info h3{margin:5px 0 10px;color:#fff;font-size:23px;line-height:1.15}
 .kl-insp-info p{margin:0 0 10px;color:#b6d9e4;font-size:13px;line-height:1.5}
+.kl-insp-modules-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 10px;gap:12px}
+.kl-insp-modules-head>span:last-child{color:#9dc6d3;font-size:12px}
+.kl-insp-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kl-insp-module-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:1px solid rgba(142,233,242,.18);border-radius:14px;background:rgba(5,26,38,.78);color:#dff7fc;cursor:pointer;text-align:center;min-width:0}
+.kl-insp-module-card:hover{border-color:#f5a623;background:rgba(12,42,58,.9)}
+.kl-insp-module-card img{width:100%;height:170px;object-fit:contain;display:block;background:#0B3147;border-radius:10px;pointer-events:none}
+.kl-insp-module-card b{font-size:12px;line-height:1.2}
+.kl-insp-module-card span{font-size:10px;color:#9dc6d3}
+.kl-insp-module-card.is-locked img{filter:grayscale(1);opacity:.3}
+.kl-insp-module-card.is-locked{opacity:.55}
 .kl-panel-note{color:#88b9c7;font-size:10px;line-height:1.4;margin-top:10px}
 
 .kl-world{position:fixed;inset:0;background:#061c28;pointer-events:auto;display:none;z-index:8;overflow:auto;color:#eaf9ff;font:14px/1.35 "Segoe UI",Arial,sans-serif}
