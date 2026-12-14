@@ -302,8 +302,14 @@
     var voiceAudio = null;
     var voiceSeq = 0;
     var voiceGreeted = false;
+    var voiceStatsSig = '';
+    var voiceMenusSeen = {};
+    var voiceItemsSeen = {};
     try { if (localStorage.getItem('klyuch.voice') === 'off') voiceEnabled = false; } catch (e) {}
     try { voiceGreeted = sessionStorage.getItem('klyuch.voice.greeted') === '1'; } catch (e) {}
+    try { voiceStatsSig = sessionStorage.getItem('klyuch.voice.stats.sig') || ''; } catch (e) {}
+    try { voiceMenusSeen = JSON.parse(sessionStorage.getItem('klyuch.voice.menus') || '{}') || {}; } catch (e) {}
+    try { voiceItemsSeen = JSON.parse(sessionStorage.getItem('klyuch.voice.items') || '{}') || {}; } catch (e) {}
     var toast = shadow.getElementById('kl-toast');
     var toastTimer = null;
     var trainerHelp = shadow.getElementById('kl-trainer-help');
@@ -426,17 +432,68 @@
       next();
     }
 
+    function statsSignature() {
+      var p = compute();
+      var formId = p.skin ? p.skin.id : p.stage.id;
+      return p.count + '|' + p.zones + '|' + formId;
+    }
+
     function playPanelVoice(forceGreeting) {
       if (!voiceEnabled) return;
+      var needGreeting = forceGreeting || !voiceGreeted;
+      var sig = statsSignature();
+      var needStats = forceGreeting || sig !== voiceStatsSig;
+      if (!needGreeting && !needStats) return;
       var items = [];
-      if (forceGreeting || !voiceGreeted) {
+      if (needGreeting) {
         voiceGreeted = true;
         try { sessionStorage.setItem('klyuch.voice.greeted', '1'); } catch (e) {}
         var key = currentVoiceKey();
         items.push({ file: 'klyuch/voice/greet-' + key + '.ogg', text: VOICE_TEXTS[key] });
       }
-      items = items.concat(statsItems());
+      if (needStats) {
+        voiceStatsSig = sig;
+        try { sessionStorage.setItem('klyuch.voice.stats.sig', sig); } catch (e) {}
+        items = items.concat(statsItems());
+      }
       speakQueue(items);
+    }
+
+    function playMenuVoiceOnce(key) {
+      if (!voiceEnabled || voiceMenusSeen[key] || !MENU_VOICES[key]) return;
+      voiceMenusSeen[key] = 1;
+      try { sessionStorage.setItem('klyuch.voice.menus', JSON.stringify(voiceMenusSeen)); } catch (e) {}
+      playVoiceEntry(MENU_VOICES[key]);
+    }
+
+    function playItemVoiceOnce(group, id, entry) {
+      if (!voiceEnabled || !entry) return;
+      var key = group + ':' + id;
+      if (voiceItemsSeen[key]) return;
+      voiceItemsSeen[key] = 1;
+      try { sessionStorage.setItem('klyuch.voice.items', JSON.stringify(voiceItemsSeen)); } catch (e) {}
+      playVoiceEntry(entry);
+    }
+
+    function goToZoneNext(zoneId) {
+      var p = compute();
+      var skill = p.skills.filter(function (s) { return s.data.zone === zoneId && !s.unlocked; })[0] || null;
+      var zone = ZONES.filter(function (z) { return z.id === zoneId; })[0];
+      if (!skill) {
+        showToast('Зона «' + (zone ? zone.label : zoneId) + '» уже пройдена полностью.');
+        return;
+      }
+      location.href = rootUrl + skill.data.url;
+    }
+
+    function replayStats() {
+      if (!voiceEnabled) {
+        showToast('Голос выключен — включите 🔊 в панели.');
+        return;
+      }
+      voiceStatsSig = statsSignature();
+      try { sessionStorage.setItem('klyuch.voice.stats.sig', voiceStatsSig); } catch (e) {}
+      speakQueue(statsItems());
     }
 
     function setVoice(on) {
@@ -480,7 +537,7 @@
     function setWorld(open) {
       world.classList.toggle('is-open', open);
       world.setAttribute('aria-hidden', open ? 'false' : 'true');
-      if (open) { setPanel(false); renderWorld(); playVoiceEntry(MENU_VOICES.world); }
+      if (open) { setPanel(false); renderWorld(); playMenuVoiceOnce('world'); }
       else stopVoice();
     }
 
@@ -492,7 +549,7 @@
         setWorld(false);
         heroPreviewSkin = null;
         renderInspector();
-        playVoiceEntry(MENU_VOICES.hero);
+        playMenuVoiceOnce('hero');
       } else stopVoice();
     }
 
@@ -500,7 +557,7 @@
       return '<span class="kl-eyebrow">ФОРМЫ</span>' +
         '<h3>Наведи на скин</h3>' +
         '<p>Каждая полностью пройденная зона открывает Ключу новый большой образ.</p>' +
-        '<p>Нажми на открытый скин, чтобы рассмотреть его крупнее. Закрытые формы станут доступны после прохождения зоны.</p>';
+        '<p>Нажми на картинку формы, чтобы рассмотреть её крупнее. Название формы откроет следующий непройденный тренажёр этой зоны.</p>';
     }
 
     function updateInspectorInfo(kind, id) {
@@ -532,12 +589,16 @@
       var skins = availableSkins.map(function (s) {
         var on = skinAvailable(s, p);
         var active = selected && selected.id === s.id;
-        return '<button type="button" class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" title="' + esc(s.title + (on ? '' : ' — закрыто')) + '">' +
-          '<img src="' + base + s.imageSmall + '" alt=""><span>' + esc(s.title) + '</span></button>';
+        var name = s.seasonal
+          ? '<span class="kl-insp-skin-name is-static">' + esc(s.title) + '</span>'
+          : '<button type="button" class="kl-insp-skin-name" data-kl="zone-next" data-zone="' + esc(s.zone) + '" title="Перейти к следующему непройденному тренажёру зоны">' + esc(s.title) + '</button>';
+        return '<div class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '">' +
+          '<button type="button" class="kl-insp-skin-preview" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" aria-label="' + esc('Рассмотреть форму ' + s.title + (on ? '' : ' — закрыта')) + '">' +
+          '<img src="' + base + s.imageSmall + '" alt=""></button>' + name + '</div>';
       }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
-        '<p>Рассмотри, как меняется Ключ. Формы открываются за полностью пройденные зоны, а новогодняя доступна на праздники.</p></div>' +
+        '<p>Рассмотри, как меняется Ключ. Название формы ведёт к следующему непройденному тренажёру её зоны.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
         '<div class="kl-inspector-layout">' +
         '<div class="kl-insp-skin-rail" aria-label="Выбор формы">' + skins + '</div>' +
@@ -567,7 +628,7 @@
         '<p>' + esc(artifact.text) + '</p><p style="margin-top:10px;color:#8ee9f2">' + esc(extra) + '</p></div></div>';
       artifactModal.classList.add('is-open');
       artifactModal.setAttribute('aria-hidden', 'false');
-      playVoiceEntry(ARTIFACT_VOICES[id]);
+      playItemVoiceOnce('artifact', id, ARTIFACT_VOICES[id]);
     }
 
     function closeArtifact() {
@@ -582,7 +643,8 @@
         var total = p.skills.filter(function (s) { return s.data.zone === z.id; }).length;
         var on = p.byZone[z.id] || 0;
         var pct = total ? Math.round(on / total * 100) : 0;
-        return '<div class="kl-zone-row"><span>' + esc(z.label) + '</span>' +
+        return '<div class="kl-zone-row">' +
+          '<button type="button" class="kl-zone-link" data-kl="zone-next" data-zone="' + esc(z.id) + '" title="Перейти к следующему непройденному тренажёру">' + esc(z.label) + '</button>' +
           '<div class="kl-zone-track"><div class="kl-zone-fill" style="width:' + pct + '%"></div></div>' +
           '<b>' + on + '/' + total + '</b></div>';
       }).join('');
@@ -593,13 +655,13 @@
         '<div class="kl-head-actions">' +
         '<button type="button" class="kl-voice-btn' + (voiceEnabled ? '' : ' is-off') + '" data-kl="voice" aria-pressed="' + (voiceEnabled ? 'true' : 'false') + '" aria-label="Голос Ключа" title="' + (voiceEnabled ? 'Выключить голос' : 'Включить голос') + '">' + (voiceEnabled ? '🔊' : '🔇') + '</button>' +
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div></div>' +
-        '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span></div>' +
+        '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span><button type="button" class="kl-stats-play" data-kl="stats" aria-label="Озвучить статистику" title="Озвучить статистику">▶</button></div>' +
         '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
         '<div class="kl-panel-actions">' +
         '<button type="button" class="kl-world-btn" data-kl="open-inspector">Герой</button>' +
         '<button type="button" class="kl-inspector-btn" data-kl="open-world">Мастерская</button>' +
         '</div>' +
-        '<div class="kl-panel-note">Прогресс хранится в этом браузере.</div>';
+        '<div class="kl-panel-note">Прогресс хранится в этом браузере. Названия зон ведут к следующему тренажёру.</div>';
     }
 
     function renderWorld() {
@@ -669,6 +731,8 @@
         setPanel(!panel.classList.contains('is-open'));
         return;
       }
+      if (action === 'zone-next') { goToZoneNext(el.getAttribute('data-zone')); return; }
+      if (action === 'stats') { replayStats(); return; }
       if (action === 'help') { playTrainerHelp(); return; }
       if (action === 'voice') { setVoice(!voiceEnabled); return; }
       if (action === 'close-panel') { setPanel(false); return; }
@@ -684,7 +748,7 @@
           heroPreviewSkin = skin.id;
           renderInspector();
           updateInspectorInfo('skin', skin.id);
-          playVoiceEntry(SKIN_VOICES[skin.id]);
+          playItemVoiceOnce('skin', skin.id, SKIN_VOICES[skin.id]);
         } else {
           updateInspectorInfo('skin', skin.id);
         }
