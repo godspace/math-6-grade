@@ -260,9 +260,9 @@
 
     function inspectorDefaultInfo() {
       return '<span class="kl-eyebrow">ДЕТАЛИ</span>' +
-        '<h3>Наведи на предмет</h3>' +
-        '<p>Каждый пройденный тренажёр добавляет маленький инструмент на пояс. Полностью пройденная зона приносит крупный модуль.</p>' +
-        '<p>Нажми на инструмент — откроется его тренажёр. Наведи на модуль — увидишь, какая зона его открыла.</p>';
+        '<h3>Наведи на модуль</h3>' +
+        '<p>Каждая полностью пройденная зона приносит Ключу крупный модуль.</p>' +
+        '<p>Наведи на модуль — увидишь, какая зона его открыла. Выбери зону сверху, чтобы рассмотреть её отдельно.</p>';
     }
 
     function updateInspectorInfo(kind, id) {
@@ -299,16 +299,6 @@
         return '<button type="button" class="kl-insp-module kl-mod-' + esc(m.id) + '" data-kl="inspect-zone" data-module="' + esc(m.id) + '" title="' + esc(m.title + ' — ' + m.subtitle) + '">' +
           '<img src="' + base + m.image + '" alt=""></button>';
       }).join('');
-      var shownSkills = p.skills.filter(function (s) { return inspectorZone === 'all' || s.data.zone === inspectorZone; });
-      var charms = shownSkills.map(function (s) {
-        var d = s.data;
-        if (!s.unlocked) {
-          return '<span class="kl-insp-charm is-locked" title="Закрыто"></span>';
-        }
-        return '<button type="button" class="kl-insp-charm is-open" data-kl="inspect-skill" data-skill="' + esc(d.id) + '" title="' + esc(d.title) + '">' +
-          '<img src="' + base + 'klyuch/tools/' + esc(d.id) + '.webp" alt="" loading="lazy"></button>';
-      }).join('');
-
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
         '<p>Рассмотри, как меняется Ключ. Маленькие инструменты появляются за тренажёры, крупные модули — за полностью пройденные зоны.</p></div>' +
@@ -318,7 +308,6 @@
         '<div class="kl-inspector-stage" aria-label="Ключ крупным планом">' +
         '<img class="kl-insp-base" src="' + base + (p.stage.large || p.stage.image) + '" alt="">' +
         modules +
-        '<div class="kl-insp-charms" aria-label="Инструменты на поясе">' + charms + '</div>' +
         '</div>' +
         '<aside class="kl-insp-info" id="kl-insp-info">' + inspectorDefaultInfo() + '</aside>' +
         '</div></div>';
@@ -374,7 +363,7 @@
         '<div class="kl-panel-subhead"><span>ПРЕДМЕТЫ</span></div>' +
         '<div class="kl-panel-artifacts">' + artHtml + '</div>' +
         '<div class="kl-panel-actions">' +
-        '<button type="button" class="kl-world-btn" data-kl="open-inspector">Рассмотреть</button>' +
+        '<button type="button" class="kl-world-btn" data-kl="open-inspector">Герой</button>' +
         '<button type="button" class="kl-inspector-btn" data-kl="open-world">Мастерская</button>' +
         '</div>' +
         '<div class="kl-panel-note">Прогресс хранится в этом браузере.</div>';
