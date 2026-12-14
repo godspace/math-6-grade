@@ -79,7 +79,7 @@
 .kl-artifact.is-locked{opacity:.55}
 .kl-world-note{font-size:11px;color:#99c4d1;margin-top:12px;line-height:1.4}
 
-.kl-artifact-modal{position:fixed;inset:0;background:rgba(2,12,19,.72);z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
+.kl-artifact-modal{position:fixed;inset:0;background:rgba(2,12,19,.72);z-index:10;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:auto}
 .kl-artifact-modal.is-open{display:flex}
 .kl-artifact-dialog{width:min(620px,100%);background:linear-gradient(160deg,#0a2b3d,#0b3d53);border:1px solid rgba(142,233,242,.28);border-radius:20px;padding:16px;display:grid;grid-template-columns:190px 1fr;gap:16px;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.5)}
 .kl-artifact-dialog img{width:100%;height:100%;min-height:190px;object-fit:cover;border-radius:12px;display:block}
