@@ -16,6 +16,10 @@
 .kl-panel-stage{display:inline-block;margin-top:7px;background:rgba(245,166,35,.16);border:1px solid rgba(245,166,35,.38);color:#ffc46b;border-radius:999px;padding:5px 10px;font:700 11px/1.2 "Segoe UI",Arial,sans-serif}
 .kl-x{border:0;background:rgba(255,255,255,.09);color:#dff7fc;width:30px;height:30px;border-radius:50%;cursor:pointer;font:20px/1 Arial,sans-serif;flex:0 0 30px}
 .kl-x:hover{background:rgba(255,255,255,.18)}
+.kl-head-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.kl-voice-btn{border:0;background:rgba(255,255,255,.09);color:#dff7fc;width:32px;height:30px;border-radius:50%;cursor:pointer;font:15px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif;flex:0 0 32px;padding:0}
+.kl-voice-btn:hover{background:rgba(255,255,255,.18)}
+.kl-voice-btn.is-off{opacity:.55}
 .kl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0 12px}
 .kl-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:11px 12px}
 .kl-stat b{display:block;font-size:25px;line-height:1;color:#fff;font-weight:800}

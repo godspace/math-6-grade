@@ -255,6 +255,17 @@
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
     var heroPreviewSkin = null;
+    var voiceEnabled = true;
+    var voiceAudio = null;
+    var voiceCache = {};
+    var voiceAbort = null;
+    var voiceTimer = null;
+    var voiceSeq = 0;
+    var voiceGreeted = false;
+    var voiceProxyFailed = false;
+    try { if (localStorage.getItem('klyuch.voice') === 'off') voiceEnabled = false; } catch (e) {}
+    try { voiceGreeted = sessionStorage.getItem('klyuch.voice.greeted') === '1'; } catch (e) {}
+    try { voiceProxyFailed = sessionStorage.getItem('klyuch.voice.proxyFail') === '1'; } catch (e) {}
     var toast = shadow.getElementById('kl-toast');
     var toastTimer = null;
 
@@ -271,8 +282,115 @@
       panel.setAttribute('aria-hidden', open ? 'false' : 'true');
       var btn = shadow.querySelector('[data-kl="toggle"]');
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) renderPanel();
-      if (open) hint.classList.remove('is-show');
+      if (open) {
+        renderPanel();
+        if (voiceEnabled && !voiceGreeted) playGreeting(false);
+        hint.classList.remove('is-show');
+      } else {
+        stopVoice();
+      }
+    }
+
+    var VOICE_TEXTS = {
+      none: 'Привет! Я Ключ. Решай тренажёры, и я буду меняться.',
+      some: 'Привет! Я Ключ. Твой прогресс уже открыл мне новую форму. Загляни в Героя.',
+      all: 'Все семь зон пройдены. Я Хранитель. Отличная работа!'
+    };
+    // Same Yandex SpeechKit proxy that the podcast-player project uses.
+    var VOICE_PROXY = 'https://yandex-tts-proxy.kozlov-stereo.workers.dev';
+
+    function currentVoiceKey() {
+      var p = compute();
+      if (p.zones === 7) return 'all';
+      if (p.zones > 0) return 'some';
+      return 'none';
+    }
+
+    function stopVoice() {
+      voiceSeq += 1;
+      if (voiceAbort) { try { voiceAbort.abort(); } catch (e) {} voiceAbort = null; }
+      if (voiceTimer) { clearTimeout(voiceTimer); voiceTimer = null; }
+      if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} voiceAudio = null; }
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function browserSpeak(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ru-RU'; u.rate = 0.95; u.pitch = 0.9;
+        var voices = speechSynthesis.getVoices() || [];
+        var ru = voices.filter(function (v) { return /^ru/i.test(v.lang || ''); })[0];
+        if (ru) u.voice = ru;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playAudio(url, text) {
+      try {
+        voiceAudio = new Audio(url);
+        voiceAudio.volume = 0.9;
+        var promise = voiceAudio.play();
+        if (promise && promise.catch) promise.catch(function () { browserSpeak(text); });
+      } catch (e) { browserSpeak(text); }
+    }
+
+    function speakText(text, key) {
+      stopVoice();
+      var seq = ++voiceSeq;
+      if (voiceCache[key]) { playAudio(voiceCache[key], text); return; }
+      if (voiceProxyFailed) { browserSpeak(text); return; }
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      voiceAbort = ctrl;
+      if (ctrl) voiceTimer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000);
+      var options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text, voice: 'filipp', emotion: 'good', speed: '0.95', lang: 'ru-RU' })
+      };
+      if (ctrl) options.signal = ctrl.signal;
+      fetch(VOICE_PROXY, options)
+        .then(function (r) {
+          var type = r.headers.get('content-type') || '';
+          if (!r.ok || type.indexOf('audio') !== 0) throw new Error('voice http ' + r.status);
+          return r.blob();
+        })
+        .then(function (blob) {
+          if (seq !== voiceSeq) return;
+          if (voiceTimer) { clearTimeout(voiceTimer); voiceTimer = null; }
+          voiceAbort = null;
+          voiceProxyFailed = false;
+          try { sessionStorage.removeItem('klyuch.voice.proxyFail'); } catch (e) {}
+          var url = URL.createObjectURL(blob);
+          voiceCache[key] = url;
+          playAudio(url, text);
+        })
+        .catch(function () {
+          if (seq !== voiceSeq) return;
+          if (voiceTimer) { clearTimeout(voiceTimer); voiceTimer = null; }
+          voiceAbort = null;
+          voiceProxyFailed = true;
+          try { sessionStorage.setItem('klyuch.voice.proxyFail', '1'); } catch (e) {}
+          browserSpeak(text);
+        });
+    }
+
+    function playGreeting(force) {
+      if (!voiceEnabled && !force) return;
+      if (!force && voiceGreeted) return;
+      voiceGreeted = true;
+      try { sessionStorage.setItem('klyuch.voice.greeted', '1'); } catch (e) {}
+      var key = currentVoiceKey();
+      speakText(VOICE_TEXTS[key], key);
+    }
+
+    function setVoice(on) {
+      voiceEnabled = !!on;
+      try { localStorage.setItem('klyuch.voice', voiceEnabled ? 'on' : 'off'); } catch (e) {}
+      if (!voiceEnabled) stopVoice();
+      else playGreeting(true);
+      renderPanel();
     }
 
     function setWorld(open) {
@@ -381,7 +499,9 @@
       panel.innerHTML = '<div class="kl-panel-head">' +
         '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
         '<span class="kl-panel-stage">' + esc(p.formLabel) + '</span></div>' +
-        '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div>' +
+        '<div class="kl-head-actions">' +
+        '<button type="button" class="kl-voice-btn' + (voiceEnabled ? '' : ' is-off') + '" data-kl="voice" aria-pressed="' + (voiceEnabled ? 'true' : 'false') + '" aria-label="Голос Ключа" title="' + (voiceEnabled ? 'Выключить голос' : 'Включить голос') + '">' + (voiceEnabled ? '🔊' : '🔇') + '</button>' +
+        '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div></div>' +
         '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span></div>' +
         '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
         '<div class="kl-panel-actions">' +
@@ -458,6 +578,7 @@
         setPanel(!panel.classList.contains('is-open'));
         return;
       }
+      if (action === 'voice') { setVoice(!voiceEnabled); return; }
       if (action === 'close-panel') { setPanel(false); return; }
       if (action === 'open-world') { setWorld(true); return; }
       if (action === 'close-world') { setWorld(false); return; }
