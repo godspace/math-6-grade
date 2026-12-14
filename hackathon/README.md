@@ -68,8 +68,10 @@
 - [COMPANION_CONCEPT.md](COMPANION_CONCEPT.md) — концепция Ключа в правом углу
 - [IMAGE_PROMPTS.md](IMAGE_PROMPTS.md) — промпты для персонажа, стадий, артефактов и фонов
 - [gameplay/README.md](gameplay/README.md) — рабочая симуляция «Верстак»
-- [Карточка_прототипа_math-6-grade.pdf](Карточка_прототипа_math-6-grade.pdf) — заполненная карточка
-- [Карточка_прототипа_math-6-grade.xlsx](Карточка_прототипа_math-6-grade.xlsx) — редактируемая версия
+- [Карточка_прототипа_Ключ_final.pdf](Карточка_прототипа_Ключ_final.pdf) — актуальная карточка Ключа (3 страницы)
+- [Карточка_прототипа_Ключ_final.xlsx](Карточка_прототипа_Ключ_final.xlsx) — редактируемая версия
+- [Карточка_прототипа_math-6-grade.pdf](Карточка_прототипа_math-6-grade.pdf) — первая версия карточки
+- [Карточка_прототипа_math-6-grade.xlsx](Карточка_прототипа_math-6-grade.xlsx) — первая редактируемая версия
 - [Math-6-grade_hackathon_draft.pptx](Math-6-grade_hackathon_draft.pptx) — черновик 8 слайдов
 - [presentation/index.html](presentation/index.html) — актуальная 8-слайдовая презентация (HTML)
 - [Ключ_презентация.pdf](Ключ_презентация.pdf) — актуальная презентация (PDF, 8 страниц)
