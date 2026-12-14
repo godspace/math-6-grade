@@ -72,7 +72,7 @@
     { id: 'furniture', zone: 'furniture', title: 'Мебель', imageLarge: 'klyuch/skins/furniture-large.webp', imageSmall: 'klyuch/skins/furniture-small.webp', text: 'Деревянные наплечники с латунной окантовкой и деревянные вставки на перчатках.' },
     { id: 'showcase', zone: 'showcase', title: 'Витрина', imageLarge: 'klyuch/skins/showcase-large.webp', imageSmall: 'klyuch/skins/showcase-small.webp', text: 'Латунный монокль с бирюзовой линзой, оранжевый ценник на плече и изящная застёжка.' },
     { id: 'delivery', zone: 'delivery', title: 'Доставка', imageLarge: 'klyuch/skins/delivery-large.webp', imageSmall: 'klyuch/skins/delivery-small.webp', text: 'Тяжёлые ботинки с латунными колёсиками и курьерский ранец со свёрнутой картой маршрута.' },
-    { id: 'opening', zone: 'opening', title: 'Открытие', imageLarge: 'klyuch/skins/opening-large.webp', imageSmall: 'klyuch/skins/opening-small.webp', text: 'Финальная форма Хранителя: тёмный рабочий плащ с латунной отделкой, ряд заклёпок на груди и спокойная поза мастера.' },
+    { id: 'opening', zone: 'opening', title: 'Открытие', imageLarge: 'klyuch/skins/opening-large.webp', imageSmall: 'klyuch/skins/opening-small.webp', text: 'Финальная форма мастера: короткая рабочая куртка с подвёрнутыми рукавами, кожаный фартук, латунные очки, связка ключей и тот же большой ключ в руке.' },
     { id: 'newyear', zone: 'newyear', title: 'Новый год', seasonal: true, imageLarge: 'klyuch/skins/newyear-large.webp', imageSmall: 'klyuch/skins/newyear-small.webp', text: 'Временная новогодняя форма: красный колпак с белой опушкой, вязаный шарф со снежинками, веточка остролиста и латунная снежинка на фартуке.' }
   ];
 
@@ -88,7 +88,7 @@
     furniture: { file: 'klyuch/voice/skins/furniture.ogg', text: 'Мебель. Деревянные наплечники. Я стал чуть серьёзнее — и, кажется, это мне идёт.' },
     showcase: { file: 'klyuch/voice/skins/showcase.ogg', text: 'Витрина. Монокль и ценник. Не спрашивай, зачем мне ценник. Наверное, я умею считать.' },
     delivery: { file: 'klyuch/voice/skins/delivery.ogg', text: 'Доставка. Ботинки с колёсиками и карта маршрута. Я стал быстрее — и рад, что мы двигаемся дальше.' },
-    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Плащ Хранителя. Я долго к этому шёл. Спасибо, что мы прошли этот путь вместе.' },
+    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Кожаный фартук, короткая рабочая куртка, латунные очки и связка ключей. Я долго к этому шёл. Спасибо, что мы прошли этот путь вместе.' },
     newyear: { file: 'klyuch/voice/skins/newyear.ogg', text: 'Новый год. Колпак, шарф, снежинки. Кажется, праздник мне идёт.' }
   };
 
@@ -119,7 +119,7 @@
     { id: 'furniture_pads', zone: 'furniture', title: 'Деревянные наплечники', subtitle: 'Мебель', image: 'klyuch/modules/furniture_pads.webp', text: 'Зона «Мебель» пройдена. Плечи Ключа закрывают деревянные накладки с латунной окантовкой.' },
     { id: 'showcase_monocle', zone: 'showcase', title: 'Монокль-визор', subtitle: 'Витрина', image: 'klyuch/modules/showcase_monocle.webp', text: 'Зона «Витрина» пройдена. Ключ получает латунный монокль с бирюзовой линзой — он видит детали точнее.' },
     { id: 'delivery_boots', zone: 'delivery', title: 'Колёсные ботинки', subtitle: 'Доставка', image: 'klyuch/modules/delivery_boots.webp', text: 'Зона «Доставка» пройдена. Ботинки Ключа получают латунные колёсики — теперь он быстрее добирается до новых задач.' },
-    { id: 'opening_cape', zone: 'opening', title: 'Плащ мастера', subtitle: 'Открытие', image: 'klyuch/modules/opening_cape.webp', text: 'Зона «Открытие» пройдена. На Ключе появляется плащ мастера с латунной застёжкой и золотой каймой.' }
+    { id: 'opening_apron', zone: 'opening', title: 'Фартук мастера', subtitle: 'Открытие', image: 'klyuch/modules/opening_apron.webp', text: 'Зона «Открытие» пройдена. На Ключе появляется кожаный фартук мастера с латунным ключом, инструментами и связкой ключей.' }
   ];
 
   function zoneDone(progress, zoneId) {
