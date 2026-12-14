@@ -6,6 +6,9 @@
 .kl-klyuch>img{height:166px;width:auto;display:block;object-fit:contain;pointer-events:none;animation:kl-float 4.5s ease-in-out infinite;filter:brightness(1.28) contrast(1.03) saturate(1.08)}
 .kl-klyuch-hint{position:absolute;right:124px;bottom:12px;background:#fff;color:#173f51;border:1px solid #cfe8f0;border-radius:14px;padding:9px 12px;font:600 12px/1.35 "Segoe UI",Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.18);white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
 .kl-klyuch-hint.is-show{opacity:1;transform:translateY(0)}
+.kl-trainer-help{position:absolute;right:148px;bottom:46px;display:none;align-items:center;gap:6px;background:#fff;color:#173f51;border:1px solid #cfe8f0;border-radius:999px;padding:9px 13px;font:800 12px/1.2 "Segoe UI",Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.18);cursor:pointer;pointer-events:auto;z-index:3}
+.kl-trainer-help:hover{border-color:#f5a623;transform:translateY(-1px)}
+.kl-trainer-help.is-show{display:inline-flex}
 @keyframes kl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
 .kl-panel{position:absolute;right:16px;bottom:190px;width:352px;max-width:calc(100vw - 24px);max-height:calc(100vh - 210px);overflow:auto;background:linear-gradient(160deg,#092a3b,#0b3d53);color:#eaf9ff;border:1px solid rgba(142,233,242,.28);border-radius:22px;box-shadow:0 22px 55px rgba(0,0,0,.42);padding:18px;display:none;pointer-events:auto;z-index:4;font:14px/1.35 "Segoe UI",Arial,sans-serif}
@@ -151,12 +154,14 @@
 .kl-toast.is-show{opacity:1;transform:translate(-50%,0)}
 
 .kl-has-cookie .kl-klyuch{bottom:70px}
+.kl-has-cookie .kl-trainer-help{bottom:116px}
 .kl-has-cookie .kl-panel{bottom:258px;max-height:400px}
 
 @media (max-width:700px){
   .kl-klyuch{right:8px;bottom:2px;width:88px;height:124px}
   .kl-klyuch>img{height:116px}
   .kl-klyuch-hint{display:none}
+  .kl-trainer-help{right:104px;bottom:34px;padding:7px 10px;font-size:11px}
   .kl-panel{right:8px;left:8px;bottom:136px;width:auto;max-height:60vh}
   .kl-world-inner{padding:16px 12px 30px}
   .kl-world-head h2{font-size:23px}
@@ -175,6 +180,7 @@
   .kl-insp-info{width:100%;position:static}
   .kl-has-cookie .kl-klyuch{bottom:178px}
   .kl-has-cookie .kl-klyuch-hint{bottom:186px}
+  .kl-has-cookie .kl-trainer-help{bottom:210px}
   .kl-has-cookie .kl-panel{bottom:286px;max-height:60vh}
 }
 @media (prefers-reduced-motion:reduce){
