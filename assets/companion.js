@@ -325,21 +325,20 @@
       var skins = SKINS.map(function (s) {
         var on = zoneDone(p, s.zone);
         var active = selected && selected.id === s.id;
-        return '<button type="button" class="kl-insp-module-card kl-insp-skin-card' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" title="' + esc(s.title + (on ? '' : ' — закрыто')) + '">' +
-          '<img src="' + base + s.imageSmall + '" alt=""><b>' + esc(s.title) + '</b><span>' + (on ? (active ? 'текущая форма' : 'форма открыта') : 'закрыто') + '</span></button>';
+        return '<button type="button" class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" title="' + esc(s.title + (on ? '' : ' — закрыто')) + '">' +
+          '<img src="' + base + s.imageSmall + '" alt=""><span>' + esc(s.title) + '</span></button>';
       }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
         '<p>Рассмотри, как меняется Ключ. Семь больших форм открываются за полностью пройденные зоны.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
         '<div class="kl-inspector-layout">' +
+        '<div class="kl-insp-skin-rail" aria-label="Выбор формы">' + skins + '</div>' +
         '<div class="kl-inspector-stage" aria-label="Ключ крупным планом">' +
         '<img class="kl-insp-base" src="' + base + selectedImage + '" alt="">' +
         '</div>' +
         '<aside class="kl-insp-info" id="kl-insp-info">' + inspectorDefaultInfo() + '</aside>' +
         '</div>' +
-        '<div class="kl-insp-modules-head"><span class="kl-eyebrow">ФОРМЫ ЗОН</span><span>7 образов</span></div>' +
-        '<div class="kl-insp-modules">' + skins + '</div>' +
         '</div>';
     }
 
