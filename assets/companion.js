@@ -320,6 +320,8 @@
       var selected = heroPreviewSkin ? SKINS.filter(function (s) { return s.id === heroPreviewSkin; })[0] : p.skin;
       if (!selected) selected = p.skin;
       var selectedImage = selected ? selected.imageLarge : (p.stage.large || p.stage.image);
+      var selectedBg = selected ? 'klyuch/zones/' + selected.zone + '.webp' : 'klyuch/workshop.webp';
+      inspector.style.backgroundImage = 'linear-gradient(90deg,rgba(3,15,23,.93),rgba(3,15,23,.65)),url("' + base + selectedBg + '")';
       var skins = SKINS.map(function (s) {
         var on = zoneDone(p, s.zone);
         var active = selected && selected.id === s.id;
