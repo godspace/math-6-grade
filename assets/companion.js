@@ -77,29 +77,29 @@
   ];
 
   var MENU_VOICES = {
-    hero: { file: 'klyuch/voice/menu-hero.ogg', text: 'Это мой Герой. Здесь три стадии и семь форм. Слева — те, что уже открыты.' },
-    world: { file: 'klyuch/voice/menu-world.ogg', text: 'Это мастерская. Тридцать инструментов и семь трофеев. Каждый открыт твоим навыком.' }
+    hero: { file: 'klyuch/voice/menu-hero.ogg', text: 'Это мои формы. Каждая появилась из наших с тобой решений. Посмотри, какой я сейчас.' },
+    world: { file: 'klyuch/voice/menu-world.ogg', text: 'Это мастерская. Здесь всё, что мы открыли вместе. Я до сих пор удивляюсь, сколько всего уже есть.' }
   };
 
   var SKIN_VOICES = {
-    paint: { file: 'klyuch/voice/skins/paint.ogg', text: 'Покраска. Фартук в краске, палитра на плече и кисти на поясе.' },
-    bench: { file: 'klyuch/voice/skins/bench.ogg', text: 'Верстак. Латунные очки, инструменты на поясе и ключи на плече.' },
-    storage: { file: 'klyuch/voice/skins/storage.ogg', text: 'Склад. Ранец с шестернями и ящиками, а на поясе — шестерня-брелок.' },
-    furniture: { file: 'klyuch/voice/skins/furniture.ogg', text: 'Мебель. Деревянные наплечники и вставки на перчатках.' },
-    showcase: { file: 'klyuch/voice/skins/showcase.ogg', text: 'Витрина. Монокль с бирюзовой линзой и оранжевый ценник.' },
-    delivery: { file: 'klyuch/voice/skins/delivery.ogg', text: 'Доставка. Ботинки с колёсиками и ранец с картой маршрута.' },
-    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Тёмный плащ Хранителя и спокойная уверенность мастера.' },
-    newyear: { file: 'klyuch/voice/skins/newyear.ogg', text: 'Новый год. Красный колпак, вязаный шарф со снежинками и веточка остролиста.' }
+    paint: { file: 'klyuch/voice/skins/paint.ogg', text: 'Покраска. Я до сих пор в краске, и, честно, мне это нравится. Палитра на плече, кисти под рукой.' },
+    bench: { file: 'klyuch/voice/skins/bench.ogg', text: 'Верстак. Очки, инструменты, ключи. По-моему, мне идёт быть механиком.' },
+    storage: { file: 'klyuch/voice/skins/storage.ogg', text: 'Склад. Ранец с шестернями и ящиками, а на поясе — любимая шестерёнка. Ничего не теряется.' },
+    furniture: { file: 'klyuch/voice/skins/furniture.ogg', text: 'Мебель. Деревянные наплечники. Я стал чуть серьёзнее — и, кажется, это мне идёт.' },
+    showcase: { file: 'klyuch/voice/skins/showcase.ogg', text: 'Витрина. Монокль и ценник. Не спрашивай, зачем мне ценник. Наверное, я умею считать.' },
+    delivery: { file: 'klyuch/voice/skins/delivery.ogg', text: 'Доставка. Ботинки с колёсиками и карта маршрута. Я стал быстрее — и рад, что мы двигаемся дальше.' },
+    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Плащ Хранителя. Я долго к этому шёл. Спасибо, что мы прошли этот путь вместе.' },
+    newyear: { file: 'klyuch/voice/skins/newyear.ogg', text: 'Новый год. Колпак, шарф, снежинки. Кажется, праздник мне идёт.' }
   };
 
   var ARTIFACT_VOICES = {
-    paint: { file: 'klyuch/voice/artifacts/paint.ogg', text: 'Краска. Открылась с первыми дробями. Целое можно делить на части и соединять обратно.' },
-    bench: { file: 'klyuch/voice/artifacts/bench.ogg', text: 'Весы. Появились с уравнениями. Равновесие — главный инструмент алгебры.' },
-    storage: { file: 'klyuch/voice/artifacts/storage.ogg', text: 'Шестерни. Открылись с делимостью. Числа сцепляются, как зубцы.' },
-    furniture: { file: 'klyuch/voice/artifacts/furniture.ogg', text: 'Рамка. Пришла с геометрией. Помогает измерять, сравнивать и строить формы.' },
-    showcase: { file: 'klyuch/voice/artifacts/showcase.ogg', text: 'Ценник. Открылся с процентами. Часть всегда выражается от целого.' },
-    delivery: { file: 'klyuch/voice/artifacts/delivery.ogg', text: 'Колесо. Появилось с движением и координатами. Связывает скорость, время и путь.' },
-    opening: { file: 'klyuch/voice/artifacts/opening.ogg', text: 'Сертификат. Это первый шаг к ВПР и Math Board. Не финиш, а приглашение идти дальше.' }
+    paint: { file: 'klyuch/voice/artifacts/paint.ogg', text: 'Краска. С неё всё началось. Дроби научили меня делить целое на части — и я до сих пор в восторге.' },
+    bench: { file: 'klyuch/voice/artifacts/bench.ogg', text: 'Весы. Мы открыли их с уравнениями. Мне нравится, что у всего может быть равновесие.' },
+    storage: { file: 'klyuch/voice/artifacts/storage.ogg', text: 'Шестерни. Делимость. Числа сцепляются, как зубцы. Не знал, что математика такая живая.' },
+    furniture: { file: 'klyuch/voice/artifacts/furniture.ogg', text: 'Рамка. Геометрия. Помогает мне видеть формы там, где раньше был просто беспорядок.' },
+    showcase: { file: 'klyuch/voice/artifacts/showcase.ogg', text: 'Ценник. Проценты. Я стал лучше понимать, сколько чего стоит. Иногда и в математике.' },
+    delivery: { file: 'klyuch/voice/artifacts/delivery.ogg', text: 'Колесо. Движение и координаты. Я начал быстрее добираться до новых задач.' },
+    opening: { file: 'klyuch/voice/artifacts/opening.ogg', text: 'Сертификат. Первый шаг к ВПР и Math Board. Для меня это не финиш, а дверь. Спасибо, что мы её открыли.' }
   };
 
   var ARTIFACTS = [
@@ -342,9 +342,9 @@
     }
 
     var VOICE_TEXTS = {
-      none: 'Привет! Я Ключ. Решай тренажёры, и я буду меняться.',
-      some: 'Привет! Я Ключ. Твой прогресс уже открыл мне новую форму. Загляни в Героя.',
-      all: 'Все семь зон пройдены. Я Хранитель. Отличная работа!'
+      none: 'Привет. Я Ключ, механик из этой мастерской. Пока я только начинаю просыпаться — но уже рад, что ты здесь. Давай посмотрим, что мы сможем собрать.',
+      some: 'Привет. Смотри, я уже немного изменился. Это наша с тобой работа. Мне правда интересно, каким я стану дальше.',
+      all: 'У нас получилось. Я стал Хранителем, но это не только моя заслуга. Спасибо, что мы прошли этот путь вместе.'
     };
     // Voice files are pre-generated by Yandex SpeechKit (filipp, good, ru-RU).
 
@@ -392,9 +392,11 @@
       var zones = Math.max(0, Math.min(7, p.zones));
       var formId = p.skin ? p.skin.id : p.stage.id;
       return [
+        { file: 'klyuch/voice/stats/intro.ogg', text: 'Смотри, что у нас уже получилось.' },
         { file: 'klyuch/voice/stats/count-' + count + '.ogg', text: 'Твой прогресс: ' + count + ' из 30 навыков.' },
         { file: 'klyuch/voice/stats/zones-' + zones + '.ogg', text: 'Пройдено зон: ' + zones + ' из 7.' },
-        { file: 'klyuch/voice/stats/form-' + formId + '.ogg', text: 'Текущая форма — ' + p.formLabel + '.' }
+        { file: 'klyuch/voice/stats/form-' + formId + '.ogg', text: 'Сейчас я — ' + p.formLabel + '.' },
+        { file: 'klyuch/voice/stats/outro.ogg', text: 'Спасибо, что помогаешь мне расти.' }
       ];
     }
 
