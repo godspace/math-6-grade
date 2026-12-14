@@ -72,7 +72,8 @@
     { id: 'furniture', zone: 'furniture', title: 'Мебель', imageLarge: 'klyuch/skins/furniture-large.webp', imageSmall: 'klyuch/skins/furniture-small.webp', text: 'Деревянные наплечники с латунной окантовкой и деревянные вставки на перчатках.' },
     { id: 'showcase', zone: 'showcase', title: 'Витрина', imageLarge: 'klyuch/skins/showcase-large.webp', imageSmall: 'klyuch/skins/showcase-small.webp', text: 'Латунный монокль с бирюзовой линзой, оранжевый ценник на плече и изящная застёжка.' },
     { id: 'delivery', zone: 'delivery', title: 'Доставка', imageLarge: 'klyuch/skins/delivery-large.webp', imageSmall: 'klyuch/skins/delivery-small.webp', text: 'Тяжёлые ботинки с латунными колёсиками и курьерский ранец со свёрнутой картой маршрута.' },
-    { id: 'opening', zone: 'opening', title: 'Открытие', imageLarge: 'klyuch/skins/opening-large.webp', imageSmall: 'klyuch/skins/opening-small.webp', text: 'Финальная форма Хранителя: тёмный рабочий плащ с латунной отделкой, ряд заклёпок на груди и спокойная поза мастера.' }
+    { id: 'opening', zone: 'opening', title: 'Открытие', imageLarge: 'klyuch/skins/opening-large.webp', imageSmall: 'klyuch/skins/opening-small.webp', text: 'Финальная форма Хранителя: тёмный рабочий плащ с латунной отделкой, ряд заклёпок на груди и спокойная поза мастера.' },
+    { id: 'newyear', zone: 'newyear', title: 'Новый год', seasonal: true, imageLarge: 'klyuch/skins/newyear-large.webp', imageSmall: 'klyuch/skins/newyear-small.webp', text: 'Временная новогодняя форма: красный колпак с белой опушкой, вязаный шарф со снежинками, веточка остролиста и латунная снежинка на фартуке.' }
   ];
 
   var MENU_VOICES = {
@@ -87,7 +88,8 @@
     furniture: { file: 'klyuch/voice/skins/furniture.ogg', text: 'Мебель. Деревянные наплечники и вставки на перчатках.' },
     showcase: { file: 'klyuch/voice/skins/showcase.ogg', text: 'Витрина. Монокль с бирюзовой линзой и оранжевый ценник.' },
     delivery: { file: 'klyuch/voice/skins/delivery.ogg', text: 'Доставка. Ботинки с колёсиками и ранец с картой маршрута.' },
-    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Тёмный плащ Хранителя и спокойная уверенность мастера.' }
+    opening: { file: 'klyuch/voice/skins/opening.ogg', text: 'Открытие. Тёмный плащ Хранителя и спокойная уверенность мастера.' },
+    newyear: { file: 'klyuch/voice/skins/newyear.ogg', text: 'Новый год. Красный колпак, вязаный шарф со снежинками и веточка остролиста.' }
   };
 
   var ARTIFACT_VOICES = {
@@ -155,6 +157,13 @@
     return !!(b && Array.isArray(b.items) && b.items.length > 0);
   }
 
+  function isNewYearSeason() {
+    var d = new Date();
+    var m = d.getMonth();
+    var day = d.getDate();
+    return (m === 11 && day >= 1) || (m === 0 && day <= 14);
+  }
+
   function compute() {
     var state = readProgress();
     var vprCount = countVpr();
@@ -210,6 +219,10 @@
       });
     }
     var skin = activeZone ? SKINS.filter(function (s) { return s.zone === activeZone; })[0] || null : null;
+    if (isNewYearSeason()) {
+      var holidaySkin = SKINS.filter(function (s) { return s.id === 'newyear'; })[0];
+      if (holidaySkin) skin = holidaySkin;
+    }
 
     return {
       skills: skills,
@@ -228,6 +241,10 @@
 
   function artUnlocked(artifact, progress) {
     return (progress.byZone[artifact.zone] || 0) > 0;
+  }
+
+  function skinAvailable(skin, progress) {
+    return skin.seasonal ? isNewYearSeason() : zoneDone(progress, skin.zone);
   }
 
   function dateText(at) {
@@ -449,7 +466,7 @@
       if (kind === 'skin') {
         var skin = SKINS.filter(function (s) { return s.id === id; })[0];
         if (!skin) return;
-        var on = zoneDone(p, skin.zone);
+        var on = skinAvailable(skin, p);
         var zone = ZONES.filter(function (z) { return z.id === skin.zone; })[0];
         info.innerHTML = '<span class="kl-eyebrow">' + esc(zone ? zone.label : 'ФОРМА') + '</span>' +
           '<h3>' + esc(skin.title) + '</h3>' +
@@ -463,17 +480,20 @@
       var selected = heroPreviewSkin ? SKINS.filter(function (s) { return s.id === heroPreviewSkin; })[0] : p.skin;
       if (!selected) selected = p.skin;
       var selectedImage = selected ? selected.imageLarge : (p.stage.large || p.stage.image);
-      var selectedBg = selected ? 'klyuch/zones/' + selected.zone + '.webp' : 'klyuch/workshop.webp';
+      var selectedBg = selected
+        ? (selected.zone === 'newyear' ? 'klyuch/workshop.webp' : 'klyuch/zones/' + selected.zone + '.webp')
+        : 'klyuch/workshop.webp';
       inspector.style.backgroundImage = 'linear-gradient(90deg,rgba(3,15,23,.93),rgba(3,15,23,.65)),url("' + base + selectedBg + '")';
-      var skins = SKINS.map(function (s) {
-        var on = zoneDone(p, s.zone);
+      var availableSkins = SKINS.filter(function (s) { return !s.seasonal || isNewYearSeason(); });
+      var skins = availableSkins.map(function (s) {
+        var on = skinAvailable(s, p);
         var active = selected && selected.id === s.id;
         return '<button type="button" class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" title="' + esc(s.title + (on ? '' : ' — закрыто')) + '">' +
           '<img src="' + base + s.imageSmall + '" alt=""><span>' + esc(s.title) + '</span></button>';
       }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
-        '<p>Рассмотри, как меняется Ключ. Семь больших форм открываются за полностью пройденные зоны.</p></div>' +
+        '<p>Рассмотри, как меняется Ключ. Формы открываются за полностью пройденные зоны, а новогодняя доступна на праздники.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
         '<div class="kl-inspector-layout">' +
         '<div class="kl-insp-skin-rail" aria-label="Выбор формы">' + skins + '</div>' +
@@ -616,7 +636,7 @@
         var skinId = el.getAttribute('data-skin');
         var skin = SKINS.filter(function (s) { return s.id === skinId; })[0];
         if (!skin) return;
-        if (zoneDone(compute(), skin.zone)) {
+        if (skinAvailable(skin, compute())) {
           heroPreviewSkin = skin.id;
           renderInspector();
           updateInspectorInfo('skin', skin.id);
