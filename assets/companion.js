@@ -66,10 +66,13 @@
   ];
 
   var ARTIFACTS = [
-    { id: 'paint', zone: 'paint', title: 'Краска', subtitle: 'Дроби', image: 'klyuch/artifact-paint.webp', text: 'Краска появляется вместе с первым навыком по дробям. Ключ смешивает цвет и показывает, что кусочки можно соединять.' },
-    { id: 'scale', zone: 'bench', title: 'Весы', subtitle: 'Уравнения', image: 'klyuch/artifact-scale.webp', text: 'Весы открываются, когда в мастерской появляется первый навык по уравнениям. Равновесие — главный инструмент алгебры.' },
-    { id: 'ruler', zone: 'furniture', title: 'Линейка', subtitle: 'Геометрия', image: 'klyuch/artifact-ruler.webp', text: 'Линейка появляется вместе с первым геометрическим навыком. Она помогает измерять, сравнивать и строить формы.' },
-    { id: 'certificate', zone: 'opening', title: 'Сертификат ВПР', subtitle: 'ВПР', image: 'klyuch/artifact-certificate.webp', text: 'Сертификат — следующий шаг после тренировок. В демо-макете он открывается, когда в разделе ВПР появляется первый решённый вопрос.' }
+    { id: 'paint', zone: 'paint', title: 'Краска', subtitle: 'Дроби', image: 'klyuch/tools/fraction_addition.webp', text: 'Краска появляется вместе с первым навыком по дробям. Она напоминает, что целое можно делить на части и соединять обратно.' },
+    { id: 'bench', zone: 'bench', title: 'Весы', subtitle: 'Уравнения', image: 'klyuch/tools/equations_test.webp', text: 'Весы открываются с первым навыком по уравнениям. Равновесие — главный инструмент алгебры.' },
+    { id: 'storage', zone: 'storage', title: 'Шестерни', subtitle: 'Делимость', image: 'klyuch/tools/gcd.webp', text: 'Шестерни появляются с первым навыком по делимости. Они показывают, как числа сцепляются друг с другом.' },
+    { id: 'furniture', zone: 'furniture', title: 'Рамка', subtitle: 'Геометрия', image: 'klyuch/tools/perimeter_area.webp', text: 'Рамка открывается с первым геометрическим навыком. Она помогает измерять, сравнивать и строить формы.' },
+    { id: 'showcase', zone: 'showcase', title: 'Ценник', subtitle: 'Проценты', image: 'klyuch/tools/percent_of.webp', text: 'Ценник появляется с первым навыком по процентам. Он напоминает, что часть всегда можно выразить от целого.' },
+    { id: 'delivery', zone: 'delivery', title: 'Колесо', subtitle: 'Движение', image: 'klyuch/tools/motion.webp', text: 'Колесо открывается с первым навыком по движению и координатам. Оно связывает скорость, время и путь.' },
+    { id: 'opening', zone: 'opening', title: 'Сертификат', subtitle: 'ВПР', image: 'klyuch/tools/vpr.webp', text: 'Сертификат — первый шаг в подготовке к ВПР или в работе с Math Board. Это не финиш, а приглашение к следующей проверке.' }
   ];
 
   function readJSON(key) {
@@ -147,7 +150,6 @@
   }
 
   function artUnlocked(artifact, progress) {
-    if (artifact.id === 'certificate') return progress.vprCount > 0;
     return (progress.byZone[artifact.zone] || 0) > 0;
   }
 
@@ -231,7 +233,7 @@
         showToast('Этот предмет ещё не открыт');
         return;
       }
-      var extra = artifact.id === 'certificate' && p.vprCount > 0
+      var extra = artifact.zone === 'opening' && p.vprCount > 0
         ? 'Уже решено заданий ВПР: ' + p.vprCount + '.'
         : 'Навык уже открыт в мастерской.';
       artifactModal.innerHTML = '<div class="kl-artifact-dialog">' +
