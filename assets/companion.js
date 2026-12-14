@@ -250,18 +250,15 @@
 
     function renderPanel() {
       var p = compute();
-      var last = p.last ? p.last.data : null;
-      var next = p.next ? p.next.data : null;
       var artifacts = ARTIFACTS.map(function (a) { return { data: a, on: artUnlocked(a, p) }; });
-      var artCount = artifacts.filter(function (a) { return a.on; }).length;
-      var lastHtml = last
-        ? '<strong>' + esc(last.title) + '</strong><span>' + esc(dateText(p.last.at)) + '</span>'
-        : '<strong>Пока пусто</strong><span>Первый навык — после задания</span>';
-      var nextHtml = next
-        ? '<a class="kl-info-row" href="' + esc(rootUrl + next.url) + '" style="text-decoration:none;display:block">' +
-          '<small>СЛЕДУЮЩИЙ ШАГ</small><strong>' + esc(next.title) + '</strong>' +
-          '<span>Открыть тренажёр →</span></a>'
-        : '<div class="kl-info-row"><small>СЛЕДУЮЩИЙ ШАГ</small><strong>Все 30 навыков открыты</strong><span>Можно повторить любимый тренажёр</span></div>';
+      var zoneHtml = ZONES.map(function (z) {
+        var total = p.skills.filter(function (s) { return s.data.zone === z.id; }).length;
+        var on = p.byZone[z.id] || 0;
+        var pct = total ? Math.round(on / total * 100) : 0;
+        return '<div class="kl-zone-row"><span>' + esc(z.label) + '</span>' +
+          '<div class="kl-zone-track"><div class="kl-zone-fill" style="width:' + pct + '%"></div></div>' +
+          '<b>' + on + '/' + total + '</b></div>';
+      }).join('');
       var artHtml = artifacts.map(function (a) {
         return '<button type="button" class="kl-panel-artifact' + (a.on ? '' : ' is-locked') + '" data-kl="artifact" data-artifact="' + esc(a.data.id) + '" title="' + esc(a.data.title + (a.on ? '' : ' — закрыто')) + '">' +
           '<img src="' + base + a.data.image + '" alt=""><span>' + esc(a.data.title) + '</span></button>';
@@ -271,12 +268,10 @@
         '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
         '<span class="kl-panel-stage">' + esc(p.stage.label) + '</span></div>' +
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div>' +
-        '<div class="kl-stats"><div class="kl-stat"><b>' + p.count + '</b><span>из 30</span></div>' +
-        '<div class="kl-stat"><b>' + p.zones + '</b><span>из 7</span></div>' +
-        '<div class="kl-stat"><b>' + artCount + '</b><span>из 4</span></div></div>' +
-        '<div class="kl-panel-subhead"><span>ПРЕДМЕТЫ</span><em>' + artCount + ' из 4</em></div>' +
+        '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span></div>' +
+        '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
+        '<div class="kl-panel-subhead"><span>ПРЕДМЕТЫ</span></div>' +
         '<div class="kl-panel-artifacts">' + artHtml + '</div>' +
-        '<div class="kl-info"><div class="kl-info-row"><small>ПОСЛЕДНИЙ НАВЫК</small>' + lastHtml + '</div>' + nextHtml + '</div>' +
         '<button type="button" class="kl-world-btn" data-kl="open-world">В мастерскую →</button>' +
         '<div class="kl-panel-note">Прогресс хранится в этом браузере.</div>';
     }
