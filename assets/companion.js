@@ -65,6 +65,16 @@
     { id: 'keeper', label: 'Хранитель', image: 'klyuch/klyuch-keeper.webp', large: 'klyuch/stage-keeper.webp' }
   ];
 
+  var SKINS = [
+    { id: 'paint', zone: 'paint', title: 'Покраска', imageLarge: 'klyuch/skins/paint-large.webp', imageSmall: 'klyuch/skins/paint-small.webp', text: 'Первый большой образ: фартук в ярких брызгах краски, палитра на плече, кисти и цветные мазки на броне.' },
+    { id: 'bench', zone: 'bench', title: 'Верстак', imageLarge: 'klyuch/skins/bench-large.webp', imageSmall: 'klyuch/skins/bench-small.webp', text: 'Латунные очки-гогглы, кожаный пояс с инструментами и держатель с ключами на плече.' },
+    { id: 'storage', zone: 'storage', title: 'Склад', imageLarge: 'klyuch/skins/storage-large.webp', imageSmall: 'klyuch/skins/storage-small.webp', text: 'Компактный ранец с латунными шестернями и двумя ящиками, шестерня-брелок на поясе.' },
+    { id: 'furniture', zone: 'furniture', title: 'Мебель', imageLarge: 'klyuch/skins/furniture-large.webp', imageSmall: 'klyuch/skins/furniture-small.webp', text: 'Деревянные наплечники с латунной окантовкой и деревянные вставки на перчатках.' },
+    { id: 'showcase', zone: 'showcase', title: 'Витрина', imageLarge: 'klyuch/skins/showcase-large.webp', imageSmall: 'klyuch/skins/showcase-small.webp', text: 'Латунный монокль с бирюзовой линзой, оранжевый ценник на плече и изящная застёжка.' },
+    { id: 'delivery', zone: 'delivery', title: 'Доставка', imageLarge: 'klyuch/skins/delivery-large.webp', imageSmall: 'klyuch/skins/delivery-small.webp', text: 'Тяжёлые ботинки с латунными колёсиками и курьерский ранец со свёрнутой картой маршрута.' },
+    { id: 'opening', zone: 'opening', title: 'Открытие', imageLarge: 'klyuch/skins/opening-large.webp', imageSmall: 'klyuch/skins/opening-small.webp', text: 'Финальная форма Хранителя: тёмный рабочий плащ с латунной отделкой, ряд заклёпок на груди и спокойная поза мастера.' }
+  ];
+
   var ARTIFACTS = [
     { id: 'paint', zone: 'paint', title: 'Краска', subtitle: 'Дроби', image: 'klyuch/tools/fraction_addition.webp', text: 'Краска появляется вместе с первым навыком по дробям. Она напоминает, что целое можно делить на части и соединять обратно.' },
     { id: 'bench', zone: 'bench', title: 'Весы', subtitle: 'Уравнения', image: 'klyuch/tools/equations_test.webp', text: 'Весы открываются с первым навыком по уравнениям. Равновесие — главный инструмент алгебры.' },
@@ -125,6 +135,7 @@
     var vprCount = countVpr();
     var board = mathBoardHasWork();
     var byZone = {};
+    var zoneLast = {};
     byZone.paint = 0; byZone.bench = 0; byZone.storage = 0; byZone.furniture = 0; byZone.showcase = 0; byZone.delivery = 0; byZone.opening = 0;
 
     var skills = SKILLS.map(function (s) {
@@ -143,7 +154,10 @@
           at = Number(e.d || e.l || 0) || 0;
         }
       }
-      if (unlocked) byZone[s.zone] = (byZone[s.zone] || 0) + 1;
+      if (unlocked) {
+        byZone[s.zone] = (byZone[s.zone] || 0) + 1;
+        zoneLast[s.zone] = Math.max(zoneLast[s.zone] || 0, at || 0);
+      }
       return { data: s, unlocked: unlocked, at: at };
     });
 
@@ -156,6 +170,22 @@
     if (unlocked.length >= 20) stage = STAGES[2];
     else if (unlocked.length >= 10) stage = STAGES[1];
 
+    var completedZones = ZONES.filter(function (z) {
+      var total = skills.filter(function (s) { return s.data.zone === z.id; }).length;
+      return total > 0 && (byZone[z.id] || 0) === total;
+    });
+    var activeZone = null;
+    if (completedZones.length === ZONES.length) {
+      activeZone = 'opening';
+    } else {
+      var bestAt = -1;
+      completedZones.forEach(function (z) {
+        var t = zoneLast[z.id] || 0;
+        if (t >= bestAt) { bestAt = t; activeZone = z.id; }
+      });
+    }
+    var skin = activeZone ? SKINS.filter(function (s) { return s.zone === activeZone; })[0] || null : null;
+
     return {
       skills: skills,
       unlocked: unlocked,
@@ -165,6 +195,8 @@
       next: next,
       last: last,
       stage: stage,
+      skin: skin,
+      formLabel: skin ? skin.title : stage.label,
       vprCount: vprCount
     };
   }
@@ -222,6 +254,7 @@
     var artifactModal = shadow.getElementById('kl-artifact-modal');
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
+    var heroPreviewSkin = null;
     var toast = shadow.getElementById('kl-toast');
     var toastTimer = null;
 
@@ -254,59 +287,57 @@
       if (open) {
         setPanel(false);
         setWorld(false);
+        heroPreviewSkin = null;
         renderInspector();
       }
     }
 
     function inspectorDefaultInfo() {
-      return '<span class="kl-eyebrow">ДЕТАЛИ</span>' +
-        '<h3>Наведи на модуль</h3>' +
-        '<p>Каждая полностью пройденная зона приносит Ключу крупный модуль.</p>' +
-        '<p>Наведи на модуль — увидишь, какая зона его открыла. Сами модули показаны отдельными карточками ниже.</p>';
+      return '<span class="kl-eyebrow">ФОРМЫ</span>' +
+        '<h3>Наведи на скин</h3>' +
+        '<p>Каждая полностью пройденная зона открывает Ключу новый большой образ.</p>' +
+        '<p>Нажми на открытый скин, чтобы рассмотреть его крупнее. Закрытые формы станут доступны после прохождения зоны.</p>';
     }
 
     function updateInspectorInfo(kind, id) {
       var info = shadow.getElementById('kl-insp-info');
       if (!info) return;
       var p = compute();
-      if (kind === 'skill') {
-        var skill = p.skills.filter(function (s) { return s.data.id === id; })[0];
-        if (!skill || !skill.unlocked) return;
-        var zone = ZONES.filter(function (z) { return z.id === skill.data.zone; })[0];
-        info.innerHTML = '<span class="kl-eyebrow">' + esc(zone ? zone.label : 'НАВЫК') + '</span>' +
-          '<h3>' + esc(skill.data.title) + '</h3>' +
-          '<p>Навык открыт. Нажми на инструмент, чтобы открыть тренажёр.</p>';
-        return;
-      }
-      if (kind === 'zone') {
-        var mod = MODULES.filter(function (m) { return m.id === id; })[0];
-        if (!mod) return;
-        info.innerHTML = '<span class="kl-eyebrow">' + esc(mod.subtitle) + '</span>' +
-          '<h3>' + esc(mod.title) + '</h3>' +
-          '<p>' + esc(mod.text) + '</p>' +
-          '<p>' + (zoneDone(p, mod.zone) ? 'Модуль открыт.' : 'Зона ещё не пройдена.') + '</p>';
+      if (kind === 'skin') {
+        var skin = SKINS.filter(function (s) { return s.id === id; })[0];
+        if (!skin) return;
+        var on = zoneDone(p, skin.zone);
+        var zone = ZONES.filter(function (z) { return z.id === skin.zone; })[0];
+        info.innerHTML = '<span class="kl-eyebrow">' + esc(zone ? zone.label : 'ФОРМА') + '</span>' +
+          '<h3>' + esc(skin.title) + '</h3>' +
+          '<p>' + esc(skin.text) + '</p>' +
+          '<p>' + (on ? (p.skin && p.skin.zone === skin.zone ? 'Это текущая форма Ключа.' : 'Форма открыта.') : 'Зона ещё не пройдена.') + '</p>';
       }
     }
 
     function renderInspector() {
       var p = compute();
-      var modules = MODULES.map(function (m) {
-        var on = zoneDone(p, m.zone);
-        return '<button type="button" class="kl-insp-module-card' + (on ? '' : ' is-locked') + '" data-kl="inspect-zone" data-module="' + esc(m.id) + '" title="' + esc(m.title + ' — ' + m.subtitle + (on ? '' : ' (закрыто)')) + '">' +
-          '<img src="' + base + m.image + '" alt=""><b>' + esc(m.title) + '</b><span>' + esc(m.subtitle) + (on ? '' : ' · закрыто') + '</span></button>';
+      var selected = heroPreviewSkin ? SKINS.filter(function (s) { return s.id === heroPreviewSkin; })[0] : p.skin;
+      if (!selected) selected = p.skin;
+      var selectedImage = selected ? selected.imageLarge : (p.stage.large || p.stage.image);
+      var skins = SKINS.map(function (s) {
+        var on = zoneDone(p, s.zone);
+        var active = selected && selected.id === s.id;
+        return '<button type="button" class="kl-insp-module-card kl-insp-skin-card' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" title="' + esc(s.title + (on ? '' : ' — закрыто')) + '">' +
+          '<img src="' + base + s.imageSmall + '" alt=""><b>' + esc(s.title) + '</b><span>' + (on ? (active ? 'текущая форма' : 'форма открыта') : 'закрыто') + '</span></button>';
       }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
-        '<p>Рассмотри, как меняется Ключ. Зональные модули показаны отдельно: они не накладываются на корпус.</p></div>' +
+        '<p>Рассмотри, как меняется Ключ. Семь больших форм открываются за полностью пройденные зоны.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
         '<div class="kl-inspector-layout">' +
         '<div class="kl-inspector-stage" aria-label="Ключ крупным планом">' +
-        '<img class="kl-insp-base" src="' + base + (p.stage.large || p.stage.image) + '" alt="">' +
+        '<img class="kl-insp-base" src="' + base + selectedImage + '" alt="">' +
         '</div>' +
         '<aside class="kl-insp-info" id="kl-insp-info">' + inspectorDefaultInfo() + '</aside>' +
         '</div>' +
-        '<div class="kl-insp-modules-head"><span class="kl-eyebrow">ЗОНАЛЬНЫЕ МОДУЛИ</span><span>7 предметов</span></div>' +
-        '<div class="kl-insp-modules">' + modules + '</div>' +
+        '<div class="kl-insp-modules-head"><span class="kl-eyebrow">ФОРМЫ ЗОН</span><span>7 образов</span></div>' +
+        '<div class="kl-insp-modules">' + skins + '</div>' +
         '</div>';
     }
 
@@ -353,7 +384,7 @@
 
       panel.innerHTML = '<div class="kl-panel-head">' +
         '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
-        '<span class="kl-panel-stage">' + esc(p.stage.label) + '</span></div>' +
+        '<span class="kl-panel-stage">' + esc(p.formLabel) + '</span></div>' +
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div>' +
         '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span></div>' +
         '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
@@ -396,7 +427,7 @@
         '<p>Каждый предмет появился из тренажёра. Нажми на открытый навык, чтобы перейти к заданию, или на предмет — чтобы вспомнить, откуда он.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть мастерскую">×</button></div>' +
         '<div class="kl-world-top"><div class="kl-world-topline"><b>' + p.count + ' / 30 навыков</b>' +
-        '<span>' + p.zones + ' / 7 зон · ' + esc(p.stage.label) + '</span></div>' +
+        '<span>' + p.zones + ' / 7 зон · ' + esc(p.formLabel) + '</span></div>' +
         '<div class="kl-zone-grid">' + zoneHtml + '</div>' +
         '<div class="kl-wall" aria-label="Стена навыков: ' + p.count + ' из 30">' + wallHtml + '</div></div>' +
         '<div class="kl-artifacts">' + artHtml + '</div>' +
@@ -414,7 +445,7 @@
     function render() {
       syncCookieBanner();
       var p = compute();
-      character.src = base + p.stage.image;
+      character.src = base + (p.skin ? p.skin.imageSmall : p.stage.image);
       var toggleBtn = shadow.querySelector('[data-kl="toggle"]');
       if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Ключ: открыть прогресс. Открыто ' + p.count + ' из 30 навыков');
       if (panel.classList.contains('is-open')) renderPanel();
@@ -438,19 +469,17 @@
       if (action === 'close-world') { setWorld(false); return; }
       if (action === 'open-inspector') { setInspector(true); return; }
       if (action === 'close-inspector') { setInspector(false); return; }
-      if (action === 'inspect-filter') {
-        inspectorZone = el.getAttribute('data-zone') || 'all';
-        renderInspector();
-        return;
-      }
-      if (action === 'inspect-skill') {
-        var skillUrl = el.getAttribute('data-skill');
-        var skill = SKILLS.filter(function (s) { return s.id === skillUrl; })[0];
-        if (skill) location.href = rootUrl + skill.url;
-        return;
-      }
-      if (action === 'inspect-zone') {
-        updateInspectorInfo('zone', el.getAttribute('data-module'));
+      if (action === 'inspect-skin') {
+        var skinId = el.getAttribute('data-skin');
+        var skin = SKINS.filter(function (s) { return s.id === skinId; })[0];
+        if (!skin) return;
+        if (zoneDone(compute(), skin.zone)) {
+          heroPreviewSkin = skin.id;
+          renderInspector();
+          updateInspectorInfo('skin', skin.id);
+        } else {
+          updateInspectorInfo('skin', skin.id);
+        }
         return;
       }
       if (action === 'close-artifact') { closeArtifact(); return; }
@@ -473,13 +502,9 @@
     });
 
     function inspectorHover(e) {
-      var el = e.target.closest ? e.target.closest('[data-kl="inspect-skill"], [data-kl="inspect-zone"]') : null;
+      var el = e.target.closest ? e.target.closest('[data-kl="inspect-skin"]') : null;
       if (!el) return;
-      if (el.getAttribute('data-kl') === 'inspect-skill') {
-        updateInspectorInfo('skill', el.getAttribute('data-skill'));
-      } else {
-        updateInspectorInfo('zone', el.getAttribute('data-module'));
-      }
+      updateInspectorInfo('skin', el.getAttribute('data-skin'));
     }
     inspector.addEventListener('pointerover', inspectorHover);
     inspector.addEventListener('focusin', inspectorHover);

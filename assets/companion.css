@@ -92,6 +92,7 @@
 .kl-insp-module-card span{font-size:10px;color:#9dc6d3}
 .kl-insp-module-card.is-locked img{filter:grayscale(1);opacity:.3}
 .kl-insp-module-card.is-locked{opacity:.55}
+.kl-insp-module-card.is-selected{border-color:#8ee9f2;background:rgba(19,60,80,.95);box-shadow:0 0 0 1px rgba(142,233,242,.35)}
 .kl-panel-note{color:#88b9c7;font-size:10px;line-height:1.4;margin-top:10px}
 
 .kl-world{position:fixed;inset:0;background:#061c28;pointer-events:auto;display:none;z-index:8;overflow:auto;color:#eaf9ff;font:14px/1.35 "Segoe UI",Arial,sans-serif}
