@@ -102,6 +102,16 @@
     opening: { file: 'klyuch/voice/artifacts/plate-opening.ogg', text: 'Сборка. Полная схема Ключа. Семь идей сошлись в одного инженера.' }
   };
 
+  var MODULE_VOICES = {
+    paint: { file: 'klyuch/voice/modules/paint.ogg', text: 'Новая система «Дроби» установлена. Пластина «Доли» завершена и заняла своё место в архиве.' },
+    bench: { file: 'klyuch/voice/modules/bench.ogg', text: 'Новая система «Уравнения» установлена. Пластина «Равновесие» — в архиве.' },
+    storage: { file: 'klyuch/voice/modules/storage.ogg', text: 'Новая система «Делимость» установлена. Пластина «Кратность» — в архиве.' },
+    furniture: { file: 'klyuch/voice/modules/furniture.ogg', text: 'Новая система «Геометрия» установлена. Пластина «Форма» — в архиве.' },
+    showcase: { file: 'klyuch/voice/modules/showcase.ogg', text: 'Новая система «Проценты» установлена. Пластина «Сотая доля» — в архиве.' },
+    delivery: { file: 'klyuch/voice/modules/delivery.ogg', text: 'Новая система «Движение» установлена. Пластина «Вектор» — в архиве.' },
+    opening: { file: 'klyuch/voice/modules/opening.ogg', text: 'Новая система «Открытие» установлена. Пластина «Сборка» завершает архив. Ключ собран.' }
+  };
+
   var ARTIFACTS = [
     { id: 'paint', zone: 'paint', title: 'Доли', subtitle: 'Слепок зоны «Дроби»', image: 'klyuch/artifacts/plates/paint.webp', text: 'Круг, разделённый на сектора. Первый знак памяти о том, что целое можно делить на части и снова собирать.' },
     { id: 'bench', zone: 'bench', title: 'Равновесие', subtitle: 'Слепок зоны «Уравнения»', image: 'klyuch/artifacts/plates/bench.webp', text: 'Коромысло с двумя грузами. Знак того, что уравнение — это равновесие, а не приказ.' },
@@ -410,10 +420,15 @@
       var p = compute();
       var count = Math.max(0, Math.min(30, p.count));
       var zones = Math.max(0, Math.min(7, p.zones));
+      var activeKey = p.final ? 'final' : (p.activeModule ? p.activeModule.id : 'base');
+      var activeText = p.final
+        ? 'Все семь систем установлены. Ключ собран полностью.'
+        : (p.activeModule ? 'Сейчас активна система «' + p.activeModule.title + '».' : 'Корпус пока пуст. Первая система ещё впереди.');
       return [
         { file: 'klyuch/voice/stats/intro.ogg', text: 'Смотри, что у нас уже получилось.' },
         { file: 'klyuch/voice/stats/count-' + count + '.ogg', text: 'Твой прогресс: ' + count + ' из 30 навыков.' },
         { file: 'klyuch/voice/stats/zones-' + zones + '.ogg', text: 'Пройдено зон: ' + zones + ' из 7.' },
+        { file: 'klyuch/voice/stats/active-' + activeKey + '.ogg', text: activeText },
         { file: 'klyuch/voice/stats/outro.ogg', text: 'Спасибо, что помогаешь мне расти.' }
       ];
     }
@@ -773,6 +788,7 @@
         '</div></div>';
       moduleModal.classList.add('is-open');
       moduleModal.setAttribute('aria-hidden', 'false');
+      playItemVoiceOnce('module', zoneId, MODULE_VOICES[zoneId]);
     }
 
     function closeModuleCelebration() {
