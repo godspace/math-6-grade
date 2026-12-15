@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архив Ключа — демо</title>
+<style>
+  :root{
+    --bg:#071b26;--panel:rgba(4,17,26,.78);--line:rgba(142,233,242,.2);
+    --text:#eaf9ff;--muted:#9fc3ce;--cyan:#8ee9f2;--amber:#f5a623;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+  body{background:radial-gradient(900px 520px at 80% 5%,rgba(61,179,201,.16),transparent 65%),radial-gradient(700px 500px at 10% 95%,rgba(21,82,108,.25),transparent 70%),#071b26}
+  .wrap{max-width:1320px;margin:0 auto;padding:26px 20px 44px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:flex-start}
+  h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em}
+  .sub{margin:0;max-width:760px;color:var(--muted);font-size:14px;line-height:1.5}
+  .eyebrow{display:block;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px;align-items:center}
+  button,select{font:inherit}
+  .btn{border:1px solid rgba(142,233,242,.25);background:rgba(255,255,255,.05);color:var(--text);border-radius:999px;padding:8px 12px;font-size:12px;cursor:pointer}
+  .btn:hover,.btn:focus-visible{border-color:var(--amber);color:#ffd08a;outline:none}
+  .btn.primary{background:var(--cyan);border-color:var(--cyan);color:#062331;font-weight:800}
+  .btn.primary:hover,.btn.primary:focus-visible{background:#b6f6f8;color:#062331}
+  .check{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
+  .check input{accent-color:var(--cyan);width:15px;height:15px}
+  .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+  select{background:#092b39;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 10px;font-size:12px}
+  .archive-card{position:relative;background:linear-gradient(180deg,rgba(5,25,36,.9),rgba(3,17,25,.94));border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(7px)}
+  .archive-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+  .archive-top b{font-size:16px}
+  .archive-top span{color:#a8d5e1;font-size:12px}
+  .section-head{display:flex;justify-content:space-between;gap:12px;color:#a8d5e1;font-size:11px;margin-top:12px}
+  .sign-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:8px}
+  .sign{position:relative;border:0;background:transparent;padding:0;cursor:pointer;color:#9fc3ce;display:block}
+  .sign img{width:100%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 7px 10px rgba(0,0,0,.38));transition:transform .18s,filter .18s,opacity .18s}
+  .sign:hover img{transform:translateY(-2px)}
+  .sign.is-locked img{opacity:.16;filter:grayscale(1)}
+  .sign.is-on:not(.is-done) img{opacity:.58;filter:saturate(.65) brightness(.82)}
+  .sign-state{display:block;margin-top:2px;font-size:8px;font-weight:800;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;color:#7ea6b2}
+  .sign.is-done .sign-state{color:var(--cyan)}
+  .lens{position:relative;width:58px;height:58px;margin:14px auto 2px;border-radius:50%;border:1px solid rgba(142,233,242,.3);background:radial-gradient(circle at 40% 35%,#173f4f,#061b25 64%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(142,233,242,.035),0 10px 24px rgba(0,0,0,.28)}
+  .lens.is-full{box-shadow:0 0 0 6px rgba(142,233,242,.07),0 0 24px rgba(142,233,242,.32),0 10px 24px rgba(0,0,0,.28)}
+  .lens-core{width:18px;height:18px;border-radius:50%;background:#082735;border:1px solid rgba(142,233,242,.6);box-shadow:inset 0 0 9px rgba(126,238,242,.6)}
+  .lens.is-full .lens-core{background:var(--cyan);box-shadow:0 0 18px rgba(126,238,242,.9)}
+  .lens-label{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:9px;font-weight:800;color:#8fbac7;white-space:nowrap}
+  .trays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:26px}
+  .tray{background:var(--panel);border:1px solid rgba(142,233,242,.16);border-radius:14px;padding:9px}
+  .tray-head{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#b8dee8;font-size:11px;margin-bottom:7px}
+  .tray-head b{color:var(--cyan);font-size:10px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}
+  .chip{position:relative;aspect-ratio:.86;border-radius:8px;border:1px solid rgba(231,250,255,.58);background:linear-gradient(160deg,#2b3942,#0a141b 68%);display:flex;align-items:center;justify-content:center;padding:0;color:var(--cyan);overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.55),0 3px 7px rgba(0,0,0,.25);font:800 15px/1 "Segoe UI",Arial,sans-serif;cursor:pointer}
+  .chip::before{content:"";position:absolute;left:22%;right:22%;top:4px;height:2px;border-radius:2px;background:rgba(142,233,242,.35)}
+  .chip::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;border-radius:50%;transform:translateX(-50%);background:rgba(142,233,242,.55)}
+  .chip:hover{border-color:var(--amber);transform:translateY(-1px)}
+  .chip.is-locked{background:rgba(255,255,255,.025);border-color:rgba(142,233,242,.14);border-style:dashed;color:transparent;box-shadow:none}
+  .chip.is-locked::before,.chip.is-locked::after{display:none}
+  .chip-glyph{display:block;max-width:100%;text-align:center;line-height:1;text-shadow:0 0 8px rgba(126,238,242,.35)}
+  .chip:nth-child(3n) .chip-glyph{font-size:12px}
+  .note{color:var(--muted);font-size:11px;line-height:1.5;margin:14px 0 0}
+  .hint{color:#8fbac7;font-size:11px;margin-top:12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:#0b3147;border:1px solid rgba(142,233,242,.35);color:#eaf9ff;border-radius:999px;padding:9px 14px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+  .toast.is-show{opacity:1;transform:translate(-50%,0)}
+  .modal{position:fixed;inset:0;background:rgba(2,12,19,.78);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.is-open{display:flex}
+  .dialog{width:min(780px,100%);max-height:calc(100vh - 28px);overflow:auto;background:linear-gradient(160deg,#0a2b3d,#0b3d53);border:1px solid rgba(142,233,242,.3);border-radius:22px;padding:18px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .close{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:20px;line-height:1;cursor:pointer}
+  .plate-dialog{display:grid;grid-template-columns:240px 1fr;gap:18px}
+  .plate-dialog img{width:100%;aspect-ratio:1;object-fit:contain;border:1px solid rgba(142,233,242,.18);border-radius:14px;background:radial-gradient(circle at 50% 45%,rgba(142,233,242,.12),rgba(3,16,24,.4));padding:8px}
+  .plate-dialog h3,.module-copy h3{margin:4px 0 8px;color:#fff;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+  .plate-dialog p,.module-copy p{margin:0 0 10px;color:#b6d9e4;font-size:13px;line-height:1.5}
+  .module-dialog{display:grid;grid-template-columns:250px 1fr;gap:20px}
+  .module-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:370px;border:1px solid rgba(142,233,242,.18);border-radius:16px;background:radial-gradient(circle at 50% 38%,rgba(142,233,242,.12),rgba(4,17,26,.32));overflow:hidden}
+  .module-stack{position:relative;width:185px;height:340px}
+  .module-stack img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+  .module-stack img.is-active{filter:drop-shadow(0 0 13px rgba(126,238,242,.8))}
+  .module-copy{padding:6px 4px 4px 0}
+  .module-plate{float:right;width:116px;height:116px;object-fit:contain;margin:0 0 8px 12px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+  @media (max-width:900px){
+    .sign-row{grid-template-columns:repeat(7,minmax(74px,1fr));overflow-x:auto;padding-bottom:6px}
+    .trays{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .plate-dialog,.module-dialog{grid-template-columns:1fr}
+    .module-stage{min-height:290px}
+    .module-stack{width:150px;height:275px}
+  }
+  @media (max-width:560px){.trays{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="eyebrow">ДЕМО АРХИВА</span>
+      <h1>Архив Ключа</h1>
+      <p class="sub">7 знаков-слепков и 30 чипов навыков. Клик по чипу отмечает тренажёр; можно собирать любые комбинации и проверять состояния.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="btn" id="reset">Сбросить</button>
+    <button class="btn" id="first">Первый навык в каждой зоне</button>
+    <button class="btn" id="all">Все 30</button>
+    <button class="btn" id="random">Случайно 15</button>
+    <label class="check"><input type="checkbox" id="auto" checked> показывать окно при завершении зоны</label>
+    <span class="sep"></span>
+    <select id="zoneSelect" aria-label="Зона для окна модуля"></select>
+    <button class="btn primary" id="showModule">Окно модуля</button>
+  </div>
+
+  <div class="archive-card">
+    <div class="archive-top">
+      <b id="chipCount">0 / 30 чипов</b>
+      <span id="zoneCount">0 / 7 зон</span>
+    </div>
+    <div class="section-head"><span>ЗНАКОВЫЕ СЛЕПКИ</span><span id="signCount">0 / 7</span></div>
+    <div class="sign-row" id="signRow"></div>
+    <div class="lens" id="lens"><span class="lens-core"></span><span class="lens-label" id="lensLabel">0 / 7</span></div>
+  </div>
+
+  <div class="trays" id="trays"></div>
+  <p class="note">Клик по чипу — пройти/сбросить тренажёр. Слепок проявляется с первым чипом в зоне и завершается, когда в кассете собраны все чипы.</p>
+  <p class="hint">Состояния не сохраняются: это визуальная песочница.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="plateModal" aria-hidden="true">
+  <div class="dialog plate-dialog" role="dialog" aria-modal="true" aria-labelledby="plateTitle">
+    <button class="close" data-close="plateModal" aria-label="Закрыть">×</button>
+    <img id="plateImage" alt="">
+    <div>
+      <span class="eyebrow" id="plateEyebrow"></span>
+      <h3 id="plateTitle"></h3>
+      <p id="plateText"></p>
+      <p id="plateState" style="color:#8ee9f2"></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="moduleModal" aria-hidden="true">
+  <div class="dialog module-dialog" role="dialog" aria-modal="true" aria-labelledby="moduleTitle">
+    <button class="close" data-close="moduleModal" aria-label="Закрыть">×</button>
+    <div class="module-stage"><div class="module-stack" id="moduleStack"></div></div>
+    <div class="module-copy">
+      <span class="eyebrow">НОВАЯ СИСТЕМА</span>
+      <h3 id="moduleTitle"></h3>
+      <img class="module-plate" id="modulePlate" alt="">
+      <p id="moduleText"></p>
+      <p>Система встала в корпус. Пластина «<span id="modulePlateTitle"></span>» завершена и закреплена в архиве.</p>
+      <button class="btn primary" data-close="moduleModal">Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var A = '../assets/klyuch/';
+  var ZONES = [
+    { id: 'paint', label: 'Дроби', title: 'Доли', subtitle: 'Слепок зоны «Дроби»', layer: 'fractions', text: 'Круг, разделённый на сектора. Первый знак памяти о том, что целое можно делить на части и снова собирать.' },
+    { id: 'bench', label: 'Уравнения', title: 'Равновесие', subtitle: 'Слепок зоны «Уравнения»', layer: 'equations', text: 'Коромысло с двумя грузами. Знак того, что уравнение — это равновесие, а не приказ.' },
+    { id: 'storage', label: 'Делимость', title: 'Кратность', subtitle: 'Слепок зоны «Делимость»', layer: 'divisibility', text: 'Соты из групп. Знак того, что числа состоят из кратных блоков, и это можно увидеть.' },
+    { id: 'furniture', label: 'Геометрия', title: 'Форма', subtitle: 'Слепок зоны «Геометрия»', layer: 'geometry', text: 'Треугольник, дуги и угол. Знак того, что форма — это отношения размеров и углов.' },
+    { id: 'showcase', label: 'Проценты', title: 'Сотая доля', subtitle: 'Слепок зоны «Проценты»', layer: 'percents', text: 'Сетка из ста клеток. Знак того, что процент — это доля, которую договорились считать от ста.' },
+    { id: 'delivery', label: 'Движение', title: 'Вектор', subtitle: 'Слепок зоны «Движение»', layer: 'motion', text: 'Стрелка на траектории. Знак того, что у движения есть направление, путь и время.' },
+    { id: 'opening', label: 'Открытие', title: 'Сборка', subtitle: 'Слепок зоны «Открытие»', layer: 'opening', text: 'Полная схема Ключа. Семь идей сошлись в одного инженера; это не финиш, а допуск к следующей задаче.' }
+  ];
+
+  var CHIPS = [
+    { id: 'fraction_addition', zone: 'paint', title: 'Складывать дроби', icon: '½' },
+    { id: 'fraction_comparison', zone: 'paint', title: 'Сравнивать дроби', icon: '⚖' },
+    { id: 'fraction_conversion', zone: 'paint', title: 'Переводить дроби', icon: '↔' },
+    { id: 'fraction_division', zone: 'paint', title: 'Делить дроби', icon: '÷' },
+    { id: 'fraction_multiplication', zone: 'paint', title: 'Умножать дроби', icon: '×' },
+    { id: 'fraction_mixed', zone: 'paint', title: 'Смешанные числа', icon: '1½' },
+    { id: 'fraction_mixed_complex', zone: 'paint', title: 'Смешанные дроби: сложный уровень', icon: '½+' },
+    { id: 'opening', zone: 'bench', title: 'Раскрывать скобки', icon: '( )' },
+    { id: 'opening_test', zone: 'bench', title: 'Проверочная: скобки', icon: '✓' },
+    { id: 'equations_test', zone: 'bench', title: 'Итоговая по уравнениям', icon: '=' },
+    { id: 'equations_construct', zone: 'bench', title: 'Составлять уравнения', icon: 'x' },
+    { id: 'equations_construct_2', zone: 'bench', title: 'Задачи на составление уравнений', icon: 'x+' },
+    { id: 'gcd', zone: 'storage', title: 'Находить НОД', icon: '∩' },
+    { id: 'lcm', zone: 'storage', title: 'Находить НОК', icon: '∪' },
+    { id: 'primes', zone: 'storage', title: 'Простые множители', icon: '◆' },
+    { id: 'divisibility_signs', zone: 'storage', title: 'Признаки делимости', icon: '3' },
+    { id: 'perimeter_area', zone: 'furniture', title: 'Периметр и площадь', icon: '□' },
+    { id: 'area_constructor', zone: 'furniture', title: 'Окружность и круг', icon: '○' },
+    { id: 'area_metaphor', zone: 'furniture', title: 'Площадь круга', icon: 'πr²' },
+    { id: 'pi', zone: 'furniture', title: 'Число π', icon: 'π' },
+    { id: 'percent_of', zone: 'showcase', title: 'Процент от числа', icon: '%' },
+    { id: 'number_by', zone: 'showcase', title: 'Число по проценту', icon: '?%' },
+    { id: 'ratio', zone: 'showcase', title: 'Доли и отношения', icon: ':' },
+    { id: 'percent_tiles', zone: 'showcase', title: 'Проценты на плитке', icon: '▦' },
+    { id: 'base_change', zone: 'showcase', title: 'Изменение процентов', icon: '±%' },
+    { id: 'motion', zone: 'delivery', title: 'Задачи на движение', icon: '→' },
+    { id: 'coordinates_pro', zone: 'delivery', title: 'Координатная прямая', icon: '⌖' },
+    { id: 'phone_balance', zone: 'delivery', title: 'Сложение и вычитание', icon: '+−' },
+    { id: 'vpr', zone: 'opening', title: 'Подготовка к ВПР', icon: 'ВПР' },
+    { id: 'math_board', zone: 'opening', title: 'Math Board', icon: '⊞' }
+  ];
+
+  var done = new Set();
+  var suppressAuto = false;
+  var toastTimer = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function zoneMeta(zoneId) { return ZONES.filter(function (z) { return z.id === zoneId; })[0]; }
+  function zoneChips(zoneId) { return CHIPS.filter(function (c) { return c.zone === zoneId; }); }
+  function zoneIsComplete(zoneId) {
+    var list = zoneChips(zoneId);
+    return list.length > 0 && list.every(function (c) { return done.has(c.id); });
+  }
+  function zoneIsPartial(zoneId) {
+    return zoneChips(zoneId).some(function (c) { return done.has(c.id); });
+  }
+  function completedZoneCount() { return ZONES.filter(function (z) { return zoneIsComplete(z.id); }).length; }
+  function completeSignCount() { return ZONES.filter(function (z) { return zoneIsComplete(z.id); }).length; }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('is-show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, 1800);
+  }
+
+  function renderSigns() {
+    $('signRow').innerHTML = ZONES.map(function (z) {
+      var partial = zoneIsPartial(z.id), complete = zoneIsComplete(z.id);
+      var state = complete ? 'завершён' : (partial ? 'проявляется' : 'закрыт');
+      return '<button type="button" class="sign' + (partial ? ' is-on' : ' is-locked') + (complete ? ' is-done' : '') + '" data-sign="' + z.id + '" title="Слепок «' + z.title + '» — ' + state + '" aria-label="Слепок «' + z.title + '» — ' + state + '">' +
+        '<img src="' + A + 'artifacts/plates/' + z.id + '.webp" alt=""><span class="sign-state">' + state + '</span></button>';
+    }).join('');
+  }
+
+  function renderTrays() {
+    $('trays').innerHTML = ZONES.map(function (z) {
+      var list = zoneChips(z.id); var on = list.filter(function (c) { return done.has(c.id); }).length;
+      return '<section class="tray" aria-label="Кассета зоны «' + z.label + '»"><div class="tray-head"><span>' + z.label + '</span><b>' + on + ' / ' + list.length + '</b></div><div class="chips">' +
+        list.map(function (c) {
+          var open = done.has(c.id);
+          return '<button type="button" class="chip' + (open ? '' : ' is-locked') + '" data-chip="' + c.id + '" title="' + c.title + '" aria-label="' + c.title + '">' +
+            (open ? '<span class="chip-glyph">' + c.icon + '</span>' : '') + '</button>';
+        }).join('') + '</div></section>';
+    }).join('');
+  }
+
+  function renderCounts() {
+    $('chipCount').textContent = done.size + ' / 30 чипов';
+    $('zoneCount').textContent = completedZoneCount() + ' / 7 зон';
+    $('signCount').textContent = completeSignCount() + ' / 7';
+    $('lensLabel').textContent = completeSignCount() + ' / 7';
+    $('lens').classList.toggle('is-full', completeSignCount() === 7);
+  }
+
+  function render() {
+    renderSigns(); renderTrays(); renderCounts();
+  }
+
+  function openPlate(zoneId) {
+    var z = zoneMeta(zoneId); if (!z) return;
+    var complete = zoneIsComplete(zoneId), partial = zoneIsPartial(zoneId);
+    var state = complete ? 'Слепок завершён и закреплён в архиве.' : (partial ? 'Слепок проявляется: зона ещё не завершена.' : 'Слепок ещё закрыт: в зоне нет ни одного пройденного тренажёра.');
+    $('plateImage').src = A + 'artifacts/plates/' + z.id + '.webp'; $('plateImage').alt = 'Слепок «' + z.title + '»';
+    $('plateEyebrow').textContent = z.subtitle; $('plateTitle').textContent = z.title; $('plateText').textContent = z.text; $('plateState').textContent = state;
+    $('plateModal').classList.add('is-open'); $('plateModal').setAttribute('aria-hidden', 'false');
+  }
+
+  function openModule(zoneId) {
+    var z = zoneMeta(zoneId); if (!z) return;
+    if (!zoneIsComplete(zoneId)) { toast('Сначала заверши зону: собери все её чипы'); return; }
+    var completed = ZONES.filter(function (x) { return zoneIsComplete(x.id); });
+    var base = A + 'evolution/rig/base.png';
+    var stack = '<img src="' + base + '" alt="">';
+    completed.forEach(function (x) {
+      stack += '<img class="' + (x.id === zoneId ? 'is-active' : '') + '" src="' + A + 'evolution/rig/' + x.layer + '.png" alt="">';
+    });
+    $('moduleStack').innerHTML = stack;
+    $('moduleTitle').textContent = z.label;
+    $('moduleText').textContent = z.text;
+    $('modulePlate').src = A + 'artifacts/plates/' + z.id + '.webp';
+    $('modulePlate').alt = 'Слепок «' + z.title + '»';
+    $('modulePlateTitle').textContent = z.title;
+    $('moduleModal').classList.add('is-open'); $('moduleModal').setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal(id) {
+    $(id).classList.remove('is-open'); $(id).setAttribute('aria-hidden', 'true');
+  }
+
+  function setDone(ids) {
+    suppressAuto = true;
+    done = new Set(ids);
+    render();
+    suppressAuto = false;
+  }
+
+  $('signRow').addEventListener('click', function (e) {
+    var el = e.target.closest('[data-sign]'); if (!el) return; openPlate(el.getAttribute('data-sign'));
+  });
+  $('trays').addEventListener('click', function (e) {
+    var el = e.target.closest('[data-chip]'); if (!el) return;
+    var id = el.getAttribute('data-chip');
+    var zone = (CHIPS.filter(function (c) { return c.id === id; })[0] || {}).zone;
+    var wasComplete = zoneIsComplete(zone);
+    if (done.has(id)) done.delete(id); else done.add(id);
+    render();
+    if (!suppressAuto && !wasComplete && zoneIsComplete(zone)) openModule(zone);
+  });
+  $('reset').addEventListener('click', function () { setDone([]); });
+  $('first').addEventListener('click', function () {
+    setDone(ZONES.map(function (z) { return zoneChips(z.id)[0].id; }));
+  });
+  $('all').addEventListener('click', function () { setDone(CHIPS.map(function (c) { return c.id; })); });
+  $('random').addEventListener('click', function () {
+    var shuffled = CHIPS.slice().sort(function () { return Math.random() - .5; });
+    setDone(shuffled.slice(0, 15).map(function (c) { return c.id; }));
+  });
+  $('showModule').addEventListener('click', function () { openModule($('zoneSelect').value); });
+  document.addEventListener('click', function (e) {
+    var close = e.target.closest('[data-close]'); if (close) closeModal(close.getAttribute('data-close'));
+    if (e.target.classList && e.target.classList.contains('modal')) closeModal(e.target.id);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeModal('plateModal'); closeModal('moduleModal'); }
+  });
+
+  $('zoneSelect').innerHTML = ZONES.map(function (z) { return '<option value="' + z.id + '">' + z.label + '</option>'; }).join('');
+  render();
+})();
+</script>
+</body>
+</html>
