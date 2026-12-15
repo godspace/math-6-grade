@@ -302,7 +302,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216h';
+    link.href = base + 'companion.css?v=20261216j';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -317,6 +317,7 @@
       '<div class="kl-artifact-modal" id="kl-artifact-modal" aria-hidden="true"></div>',
       '<div class="kl-module-modal" id="kl-module-modal" aria-hidden="true"></div>',
       '<div class="kl-lock-modal" id="kl-lock-modal" aria-hidden="true"></div>',
+      '<div class="kl-intro" id="kl-intro" aria-hidden="true"></div>',
       '<div class="kl-inspector" id="kl-inspector" aria-hidden="true"></div>',
       '<div class="kl-toast" id="kl-toast" role="status" aria-live="polite"></div>'
     ].join('');
@@ -329,6 +330,7 @@
     var artifactModal = shadow.getElementById('kl-artifact-modal');
     var moduleModal = shadow.getElementById('kl-module-modal');
     var lockModal = shadow.getElementById('kl-lock-modal');
+    var intro = shadow.getElementById('kl-intro');
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
     var heroPreviewSkin = null;
@@ -851,6 +853,51 @@
       stopVoice();
     }
 
+    function showIntro() {
+      stopVoice();
+      var baseImg = base + 'klyuch/evolution/rig/base.png';
+      intro.innerHTML = '<div class="kl-intro-inner">' +
+        '<button type="button" class="kl-intro-skip" data-kl="close-intro" aria-label="Пропустить завязку">Пропустить</button>' +
+        '<div class="kl-intro-copy">' +
+        '<span class="kl-eyebrow">ЗАВЯЗКА</span><h1>Ключ</h1><p class="kl-intro-sub">Прототип инженерного робота</p>' +
+        '<div class="kl-intro-dialogue"><span class="kl-intro-speaker">КЛЮЧ</span>' +
+        '<p>Привет. Я Ключ. Память не загрузилась: блок низкоуровневой памяти ещё не активирован.</p>' +
+        '<p>Зато лаборатория вокруг выглядит так, будто здесь разбирали именно меня. Детали, модули, разъёмы — всё сходится. Либо я на ремонте, либо меня не дособрали.</p>' +
+        '<p>В груди — ключ. Что он открывает — без понятия.</p>' +
+        '<p>И как всё это работает, я тоже пока не знаю. Но рядом есть задания. Ты ведь умеешь решать? Давай проверим на первом — и посмотрим, что изменится.</p></div>' +
+        '<div class="kl-intro-actions"><button type="button" class="kl-intro-listen" data-kl="intro-voice">▶ Послушать Ключа</button>' +
+        '<button type="button" class="kl-intro-enter" data-kl="close-intro">Войти в лабораторию</button></div>' +
+        '<span class="kl-intro-voice-note" id="kl-intro-voice-note"></span>' +
+        '</div>' +
+        '<div class="kl-intro-stage" aria-label="Ключ в лаборатории"><img src="' + baseImg + '" alt="Ключ"></div>' +
+        '</div>';
+      intro.classList.add('is-open'); intro.setAttribute('aria-hidden', 'false');
+      try { localStorage.setItem('klyuch.intro.seen.v1', '1'); } catch (e) {}
+    }
+
+    function closeIntro() {
+      intro.classList.remove('is-open'); intro.setAttribute('aria-hidden', 'true');
+      stopVoice();
+    }
+
+    function introVoice() {
+      var note = shadow.getElementById('kl-intro-voice-note');
+      if (!voiceEnabled) {
+        if (note) note.textContent = 'Голос выключен — включи 🔊 в панели.';
+        return;
+      }
+      voiceGreeted = true;
+      try { sessionStorage.setItem('klyuch.voice.greeted', '1'); } catch (e) {}
+      if (note) note.textContent = 'Ключ говорит…';
+      speakAudio('klyuch/voice/greet-none.ogg?v=20261216i', VOICE_TEXTS.none);
+    }
+
+    function maybeShowIntro() {
+      if (!/\/$/.test(location.pathname) && !/\/index\.html$/.test(location.pathname)) return;
+      try { if (localStorage.getItem('klyuch.intro.seen.v1') === '1') return; } catch (e) {}
+      showIntro();
+    }
+
     function renderPanel() {
       var p = compute();
       var zoneHtml = ZONES.map(function (z) {
@@ -875,7 +922,8 @@
         '<button type="button" class="kl-world-btn" data-kl="open-inspector">Герой</button>' +
         '<button type="button" class="kl-inspector-btn" data-kl="open-world">Мастерская</button>' +
         '</div>' +
-        '<div class="kl-panel-note">Прогресс хранится в этом браузере. Названия зон ведут к следующему тренажёру.</div>';
+        '<div class="kl-panel-note">Прогресс хранится в этом браузере. Названия зон ведут к следующему тренажёру.</div>' +
+        '<div class="kl-panel-links"><button type="button" class="kl-intro-link" data-kl="intro">Посмотреть завязку</button></div>';
     }
 
     function chipIcon(data) {
@@ -1007,6 +1055,9 @@
       if (action === 'close-artifact') { closeArtifact(); return; }
       if (action === 'close-module') { closeModuleCelebration(); return; }
       if (action === 'close-lock') { closeLockModal(); return; }
+      if (action === 'close-intro') { closeIntro(); return; }
+      if (action === 'intro-voice') { introVoice(); return; }
+      if (action === 'intro') { showIntro(); return; }
       if (action === 'confirm-zone') {
         var url = el.getAttribute('data-url');
         if (url) { stopVoice(); location.href = rootUrl + url; }
@@ -1072,6 +1123,7 @@
 
     initCelebrations();
     render();
+    maybeShowIntro();
     setPanel(false);
     setWorld(false);
     setInspector(false);
