@@ -387,3 +387,12 @@
   .kl-intro-key{max-height:42vh}
 }
 .kl-intro-key{border:1px solid rgba(142,233,242,.28);border-radius:18px;background:radial-gradient(circle at 50% 40%,rgba(245,166,35,.1),rgba(3,16,24,.28));box-shadow:0 0 30px rgba(245,166,35,.12),0 25px 45px rgba(0,0,0,.45)}
+
+/* Single cinematic cutscene */
+.kl-intro-inner.kl-intro-single{display:block;width:min(1240px,100%);background:linear-gradient(90deg,rgba(2,12,19,.96) 0%,rgba(2,12,19,.88) 30%,rgba(2,12,19,.32) 61%,rgba(2,12,19,.12) 100%),url("klyuch/intro/cutscene.webp") center/cover no-repeat}
+.kl-intro-single .kl-intro-copy{max-width:610px;padding:46px 0 40px;min-width:0}
+.kl-intro-single .kl-intro-dialogue{max-width:610px;background:rgba(4,18,28,.58)}
+@media (max-width:900px){
+  .kl-intro-inner.kl-intro-single{background:linear-gradient(180deg,rgba(2,12,19,.35) 0%,rgba(2,12,19,.86) 42%,rgba(2,12,19,.97) 100%),url("klyuch/intro/cutscene.webp") 70% 40%/cover no-repeat}
+  .kl-intro-single .kl-intro-copy{max-width:100%;padding:150px 0 22px}
+}
