@@ -77,7 +77,7 @@
   ];
 
   var MENU_VOICES = {
-    hero: { file: 'klyuch/voice/menu-hero.ogg', text: 'Это мои формы. Каждая появилась из наших с тобой решений. Посмотри, какой я сейчас.' },
+    hero: { file: 'klyuch/voice/menu-hero-evolution.ogg', text: 'Это моя эволюция и режимы. Корпус растёт вместе с навыками, а зоны открывают модули. Выбирай, что рассмотреть.' },
     world: { file: 'klyuch/voice/menu-world.ogg', text: 'Это мастерская. Здесь всё, что мы открыли вместе. Я до сих пор удивляюсь, сколько всего уже есть.' }
   };
 
@@ -113,13 +113,13 @@
   ];
 
   var MODULES = [
-    { id: 'paint_apron', zone: 'paint', title: 'Фартук маляра', subtitle: 'Покраска', image: 'klyuch/modules/paint_apron.webp', text: 'Зона «Покраска» пройдена полностью. На Ключе появляется рабочий фартук с цветными пятнами и латунными заклёпками.' },
-    { id: 'bench_harness', zone: 'bench', title: 'Инструментальный держатель', subtitle: 'Верстак', image: 'klyuch/modules/bench_harness.webp', text: 'Зона «Верстак» пройдена. На плече появляется держатель с ключами и отвёртками — всё под рукой.' },
-    { id: 'storage_backpack', zone: 'storage', title: 'Ранец-склад', subtitle: 'Склад', image: 'klyuch/modules/storage_backpack.webp', text: 'Зона «Склад» пройдена. За спиной появляется ранец с шестернями и ящиками для деталей.' },
-    { id: 'furniture_pads', zone: 'furniture', title: 'Деревянные наплечники', subtitle: 'Мебель', image: 'klyuch/modules/furniture_pads.webp', text: 'Зона «Мебель» пройдена. Плечи Ключа закрывают деревянные накладки с латунной окантовкой.' },
-    { id: 'showcase_monocle', zone: 'showcase', title: 'Монокль-визор', subtitle: 'Витрина', image: 'klyuch/modules/showcase_monocle.webp', text: 'Зона «Витрина» пройдена. Ключ получает латунный монокль с бирюзовой линзой — он видит детали точнее.' },
-    { id: 'delivery_boots', zone: 'delivery', title: 'Колёсные ботинки', subtitle: 'Доставка', image: 'klyuch/modules/delivery_boots.webp', text: 'Зона «Доставка» пройдена. Ботинки Ключа получают латунные колёсики — теперь он быстрее добирается до новых задач.' },
-    { id: 'opening_apron', zone: 'opening', title: 'Фартук мастера', subtitle: 'Открытие', image: 'klyuch/modules/opening_apron.webp', text: 'Зона «Открытие» пройдена. На Ключе появляется кожаный фартук мастера с латунным ключом, инструментами и связкой ключей.' }
+    { id: 'paint_apron', zone: 'paint', title: 'Фартук маляра', short: 'Фартук', subtitle: 'Покраска', image: 'klyuch/modules/paint_apron.webp', text: 'Зона «Покраска» пройдена полностью. На Ключе появляется рабочий фартук с цветными пятнами и латунными заклёпками.' },
+    { id: 'bench_harness', zone: 'bench', title: 'Инструментальный держатель', short: 'Держатель', subtitle: 'Верстак', image: 'klyuch/modules/bench_harness.webp', text: 'Зона «Верстак» пройдена. На плече появляется держатель с ключами и отвёртками — всё под рукой.' },
+    { id: 'storage_backpack', zone: 'storage', title: 'Ранец-склад', short: 'Ранец', subtitle: 'Склад', image: 'klyuch/modules/storage_backpack.webp', text: 'Зона «Склад» пройдена. За спиной появляется ранец с шестернями и ящиками для деталей.' },
+    { id: 'furniture_pads', zone: 'furniture', title: 'Деревянные наплечники', short: 'Наплечники', subtitle: 'Мебель', image: 'klyuch/modules/furniture_pads.webp', text: 'Зона «Мебель» пройдена. Плечи Ключа закрывают деревянные накладки с латунной окантовкой.' },
+    { id: 'showcase_monocle', zone: 'showcase', title: 'Монокль-визор', short: 'Монокль', subtitle: 'Витрина', image: 'klyuch/modules/showcase_monocle.webp', text: 'Зона «Витрина» пройдена. Ключ получает латунный монокль с бирюзовой линзой — он видит детали точнее.' },
+    { id: 'delivery_boots', zone: 'delivery', title: 'Колёсные ботинки', short: 'Ботинки', subtitle: 'Доставка', image: 'klyuch/modules/delivery_boots.webp', text: 'Зона «Доставка» пройдена. Ботинки Ключа получают латунные колёсики — теперь он быстрее добирается до новых задач.' },
+    { id: 'opening_apron', zone: 'opening', title: 'Фартук мастера', short: 'Фартук мастера', subtitle: 'Открытие', image: 'klyuch/modules/opening_apron.webp', text: 'Зона «Открытие» пройдена. На Ключе появляется кожаный фартук мастера с латунным ключом, инструментами и связкой ключей.' }
   ];
 
   function zoneDone(progress, zoneId) {
@@ -224,6 +224,10 @@
       if (holidaySkin) skin = holidaySkin;
     }
 
+    var final = completedZones.length === ZONES.length;
+    var finalSkin = final ? SKINS.filter(function (s) { return s.id === 'opening'; })[0] || null : null;
+    var mainForm = final ? finalSkin : stage;
+
     return {
       skills: skills,
       unlocked: unlocked,
@@ -234,7 +238,11 @@
       last: last,
       stage: stage,
       skin: skin,
-      formLabel: skin ? skin.title : stage.label,
+      final: final,
+      finalSkin: finalSkin,
+      mainForm: mainForm,
+      completedZones: completedZones,
+      formLabel: mainForm ? mainForm.title || mainForm.label : stage.label,
       vprCount: vprCount
     };
   }
@@ -244,7 +252,9 @@
   }
 
   function skinAvailable(skin, progress) {
-    return skin.seasonal ? isNewYearSeason() : zoneDone(progress, skin.zone);
+    if (skin.seasonal) return isNewYearSeason();
+    if (skin.id === 'opening') return ZONES.every(function (z) { return zoneDone(progress, z.id); });
+    return zoneDone(progress, skin.zone);
   }
 
   function dateText(at) {
@@ -298,6 +308,7 @@
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
     var heroPreviewSkin = null;
+    var inspectorTab = 'evolution';
     var voiceEnabled = true;
     var voiceAudio = null;
     var voiceSeq = 0;
@@ -396,7 +407,7 @@
       var p = compute();
       var count = Math.max(0, Math.min(30, p.count));
       var zones = Math.max(0, Math.min(7, p.zones));
-      var formId = p.skin ? p.skin.id : p.stage.id;
+      var formId = p.final ? 'opening' : p.stage.id;
       return [
         { file: 'klyuch/voice/stats/intro.ogg', text: 'Смотри, что у нас уже получилось.' },
         { file: 'klyuch/voice/stats/count-' + count + '.ogg', text: 'Твой прогресс: ' + count + ' из 30 навыков.' },
@@ -434,7 +445,7 @@
 
     function statsSignature() {
       var p = compute();
-      var formId = p.skin ? p.skin.id : p.stage.id;
+      var formId = p.final ? 'opening' : p.stage.id;
       return p.count + '|' + p.zones + '|' + formId;
     }
 
@@ -548,16 +559,17 @@
         setPanel(false);
         setWorld(false);
         heroPreviewSkin = null;
+        inspectorTab = 'evolution';
         renderInspector();
         playMenuVoiceOnce('hero');
       } else stopVoice();
     }
 
     function inspectorDefaultInfo() {
-      return '<span class="kl-eyebrow">ФОРМЫ</span>' +
-        '<h3>Наведи на скин</h3>' +
-        '<p>Каждая полностью пройденная зона открывает Ключу новый большой образ.</p>' +
-        '<p>Нажми на картинку открытой формы, чтобы рассмотреть её крупнее. Закрытая картинка или название формы откроют следующий непройденный тренажёр этой зоны.</p>';
+      return '<span class="kl-eyebrow">РЕЖИМЫ</span>' +
+        '<h3>Сменные образы</h3>' +
+        '<p>Режимы — это особые облики, которые открывают пройденные зоны. Они не заменяют рост корпуса.</p>' +
+        '<p>Нажми на картинку открытого режима, чтобы рассмотреть его крупнее. Закрытая картинка или название ведут к следующему непройденному тренажёру зоны.</p>';
     }
 
     function updateInspectorInfo(kind, id) {
@@ -569,43 +581,110 @@
         if (!skin) return;
         var on = skinAvailable(skin, p);
         var zone = ZONES.filter(function (z) { return z.id === skin.zone; })[0];
-        info.innerHTML = '<span class="kl-eyebrow">' + esc(zone ? zone.label : 'ФОРМА') + '</span>' +
+        info.innerHTML = '<span class="kl-eyebrow">' + esc(zone ? zone.label : 'РЕЖИМ') + '</span>' +
           '<h3>' + esc(skin.title) + '</h3>' +
           '<p>' + esc(skin.text) + '</p>' +
-          '<p>' + (on ? (p.skin && p.skin.zone === skin.zone ? 'Это текущая форма Ключа.' : 'Форма открыта.') : 'Зона ещё не пройдена.') + '</p>';
+          '<p>' + (on ? 'Режим открыт.' : 'Зона ещё не пройдена.') + '</p>';
       }
+    }
+
+    function renderChassisRail(p) {
+      var current = STAGES.indexOf(p.stage);
+      var stages = STAGES.map(function (s, i) {
+        var on = i <= current;
+        var active = !p.final && p.stage.id === s.id;
+        return '<div class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '" title="' + esc(s.label) + '">' +
+          '<div class="kl-insp-skin-preview is-static"><img src="' + base + s.image + '" alt=""></div>' +
+          '<span class="kl-insp-skin-name is-static">' + esc(s.label) + '</span></div>';
+      }).join('');
+      var finalOn = p.final;
+      var finalActive = p.final;
+      stages += '<div class="kl-insp-skin-thumb' + (finalOn ? '' : ' is-locked') + (finalActive ? ' is-selected' : '') + '" title="Открытие">' +
+        '<div class="kl-insp-skin-preview is-static"><img src="' + base + 'klyuch/skins/opening-small.webp" alt=""></div>' +
+        '<span class="kl-insp-skin-name is-static">Открытие</span></div>';
+      return stages;
+    }
+
+    function inspectorEvolutionInfo(p) {
+      var stageText = {
+        base: 'Подмастерье: базовый корпус, простой фартук и первые инструменты. Каждый навык делает Ключа точнее.',
+        mechanic: 'Механик: защитные элементы, очки, набор инструментов и более яркий ключ в груди.',
+        keeper: 'Хранитель: короткая рабочая куртка, кожаный держатель инструментов и связка ключей.',
+        opening: 'Открытие: полная сборка. Ключ прошёл все семь зон и собрал всё, что было открыто.'
+      };
+      var title = p.final ? 'Открытие' : p.stage.label;
+      var desc = p.final ? stageText.opening : (stageText[p.stage.id] || stageText.base);
+      var modulesOn = p.completedZones.length;
+      var modules = MODULES.map(function (m) {
+        var on = zoneDone(p, m.zone);
+        return '<div class="kl-evo-module' + (on ? ' is-open' : ' is-locked') + '" title="' + esc(m.title + (on ? '' : ' — зона ещё не пройдена')) + '">' +
+          '<img src="' + base + m.image + '" alt=""><span>' + esc(m.short || m.title) + '</span></div>';
+      }).join('');
+      var next = '';
+      var statusLine;
+      if (p.final) {
+        statusLine = 'Корпус: <b>' + esc(p.stage.label) + '</b> · все 7 зон собраны · финальная сборка.';
+      } else {
+        if (p.count < 10) next = 'До Механика: ' + (10 - p.count) + ' навыков.';
+        else if (p.count < 20) next = 'До Хранителя: ' + (20 - p.count) + ' навыков.';
+        statusLine = 'Корпус: <b>' + esc(p.stage.label) + '</b> · навыков: ' + p.count + '/30' + (next ? ' · ' + esc(next) : '') + '.';
+      }
+      return '<span class="kl-eyebrow">ЭВОЛЮЦИЯ</span>' +
+        '<h3>' + esc(title) + '</h3>' +
+        '<p>' + esc(desc) + '</p>' +
+        '<p>' + statusLine + '</p>' +
+        '<div class="kl-insp-modules-head"><span>МОДУЛИ ЗОН</span><span>' + modulesOn + ' / 7</span></div>' +
+        '<div class="kl-evo-modules">' + modules + '</div>' +
+        '<p style="margin-top:12px">Режимы — отдельные образы за зоны. Они не заменяют корпус и его рост.</p>';
     }
 
     function renderInspector() {
       var p = compute();
+      var isEvo = inspectorTab !== 'modes';
       var selected = heroPreviewSkin ? SKINS.filter(function (s) { return s.id === heroPreviewSkin; })[0] : p.skin;
       if (!selected) selected = p.skin;
-      var selectedImage = selected ? selected.imageLarge : (p.stage.large || p.stage.image);
-      var selectedBg = selected
-        ? (selected.zone === 'newyear' ? 'klyuch/workshop.webp' : 'klyuch/zones/' + selected.zone + '.webp')
-        : 'klyuch/workshop.webp';
+      var selectedImage;
+      var selectedBg;
+      var rail;
+      var info;
+      if (isEvo) {
+        selectedImage = p.final && p.finalSkin ? p.finalSkin.imageLarge : (p.stage.large || p.stage.image);
+        selectedBg = p.final ? 'klyuch/zones/opening.webp' : 'klyuch/workshop.webp';
+        rail = renderChassisRail(p);
+        info = inspectorEvolutionInfo(p);
+      } else {
+        selectedImage = selected ? selected.imageLarge : (p.stage.large || p.stage.image);
+        selectedBg = selected
+          ? (selected.zone === 'newyear' ? 'klyuch/workshop.webp' : 'klyuch/zones/' + selected.zone + '.webp')
+          : 'klyuch/workshop.webp';
+        var availableSkins = SKINS.filter(function (s) { return !s.seasonal || isNewYearSeason(); });
+        rail = availableSkins.map(function (s) {
+          var on = skinAvailable(s, p);
+          var active = selected && selected.id === s.id;
+          var name = s.seasonal
+            ? '<span class="kl-insp-skin-name is-static">' + esc(s.title) + '</span>'
+            : '<button type="button" class="kl-insp-skin-name" data-kl="zone-next" data-zone="' + esc(s.zone) + '" title="Перейти к следующему непройденному тренажёру зоны">' + esc(s.title) + '</button>';
+          return '<div class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '">' +
+            '<button type="button" class="kl-insp-skin-preview" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" aria-label="' + esc('Рассмотреть режим ' + s.title + (on ? '' : ' — закрыт')) + '">' +
+            '<img src="' + base + s.imageSmall + '" alt=""></button>' + name + '</div>';
+        }).join('');
+        info = inspectorDefaultInfo();
+      }
       inspector.style.backgroundImage = 'linear-gradient(90deg,rgba(3,15,23,.93),rgba(3,15,23,.65)),url("' + base + selectedBg + '")';
-      var availableSkins = SKINS.filter(function (s) { return !s.seasonal || isNewYearSeason(); });
-      var skins = availableSkins.map(function (s) {
-        var on = skinAvailable(s, p);
-        var active = selected && selected.id === s.id;
-        var name = s.seasonal
-          ? '<span class="kl-insp-skin-name is-static">' + esc(s.title) + '</span>'
-          : '<button type="button" class="kl-insp-skin-name" data-kl="zone-next" data-zone="' + esc(s.zone) + '" title="Перейти к следующему непройденному тренажёру зоны">' + esc(s.title) + '</button>';
-        return '<div class="kl-insp-skin-thumb' + (on ? '' : ' is-locked') + (active ? ' is-selected' : '') + '">' +
-          '<button type="button" class="kl-insp-skin-preview" data-kl="inspect-skin" data-skin="' + esc(s.id) + '" aria-label="' + esc('Рассмотреть форму ' + s.title + (on ? '' : ' — закрыта')) + '">' +
-          '<img src="' + base + s.imageSmall + '" alt=""></button>' + name + '</div>';
-      }).join('');
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
-        '<p>Рассмотри, как меняется Ключ. Открытая форма показывается крупнее, закрытая — ведёт к следующему тренажёру её зоны.</p></div>' +
+        '<p>Эволюция Ключа: корпус растёт вместе с навыками, а семь зон открывают модули и режимы.</p>' +
+        '<div class="kl-insp-tabs">' +
+        '<button type="button" class="kl-insp-tab' + (isEvo ? ' is-active' : '') + '" data-kl="insp-tab" data-tab="evolution">Эволюция</button>' +
+        '<button type="button" class="kl-insp-tab' + (!isEvo ? ' is-active' : '') + '" data-kl="insp-tab" data-tab="modes">Режимы</button>' +
+        '</div></div>' +
         '<button type="button" class="kl-x" data-kl="close-inspector" aria-label="Закрыть крупный план">×</button></div>' +
         '<div class="kl-inspector-layout">' +
-        '<div class="kl-insp-skin-rail" aria-label="Выбор формы">' + skins + '</div>' +
+        '<div class="kl-insp-skin-rail" aria-label="' + (isEvo ? 'Эволюция корпуса' : 'Режимы Ключа') + '">' + rail + '</div>' +
         '<div class="kl-inspector-stage" aria-label="Ключ крупным планом">' +
         '<img class="kl-insp-base" src="' + base + selectedImage + '" alt="">' +
         '</div>' +
-        '<aside class="kl-insp-info" id="kl-insp-info">' + inspectorDefaultInfo() + '</aside>' +
+        '<aside class="kl-insp-info" id="kl-insp-info">' + info + '</aside>' +
         '</div>' +
         '</div>';
     }
@@ -712,7 +791,7 @@
     function render() {
       syncCookieBanner();
       var p = compute();
-      character.src = base + (p.skin ? p.skin.imageSmall : p.stage.image);
+      character.src = base + (p.final && p.finalSkin ? p.finalSkin.imageSmall : p.stage.image);
       var toggleBtn = shadow.querySelector('[data-kl="toggle"]');
       if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Ключ: открыть прогресс. Открыто ' + p.count + ' из 30 навыков');
       if (panel.classList.contains('is-open')) renderPanel();
@@ -740,6 +819,11 @@
       if (action === 'close-world') { setWorld(false); return; }
       if (action === 'open-inspector') { setInspector(true); return; }
       if (action === 'close-inspector') { setInspector(false); return; }
+      if (action === 'insp-tab') {
+        inspectorTab = el.getAttribute('data-tab') === 'modes' ? 'modes' : 'evolution';
+        renderInspector();
+        return;
+      }
       if (action === 'inspect-skin') {
         var skinId = el.getAttribute('data-skin');
         var skin = SKINS.filter(function (s) { return s.id === skinId; })[0];

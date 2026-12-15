@@ -76,6 +76,7 @@
 .kl-insp-skin-rail{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;height:680px}
 .kl-insp-skin-thumb{width:62px;border:1px solid rgba(142,233,242,.18);border-radius:9px;background:rgba(5,26,38,.78);color:#dff7fc;cursor:default;padding:3px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 8px/1.1 "Segoe UI",Arial,sans-serif;text-align:center}
 .kl-insp-skin-preview{border:0;background:transparent;padding:0;width:100%;cursor:pointer;display:flex;justify-content:center}
+.kl-insp-skin-preview.is-static{cursor:default}
 .kl-insp-skin-thumb img{width:42px;height:58px;object-fit:contain;display:block;pointer-events:none}
 .kl-insp-skin-name{border:0;background:transparent;padding:0;cursor:pointer;font:inherit;color:#b8dce6;display:block;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kl-insp-skin-name:hover{color:#8ee9f2;text-decoration:underline}
@@ -117,6 +118,12 @@
 .kl-insp-module-card.is-locked img{filter:grayscale(1);opacity:.3}
 .kl-insp-module-card.is-locked{opacity:.55}
 .kl-insp-module-card.is-selected{border-color:#8ee9f2;background:rgba(19,60,80,.95);box-shadow:0 0 0 1px rgba(142,233,242,.35)}
+.kl-evo-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}
+.kl-evo-module{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.04);border:1px solid rgba(142,233,242,.14);border-radius:8px;padding:4px 3px;min-width:0}
+.kl-evo-module img{display:block;width:100%;height:52px;object-fit:contain;pointer-events:none}
+.kl-evo-module span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b8dce6;font:600 8px/1.15 "Segoe UI",Arial,sans-serif;text-align:center}
+.kl-evo-module.is-locked{opacity:.35}
+.kl-evo-module.is-locked img{filter:grayscale(1)}
 .kl-panel-note{color:#88b9c7;font-size:10px;line-height:1.4;margin-top:10px}
 
 .kl-world{position:fixed;inset:0;background:#061c28;pointer-events:auto;display:none;z-index:8;overflow:auto;color:#eaf9ff;font:14px/1.35 "Segoe UI",Arial,sans-serif}
