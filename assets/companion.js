@@ -103,13 +103,13 @@
   };
 
   var MODULE_VOICES = {
-    paint: { file: 'klyuch/voice/modules/paint.ogg', text: 'Новая система «Дроби» установлена. Пластина «Доли» завершена и заняла своё место в архиве.' },
-    bench: { file: 'klyuch/voice/modules/bench.ogg', text: 'Новая система «Уравнения» установлена. Пластина «Равновесие» — в архиве.' },
-    storage: { file: 'klyuch/voice/modules/storage.ogg', text: 'Новая система «Делимость» установлена. Пластина «Кратность» — в архиве.' },
-    furniture: { file: 'klyuch/voice/modules/furniture.ogg', text: 'Новая система «Геометрия» установлена. Пластина «Форма» — в архиве.' },
-    showcase: { file: 'klyuch/voice/modules/showcase.ogg', text: 'Новая система «Проценты» установлена. Пластина «Сотая доля» — в архиве.' },
-    delivery: { file: 'klyuch/voice/modules/delivery.ogg', text: 'Новая система «Движение» установлена. Пластина «Вектор» — в архиве.' },
-    opening: { file: 'klyuch/voice/modules/opening.ogg', text: 'Новая система «Открытие» установлена. Пластина «Сборка» завершает архив. Ключ собран.' }
+    paint: { file: 'klyuch/voice/modules/paint.ogg?v=20261216m', text: 'Новая система «Гидроячейки» установлена. Пластина «Доли» завершена и заняла своё место в архиве.' },
+    bench: { file: 'klyuch/voice/modules/bench.ogg?v=20261216m', text: 'Новая система «Балансир» установлена. Пластина «Равновесие» — в архиве.' },
+    storage: { file: 'klyuch/voice/modules/storage.ogg?v=20261216m', text: 'Новая система «Кассетник» установлена. Пластина «Кратность» — в архиве.' },
+    furniture: { file: 'klyuch/voice/modules/furniture.ogg?v=20261216m', text: 'Новая система «Угломер» установлена. Пластина «Форма» — в архиве.' },
+    showcase: { file: 'klyuch/voice/modules/showcase.ogg?v=20261216m', text: 'Новая система «Визор» установлена. Пластина «Сотая доля» — в архиве.' },
+    delivery: { file: 'klyuch/voice/modules/delivery.ogg?v=20261216m', text: 'Новая система «Омниколёса» установлена. Пластина «Вектор» — в архиве.' },
+    opening: { file: 'klyuch/voice/modules/opening.ogg?v=20261216m', text: 'Новая система «Порт» установлена. Пластина «Сборка» завершает архив. Ключ собран.' }
   };
 
   var ARTIFACTS = [
@@ -123,13 +123,13 @@
   ];
 
   var MODULES = [
-    { id: 'paint', zone: 'paint', layer: 'fractions', title: 'Дроби', subtitle: 'Пропорции', image: 'klyuch/evolution/thumbs/fractions.png', text: 'Две измерительные ячейки с синей и янтарной жидкостью. Ключ смешивает компоненты в точных долях.' },
-    { id: 'bench', zone: 'bench', layer: 'equations', title: 'Уравнения', subtitle: 'Равновесие', image: 'klyuch/evolution/thumbs/equations.png', text: 'Тонкая балансировочная полоса на корпусе. Ключ находит неизвестное и удерживает равновесие.' },
-    { id: 'storage', zone: 'storage', layer: 'divisibility', title: 'Делимость', subtitle: 'Модульность', image: 'klyuch/evolution/thumbs/divisibility.png', text: 'Бокс с четырьмя кассетами. Ключ раскладывает детали на группы и кратные модули.' },
-    { id: 'furniture', zone: 'furniture', layer: 'geometry', title: 'Геометрия', subtitle: 'Форма', image: 'klyuch/evolution/thumbs/geometry.png', text: 'Дуги-транспортиры на плечах. Ключ измеряет углы, размеры и строит форму.' },
-    { id: 'showcase', zone: 'showcase', layer: 'percents', title: 'Проценты', subtitle: 'Доля', image: 'klyuch/evolution/thumbs/percents.png', text: 'Улучшенный визор с HUD и кольцевым датчиком. Ключ видит долю, скидку и стоимость.' },
-    { id: 'delivery', zone: 'delivery', layer: 'motion', title: 'Движение', subtitle: 'Вектор', image: 'klyuch/evolution/thumbs/motion.png', text: 'Ботинки с колёсами. Ключ быстрее добирается до задачи по координатам.' },
-    { id: 'opening', zone: 'opening', layer: 'opening', title: 'Открытие', subtitle: 'Доступ', image: 'klyuch/evolution/thumbs/opening.png', text: 'Экран-интерфейс на предплечье. Ключ открывает мастерскую и завершает сборку.' }
+    { id: 'paint', zone: 'paint', layer: 'fractions', title: 'Гидроячейки', subtitle: 'Смешение', image: 'klyuch/evolution/thumbs/fractions.png', text: 'Две измерительные ячейки с синей и янтарной жидкостью. Ключ смешивает компоненты в точных долях.' },
+    { id: 'bench', zone: 'bench', layer: 'equations', title: 'Балансир', subtitle: 'Равновесие', image: 'klyuch/evolution/thumbs/equations.png', text: 'Тонкая балансировочная полоса на корпусе. Ключ находит неизвестное и удерживает равновесие.' },
+    { id: 'storage', zone: 'storage', layer: 'divisibility', title: 'Кассетник', subtitle: 'Кассеты', image: 'klyuch/evolution/thumbs/divisibility.png', text: 'Бокс с четырьмя кассетами. Ключ раскладывает детали на группы и кратные модули.' },
+    { id: 'furniture', zone: 'furniture', layer: 'geometry', title: 'Угломер', subtitle: 'Углы', image: 'klyuch/evolution/thumbs/geometry.png', text: 'Дуги-транспортиры на плечах. Ключ измеряет углы, размеры и строит форму.' },
+    { id: 'showcase', zone: 'showcase', layer: 'percents', title: 'Визор', subtitle: 'Оптика', image: 'klyuch/evolution/thumbs/percents.png', text: 'Улучшенный визор с HUD и кольцевым датчиком. Ключ видит долю, скидку и стоимость.' },
+    { id: 'delivery', zone: 'delivery', layer: 'motion', title: 'Омниколёса', subtitle: 'Привод', image: 'klyuch/evolution/thumbs/motion.png', text: 'Ботинки с колёсами. Ключ быстрее добирается до задачи по координатам.' },
+    { id: 'opening', zone: 'opening', layer: 'opening', title: 'Порт', subtitle: 'Доступ', image: 'klyuch/evolution/thumbs/opening.png', text: 'Экран-интерфейс на предплечье. Ключ открывает мастерскую и завершает сборку.' }
   ];
   var SECTION_NAMES = {
     paint: 'Смесительная',
@@ -306,7 +306,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216l';
+    link.href = base + 'companion.css?v=20261216m';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -446,7 +446,7 @@
         { file: 'klyuch/voice/stats/intro.ogg', text: 'Смотри, что у нас уже получилось.' },
         { file: 'klyuch/voice/stats/count-' + count + '.ogg', text: 'Твой прогресс: ' + count + ' из 30 навыков.' },
         { file: 'klyuch/voice/stats/zones-' + zones + '.ogg', text: 'Пройдено зон: ' + zones + ' из 7.' },
-        { file: 'klyuch/voice/stats/active-' + activeKey + '.ogg', text: activeText },
+        { file: 'klyuch/voice/stats/active-' + activeKey + '.ogg?v=20261216m', text: activeText },
         { file: 'klyuch/voice/stats/outro.ogg', text: 'Спасибо, что помогаешь мне расти.' }
       ];
     }
@@ -849,7 +849,7 @@
         '</div></div>';
       lockModal.classList.add('is-open');
       lockModal.setAttribute('aria-hidden', 'false');
-      if (voiceEnabled) speakAudio('klyuch/voice/locked/' + next.data.id + '.ogg', voiceText);
+      if (voiceEnabled) speakAudio('klyuch/voice/locked/' + next.data.id + '.ogg?v=20261216m', voiceText);
     }
 
     function closeLockModal() {
@@ -922,8 +922,10 @@
         var total = p.skills.filter(function (s) { return s.data.zone === z.id; }).length;
         var on = p.byZone[z.id] || 0;
         var pct = total ? Math.round(on / total * 100) : 0;
+        var mod = MODULES.filter(function (m) { return m.zone === z.id; })[0];
+        var label = mod ? mod.title : z.label;
         return '<div class="kl-zone-row">' +
-          '<button type="button" class="kl-zone-link" data-kl="zone-next" data-zone="' + esc(z.id) + '" title="Перейти к следующему непройденному тренажёру">' + esc(z.label) + '</button>' +
+          '<button type="button" class="kl-zone-link" data-kl="zone-next" data-zone="' + esc(z.id) + '" title="' + esc(label + ' · ' + z.label + ' — перейти к следующему тренажёру') + '">' + esc(label) + '</button>' +
           '<div class="kl-zone-track"><div class="kl-zone-fill" style="width:' + pct + '%"></div></div>' +
           '<b>' + on + '/' + total + '</b></div>';
       }).join('');
