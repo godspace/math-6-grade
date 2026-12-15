@@ -308,7 +308,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216o';
+    link.href = base + 'companion.css?v=20261216p';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');

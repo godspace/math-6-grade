@@ -429,3 +429,9 @@
 .kl-sign:active{transform:translateY(-1px) scale(.985)}
 .kl-sign:focus-visible{outline:2px solid #8ee9f2;outline-offset:5px;border-radius:12px}
 .kl-sign-state{position:relative;z-index:2}
+
+/* Fix: partial plates must keep a dark back edge, not a second white rim */
+.kl-sign.is-on:not(.is-done) img.kl-sign-back{filter:brightness(0) drop-shadow(0 10px 12px rgba(0,0,0,.58));opacity:.82}
+.kl-sign.is-on:not(.is-done) img.kl-sign-front{opacity:.84;filter:saturate(.85) brightness(.98) drop-shadow(0 7px 8px rgba(0,0,0,.42))}
+.kl-sign.is-done img.kl-sign-front{filter:drop-shadow(0 7px 8px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(126,238,242,.28))}
+.kl-sign.is-locked img.kl-sign-front{opacity:.11;filter:grayscale(1) brightness(.7)}
