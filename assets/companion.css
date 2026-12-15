@@ -207,3 +207,64 @@
   .kl-klyuch .kl-avatar{animation:none}
   .kl-klyuch,.kl-toast,.kl-klyuch-hint{transition:none}
 }
+
+/* Archive of signs and chips */
+.kl-plate-dialog img{object-fit:contain;background:radial-gradient(circle at 50% 45%,rgba(142,233,242,.12),rgba(3,16,24,.4));border:1px solid rgba(142,233,242,.18);padding:8px}
+.kl-archive-head{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:#a8d5e1;font-size:11px}
+.kl-sign-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px}
+.kl-sign{position:relative;border:0;background:transparent;padding:0;color:#9fc3ce;cursor:pointer;display:block}
+.kl-sign img{width:100%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 7px 10px rgba(0,0,0,.35));transition:transform .18s ease,opacity .18s ease,filter .18s ease}
+.kl-sign:hover img{transform:translateY(-2px)}
+.kl-sign.is-locked img{opacity:.16;filter:grayscale(1)}
+.kl-sign.is-on:not(.is-done) img{opacity:.58;filter:saturate(.65) brightness(.82)}
+.kl-sign-state{display:block;margin-top:2px;font:700 8px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7ea6b2}
+.kl-sign.is-done .kl-sign-state{color:#8ee9f2}
+.kl-sign.is-locked{cursor:pointer}
+.kl-archive-lens{position:relative;width:58px;height:58px;margin:14px auto 4px;border-radius:50%;border:1px solid rgba(142,233,242,.3);background:radial-gradient(circle at 40% 35%,#173f4f,#061b25 64%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(142,233,242,.035),0 10px 24px rgba(0,0,0,.28)}
+.kl-archive-lens.is-full{box-shadow:0 0 0 6px rgba(142,233,242,.07),0 0 24px rgba(142,233,242,.32),0 10px 24px rgba(0,0,0,.28)}
+.kl-lens-core{width:18px;height:18px;border-radius:50%;background:#082735;border:1px solid rgba(142,233,242,.6);box-shadow:inset 0 0 9px rgba(126,238,242,.6)}
+.kl-archive-lens.is-full .kl-lens-core{background:#8ee9f2;box-shadow:0 0 18px rgba(126,238,242,.9)}
+.kl-lens-label{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font:700 9px/1 "Segoe UI",Arial,sans-serif;color:#8fbac7;white-space:nowrap}
+.kl-trays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.kl-tray{background:rgba(4,17,26,.74);border:1px solid rgba(142,233,242,.16);border-radius:14px;padding:9px}
+.kl-tray-head{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#b8dee8;font-size:11px;margin-bottom:7px}
+.kl-tray-head b{color:#8ee9f2;font-size:10px}
+.kl-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}
+.kl-chip{position:relative;aspect-ratio:.86;border-radius:8px;border:1px solid rgba(231,250,255,.58);background:linear-gradient(160deg,#2b3942,#0a141b 68%);display:flex;align-items:center;justify-content:center;padding:0;color:#8ee9f2;overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.55),0 3px 7px rgba(0,0,0,.25);font:800 15px/1 "Segoe UI",Arial,sans-serif}
+.kl-chip::before{content:"";position:absolute;left:22%;right:22%;top:4px;height:2px;border-radius:2px;background:rgba(142,233,242,.35)}
+.kl-chip::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;border-radius:50%;transform:translateX(-50%);background:rgba(142,233,242,.55)}
+.kl-chip.is-open{cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.kl-chip.is-open:hover{transform:translateY(-2px);border-color:#f5a623}
+.kl-chip.is-locked{background:rgba(255,255,255,.025);border-color:rgba(142,233,242,.14);border-style:dashed;color:transparent;box-shadow:none}
+.kl-chip.is-locked::before,.kl-chip.is-locked::after{display:none}
+.kl-chip-glyph{display:block;max-width:100%;line-height:1;text-align:center;text-shadow:0 0 8px rgba(126,238,242,.35)}
+.kl-chip.is-open:nth-child(3n) .kl-chip-glyph{font-size:12px}
+
+/* Module celebration */
+.kl-module-modal{position:fixed;inset:0;background:rgba(2,12,19,.8);z-index:11;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:auto}
+.kl-module-modal.is-open{display:flex}
+.kl-module-dialog{width:min(770px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(160deg,#0a2b3d,#0b3d53);border:1px solid rgba(142,233,242,.3);border-radius:22px;padding:18px;display:grid;grid-template-columns:250px 1fr;gap:20px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.kl-module-dialog .kl-x{position:absolute;right:10px;top:10px}
+.kl-module-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:370px;border:1px solid rgba(142,233,242,.18);border-radius:16px;background:radial-gradient(circle at 50% 38%,rgba(142,233,242,.12),rgba(4,17,26,.32));overflow:hidden}
+.kl-module-stack{position:relative;width:185px;height:340px}
+.kl-module-stack .kl-insp-image{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.kl-module-stack .kl-insp-image.is-active{filter:drop-shadow(0 0 13px rgba(126,238,242,.8))}
+.kl-module-copy{padding:6px 6px 4px 0}
+.kl-module-copy h3{margin:4px 0 8px;color:#fff;font-size:27px;line-height:1.1;letter-spacing:-.02em}
+.kl-module-copy p{margin:0 0 10px;color:#b6d9e4;font-size:13px;line-height:1.5}
+.kl-module-copy .kl-module-plate{float:right;width:116px;height:116px;object-fit:contain;margin:0 0 8px 12px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.kl-module-continue{margin-top:12px;border:0;border-radius:999px;background:#8ee9f2;color:#07212e;font:800 12px/1 "Segoe UI",Arial,sans-serif;padding:11px 17px;cursor:pointer}
+.kl-module-continue:hover{background:#b6f6f8}
+@media (max-width: 900px){
+  .kl-sign-row{grid-template-columns:repeat(7,minmax(74px,1fr));overflow-x:auto;padding-bottom:6px}
+  .kl-sign-state{font-size:7px}
+  .kl-trays{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kl-module-dialog{grid-template-columns:1fr}
+  .kl-module-stage{min-height:290px}
+  .kl-module-stack{width:150px;height:275px}
+  .kl-module-copy{padding:0}
+}
+@media (max-width: 560px){
+  .kl-trays{grid-template-columns:1fr}
+  .kl-chips{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+}

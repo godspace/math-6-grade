@@ -93,23 +93,23 @@
   };
 
   var ARTIFACT_VOICES = {
-    paint: { file: 'klyuch/voice/artifacts/paint.ogg', text: 'Краска. С неё всё началось. Дроби научили меня делить целое на части — и я до сих пор в восторге.' },
-    bench: { file: 'klyuch/voice/artifacts/bench.ogg', text: 'Весы. Мы открыли их с уравнениями. Мне нравится, что у всего может быть равновесие.' },
-    storage: { file: 'klyuch/voice/artifacts/storage.ogg', text: 'Шестерни. Делимость. Числа сцепляются, как зубцы. Не знал, что математика такая живая.' },
-    furniture: { file: 'klyuch/voice/artifacts/furniture.ogg', text: 'Рамка. Геометрия. Помогает мне видеть формы там, где раньше был просто беспорядок.' },
-    showcase: { file: 'klyuch/voice/artifacts/showcase.ogg', text: 'Ценник. Проценты. Я стал лучше понимать, сколько чего стоит. Иногда и в математике.' },
-    delivery: { file: 'klyuch/voice/artifacts/delivery.ogg', text: 'Колесо. Движение и координаты. Я начал быстрее добираться до новых задач.' },
-    opening: { file: 'klyuch/voice/artifacts/opening.ogg', text: 'Сертификат. Первый шаг к ВПР и Math Board. Для меня это не финиш, а дверь. Спасибо, что мы её открыли.' }
+    paint: { file: 'klyuch/voice/artifacts/plate-paint.ogg', text: 'Доли. Знак зоны «Дроби». Целое можно разделить на части — и снова собрать.' },
+    bench: { file: 'klyuch/voice/artifacts/plate-bench.ogg', text: 'Равновесие. Знак зоны «Уравнения». Что делаешь с одной стороной, делаешь с другой.' },
+    storage: { file: 'klyuch/voice/artifacts/plate-storage.ogg', text: 'Кратность. Знак зоны «Делимость». Числа состоят из кратных блоков, и это можно увидеть.' },
+    furniture: { file: 'klyuch/voice/artifacts/plate-furniture.ogg', text: 'Форма. Знак зоны «Геометрия». Форма — это отношения размеров и углов.' },
+    showcase: { file: 'klyuch/voice/artifacts/plate-showcase.ogg', text: 'Сотая доля. Знак зоны «Проценты». Процент — это доля, которую договорились считать от ста.' },
+    delivery: { file: 'klyuch/voice/artifacts/plate-delivery.ogg', text: 'Вектор. Знак зоны «Движение». У движения есть направление, путь и время.' },
+    opening: { file: 'klyuch/voice/artifacts/plate-opening.ogg', text: 'Сборка. Полная схема Ключа. Семь идей сошлись в одного инженера.' }
   };
 
   var ARTIFACTS = [
-    { id: 'paint', zone: 'paint', title: 'Краска', subtitle: 'Дроби', image: 'klyuch/tools/fraction_addition.webp', text: 'Краска появляется вместе с первым навыком по дробям. Она напоминает, что целое можно делить на части и соединять обратно.' },
-    { id: 'bench', zone: 'bench', title: 'Весы', subtitle: 'Уравнения', image: 'klyuch/tools/equations_test.webp', text: 'Весы открываются с первым навыком по уравнениям. Равновесие — главный инструмент алгебры.' },
-    { id: 'storage', zone: 'storage', title: 'Шестерни', subtitle: 'Делимость', image: 'klyuch/tools/gcd.webp', text: 'Шестерни появляются с первым навыком по делимости. Они показывают, как числа сцепляются друг с другом.' },
-    { id: 'furniture', zone: 'furniture', title: 'Рамка', subtitle: 'Геометрия', image: 'klyuch/tools/perimeter_area.webp', text: 'Рамка открывается с первым геометрическим навыком. Она помогает измерять, сравнивать и строить формы.' },
-    { id: 'showcase', zone: 'showcase', title: 'Ценник', subtitle: 'Проценты', image: 'klyuch/tools/percent_of.webp', text: 'Ценник появляется с первым навыком по процентам. Он напоминает, что часть всегда можно выразить от целого.' },
-    { id: 'delivery', zone: 'delivery', title: 'Колесо', subtitle: 'Движение', image: 'klyuch/tools/motion.webp', text: 'Колесо открывается с первым навыком по движению и координатам. Оно связывает скорость, время и путь.' },
-    { id: 'opening', zone: 'opening', title: 'Сертификат', subtitle: 'ВПР', image: 'klyuch/tools/vpr.webp', text: 'Сертификат — первый шаг в подготовке к ВПР или в работе с Math Board. Это не финиш, а приглашение к следующей проверке.' }
+    { id: 'paint', zone: 'paint', title: 'Доли', subtitle: 'Слепок зоны «Дроби»', image: 'klyuch/artifacts/plates/paint.webp', text: 'Круг, разделённый на сектора. Первый знак памяти о том, что целое можно делить на части и снова собирать.' },
+    { id: 'bench', zone: 'bench', title: 'Равновесие', subtitle: 'Слепок зоны «Уравнения»', image: 'klyuch/artifacts/plates/bench.webp', text: 'Коромысло с двумя грузами. Знак того, что уравнение — это равновесие, а не приказ.' },
+    { id: 'storage', zone: 'storage', title: 'Кратность', subtitle: 'Слепок зоны «Делимость»', image: 'klyuch/artifacts/plates/storage.webp', text: 'Соты из групп. Знак того, что числа состоят из кратных блоков, и это можно увидеть.' },
+    { id: 'furniture', zone: 'furniture', title: 'Форма', subtitle: 'Слепок зоны «Геометрия»', image: 'klyuch/artifacts/plates/furniture.webp', text: 'Треугольник, дуги и угол. Знак того, что форма — это отношения размеров и углов.' },
+    { id: 'showcase', zone: 'showcase', title: 'Сотая доля', subtitle: 'Слепок зоны «Проценты»', image: 'klyuch/artifacts/plates/showcase.webp', text: 'Сетка из ста клеток. Знак того, что процент — это доля, которую договорились считать от ста.' },
+    { id: 'delivery', zone: 'delivery', title: 'Вектор', subtitle: 'Слепок зоны «Движение»', image: 'klyuch/artifacts/plates/delivery.webp', text: 'Стрелка на траектории. Знак того, что у движения есть направление, путь и время.' },
+    { id: 'opening', zone: 'opening', title: 'Сборка', subtitle: 'Слепок зоны «Открытие»', image: 'klyuch/artifacts/plates/opening.webp', text: 'Полная схема Ключа. Семь идей сошлись в одного инженера; это не финиш, а допуск к следующей задаче.' }
   ];
 
   var MODULES = [
@@ -248,6 +248,10 @@
     return (progress.byZone[artifact.zone] || 0) > 0;
   }
 
+  function artComplete(artifact, progress) {
+    return zoneDone(progress, artifact.zone);
+  }
+
   function skinAvailable(skin, progress) {
     if (skin.seasonal) return isNewYearSeason();
     if (skin.id === 'opening') return ZONES.every(function (z) { return zoneDone(progress, z.id); });
@@ -292,6 +296,7 @@
       '<aside class="kl-panel" id="kl-panel" aria-hidden="true"></aside>',
       '<div class="kl-world" id="kl-world" aria-hidden="true"></div>',
       '<div class="kl-artifact-modal" id="kl-artifact-modal" aria-hidden="true"></div>',
+      '<div class="kl-module-modal" id="kl-module-modal" aria-hidden="true"></div>',
       '<div class="kl-inspector" id="kl-inspector" aria-hidden="true"></div>',
       '<div class="kl-toast" id="kl-toast" role="status" aria-live="polite"></div>'
     ].join('');
@@ -302,6 +307,7 @@
     var panel = shadow.getElementById('kl-panel');
     var world = shadow.getElementById('kl-world');
     var artifactModal = shadow.getElementById('kl-artifact-modal');
+    var moduleModal = shadow.getElementById('kl-module-modal');
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
     var heroPreviewSkin = null;
@@ -700,10 +706,12 @@
         showToast('Этот предмет ещё не открыт');
         return;
       }
-      var extra = artifact.zone === 'opening' && p.vprCount > 0
-        ? 'Уже решено заданий ВПР: ' + p.vprCount + '.'
-        : 'Навык уже открыт в мастерской.';
-      artifactModal.innerHTML = '<div class="kl-artifact-dialog">' +
+      var extra = artComplete(artifact, p)
+        ? 'Слепок завершён и закреплён в архиве.'
+        : (artifact.zone === 'opening' && p.vprCount > 0
+          ? 'Уже решено заданий ВПР: ' + p.vprCount + '. Слепок ещё проявляется.'
+          : 'Слепок ещё проявляется: зона не завершена.');
+      artifactModal.innerHTML = '<div class="kl-artifact-dialog kl-plate-dialog">' +
         '<button type="button" class="kl-x" data-kl="close-artifact" aria-label="Закрыть">×</button>' +
         '<img src="' + base + artifact.image + '" alt="">' +
         '<div><span class="kl-eyebrow">' + esc(artifact.subtitle) + '</span><h3>' + esc(artifact.title) + '</h3>' +
@@ -717,6 +725,72 @@
       artifactModal.classList.remove('is-open');
       artifactModal.setAttribute('aria-hidden', 'true');
       stopVoice();
+    }
+
+    var CELEBRATED_KEY = 'klyuch.celebrated.v1';
+
+    function readCelebrated() {
+      try {
+        var raw = localStorage.getItem(CELEBRATED_KEY);
+        if (raw == null) return null;
+        var val = JSON.parse(raw);
+        return Array.isArray(val) ? val : null;
+      } catch (e) { return null; }
+    }
+
+    function writeCelebrated(list) {
+      try { localStorage.setItem(CELEBRATED_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function initCelebrations() {
+      if (readCelebrated() !== null) return;
+      var p = compute();
+      writeCelebrated(p.completedZones.map(function (z) { return z.id; }));
+    }
+
+    function findModuleForZone(zoneId) {
+      return MODULES.filter(function (m) { return m.zone === zoneId; })[0] || null;
+    }
+
+    function findArtifactForZone(zoneId) {
+      return ARTIFACTS.filter(function (a) { return a.zone === zoneId; })[0] || null;
+    }
+
+    function showModuleCelebration(zoneId) {
+      var p = compute();
+      var mod = findModuleForZone(zoneId);
+      var art = findArtifactForZone(zoneId);
+      if (!mod || !art) return;
+      moduleModal.innerHTML = '<div class="kl-module-dialog">' +
+        '<button type="button" class="kl-x" data-kl="close-module" aria-label="Закрыть поздравление">×</button>' +
+        '<div class="kl-module-stage" aria-label="Новый модуль Ключа"><div class="kl-module-stack">' + avatarLayerHtml(p, mod.id, 'hero') + '</div></div>' +
+        '<div class="kl-module-copy"><span class="kl-eyebrow">НОВАЯ СИСТЕМА</span>' +
+        '<h3>' + esc(mod.title) + '</h3>' +
+        '<img class="kl-module-plate" src="' + base + art.image + '" alt="Слепок «' + esc(art.title) + '»">' +
+        '<p>' + esc(mod.text) + '</p>' +
+        '<p>Система встала в корпус. Пластина «' + esc(art.title) + '» завершена и закреплена в архиве.</p>' +
+        '<button type="button" class="kl-module-continue" data-kl="close-module">Продолжить</button>' +
+        '</div></div>';
+      moduleModal.classList.add('is-open');
+      moduleModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModuleCelebration() {
+      moduleModal.classList.remove('is-open');
+      moduleModal.setAttribute('aria-hidden', 'true');
+      maybeCelebrate();
+    }
+
+    function maybeCelebrate() {
+      if (moduleModal.classList.contains('is-open')) return;
+      var seen = readCelebrated();
+      if (!seen) return;
+      var p = compute();
+      var next = p.completedZones.filter(function (z) { return seen.indexOf(z.id) < 0; })[0];
+      if (!next) return;
+      seen.push(next.id);
+      writeCelebrated(seen);
+      showModuleCelebration(next.id);
     }
 
     function renderPanel() {
@@ -746,45 +820,57 @@
         '<div class="kl-panel-note">Прогресс хранится в этом браузере. Названия зон ведут к следующему тренажёру.</div>';
     }
 
+    function chipIcon(data) {
+      if (data.id === 'coordinates_pro') return '⌖';
+      if (data.id === 'math_board') return '⊞';
+      if (data.id === 'gcd') return '∩';
+      if (data.id === 'lcm') return '∪';
+      if (data.id === 'primes') return '◆';
+      return data.icon;
+    }
+
     function renderWorld() {
       var p = compute();
-      var zoneHtml = ZONES.map(function (z) {
-        var on = p.byZone[z.id] || 0;
-        return '<button type="button" class="kl-zone" data-kl="zone" data-zone="' + esc(z.id) + '">' +
-          '<span>' + esc(z.label) + '</span><em>' + on + ' / ' + p.skills.filter(function (s) { return s.data.zone === z.id; }).length + '</em></button>';
-      }).join('');
+      var doneSigns = ARTIFACTS.filter(function (a) { return artComplete(a, p); }).length;
 
-      var wallHtml = p.skills.map(function (s) {
-        var d = s.data;
-        var cls = 'kl-slot' + (s.unlocked ? ' is-open' : '');
-        var attr = s.unlocked
-          ? ' data-kl="skill" data-url="' + esc(d.url) + '" title="' + esc(d.title) + '" role="button" tabindex="0"'
-          : ' title="Навык ещё закрыт"';
-        return '<div class="' + cls + '"' + attr + ' aria-label="' + esc(d.title + (s.unlocked ? '' : ' — закрыт')) + '">' +
-          (s.unlocked ? '<img src="' + base + 'klyuch/tools/' + esc(d.id) + '.webp" alt="" loading="lazy">' : '') + '</div>';
-      }).join('');
-
-      var artHtml = ARTIFACTS.map(function (a) {
+      var signHtml = ARTIFACTS.map(function (a) {
         var on = artUnlocked(a, p);
-        return '<button type="button" class="kl-artifact' + (on ? '' : ' is-locked') + '" data-kl="artifact" data-artifact="' + esc(a.id) + '">' +
-          '<img src="' + base + a.image + '" alt="">' +
-          '<span><b>' + esc(a.title) + '</b><span>' + esc(a.category || a.subtitle) + (on ? '' : ' · закрыто') + '</span></span></button>';
+        var done = artComplete(a, p);
+        var state = done ? 'завершён' : (on ? 'проявляется' : 'закрыт');
+        return '<button type="button" class="kl-sign' + (on ? ' is-on' : ' is-locked') + (done ? ' is-done' : '') + '" data-kl="artifact" data-artifact="' + esc(a.id) + '" aria-label="' + esc('Слепок «' + a.title + '» — ' + state) + '" title="' + esc('Слепок «' + a.title + '» — ' + state) + '">' +
+          '<img src="' + base + a.image + '" alt="" loading="lazy">' +
+          '<span class="kl-sign-state">' + esc(state) + '</span></button>';
+      }).join('');
+
+      var trayHtml = ZONES.map(function (z) {
+        var skills = p.skills.filter(function (s) { return s.data.zone === z.id; });
+        var onCount = skills.filter(function (s) { return s.unlocked; }).length;
+        var chips = skills.map(function (s) {
+          var d = s.data;
+          if (s.unlocked) {
+            return '<button type="button" class="kl-chip is-open" data-kl="skill" data-url="' + esc(d.url) + '" aria-label="' + esc(d.title) + '" title="' + esc(d.title) + '"><span class="kl-chip-glyph">' + esc(chipIcon(d)) + '</span></button>';
+          }
+          return '<span class="kl-chip is-locked" aria-label="' + esc(d.title + ' — закрыт') + '" title="' + esc(d.title + ' — закрыт') + '"></span>';
+        }).join('');
+        return '<section class="kl-tray" aria-label="' + esc('Кассета зоны «' + z.label + '»') + '">' +
+          '<div class="kl-tray-head"><span>' + esc(z.label) + '</span><b>' + onCount + ' / ' + skills.length + '</b></div>' +
+          '<div class="kl-chips">' + chips + '</div></section>';
       }).join('');
 
       world.innerHTML = '<div class="kl-world-inner">' +
-        '<div class="kl-world-head"><div><span class="kl-eyebrow">ВНУТРЕННИЙ МИР</span><h2>Верстак Ключа</h2>' +
-        '<p>Каждый предмет появился из тренажёра. Нажми на открытый навык, чтобы перейти к заданию, или на предмет — чтобы вспомнить, откуда он.</p></div>' +
-        '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть мастерскую">×</button></div>' +
-        '<div class="kl-world-top"><div class="kl-world-topline"><b>' + p.count + ' / 30 навыков</b>' +
+        '<div class="kl-world-head"><div><span class="kl-eyebrow">ПАМЯТЬ И НАВЫКИ</span><h2>Архив Ключа</h2>' +
+        '<p>Семь знаковых слепков зон и 30 чипов навыков. Слепок — знак зоны, чип — запись отдельного тренажёра.</p></div>' +
+        '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть архив">×</button></div>' +
+        '<div class="kl-world-top"><div class="kl-world-topline"><b>' + p.count + ' / 30 чипов</b>' +
         '<span>' + p.zones + ' / 7 зон · ' + esc(p.formLabel) + '</span></div>' +
-        '<div class="kl-zone-grid">' + zoneHtml + '</div>' +
-        '<div class="kl-wall" aria-label="Стена навыков: ' + p.count + ' из 30">' + wallHtml + '</div></div>' +
-        '<div class="kl-artifacts">' + artHtml + '</div>' +
-        '<div class="kl-world-note">' + (p.next ? 'Следующий шаг: ' + esc(p.next.data.title) + '.' : 'Все 30 навыков открыты.') +
-        ' Ключ читает локальный прогресс; после прохождения тренажёров он обновляется автоматически.</div>' +
+        '<div class="kl-archive-head"><span class="kl-eyebrow">ЗНАКОВЫЕ СЛЕПКИ</span><span>' + doneSigns + ' / 7</span></div>' +
+        '<div class="kl-sign-row">' + signHtml + '</div>' +
+        '<div class="kl-archive-lens' + (doneSigns === 7 ? ' is-full' : '') + '"><span class="kl-lens-core"></span><span class="kl-lens-label">' + doneSigns + ' / 7</span></div></div>' +
+        '<div class="kl-trays">' + trayHtml + '</div>' +
+        '<div class="kl-world-note">' + (p.next ? 'Следующий шаг: ' + esc(p.next.data.title) + '. ' : 'Все 30 навыков открыты. ') +
+        'Архив читает локальный прогресс; после прохождения тренажёров он обновляется автоматически.</div>' +
         '</div>';
     }
-
     function syncCookieBanner() {
       try {
         ui.classList.toggle('kl-has-cookie', !!document.getElementById('accept-cookie-btn'));
@@ -795,6 +881,7 @@
       syncCookieBanner();
       var p = compute();
       character.innerHTML = avatarLayerHtml(p, p.activeModule ? p.activeModule.id : null, 'avatar');
+      maybeCelebrate();
       var toggleBtn = shadow.querySelector('[data-kl="toggle"]');
       if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Ключ: открыть прогресс. Открыто ' + p.count + ' из 30 навыков');
       if (panel.classList.contains('is-open')) renderPanel();
@@ -842,6 +929,7 @@
         return;
       }
       if (action === 'close-artifact') { closeArtifact(); return; }
+      if (action === 'close-module') { closeModuleCelebration(); return; }
       if (action === 'zone') {
         var z = ZONES.filter(function (x) { return x.id === el.getAttribute('data-zone'); })[0];
         if (z) {
@@ -900,6 +988,7 @@
       }
     } catch (e) {}
 
+    initCelebrations();
     render();
     setPanel(false);
     setWorld(false);
