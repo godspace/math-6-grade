@@ -293,7 +293,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css';
+    link.href = base + 'companion.css?v=20261216a';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -833,7 +833,7 @@
         '</div></div>';
       lockModal.classList.add('is-open');
       lockModal.setAttribute('aria-hidden', 'false');
-      if (voiceEnabled) speakAudio(base + 'klyuch/voice/locked/' + next.data.id + '.ogg', voiceText);
+      if (voiceEnabled) speakAudio('klyuch/voice/locked/' + next.data.id + '.ogg', voiceText);
     }
 
     function closeLockModal() {
