@@ -268,3 +268,20 @@
   .kl-trays{grid-template-columns:1fr}
   .kl-chips{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 }
+
+/* Locked module warning */
+.kl-lock-modal{position:fixed;inset:0;background:rgba(2,12,19,.8);z-index:12;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:auto}
+.kl-lock-modal.is-open{display:flex}
+.kl-lock-dialog{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(160deg,#0a2b3d,#0b3d53);border:1px solid rgba(142,233,242,.3);border-radius:22px;padding:22px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.kl-lock-dialog .kl-x{position:absolute;right:10px;top:10px}
+.kl-lock-dialog h3{margin:6px 0 10px;color:#fff;font-size:27px;line-height:1.1;letter-spacing:-.02em}
+.kl-lock-dialog p{margin:0 0 10px;color:#b6d9e4;font-size:13px;line-height:1.5}
+.kl-lock-dialog p b{color:#eaf9ff}
+.kl-lock-dialog .kl-lock-warning{padding:10px 12px;border-left:2px solid #f5a623;background:rgba(245,166,35,.08);border-radius:0 8px 8px 0;color:#ffd9a0}
+.kl-lock-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.kl-lock-stay,.kl-lock-go{border-radius:999px;padding:10px 14px;font:700 12px/1 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.kl-lock-stay{border:1px solid rgba(142,233,242,.28);background:rgba(255,255,255,.05);color:#eaf9ff}
+.kl-lock-stay:hover{border-color:#8ee9f2}
+.kl-lock-go{border:1px solid #f5a623;background:#f5a623;color:#062331}
+.kl-lock-go:hover{background:#ffbc4d}
+@media (max-width:560px){.kl-lock-dialog{padding:18px 14px}.kl-lock-dialog h3{font-size:23px}}

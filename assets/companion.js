@@ -77,7 +77,7 @@
   ];
 
   var MENU_VOICES = {
-    hero: { file: 'klyuch/voice/menu-hero-evolution.ogg', text: 'Это моя эволюция. Семь зон открывают семь систем. Выбирай модуль, чтобы рассмотреть.' },
+    hero: { file: 'klyuch/voice/menu-hero-evolution.ogg', text: 'Это моя эволюция. Семь зон открывают семь систем. Выбирай модуль, чтобы рассмотреть. Если система ещё не установлена, я сначала предупрежу, куда мы пойдём.' },
     world: { file: 'klyuch/voice/menu-world.ogg', text: 'Это мастерская. Здесь всё, что мы открыли вместе. Я до сих пор удивляюсь, сколько всего уже есть.' }
   };
 
@@ -307,6 +307,7 @@
       '<div class="kl-world" id="kl-world" aria-hidden="true"></div>',
       '<div class="kl-artifact-modal" id="kl-artifact-modal" aria-hidden="true"></div>',
       '<div class="kl-module-modal" id="kl-module-modal" aria-hidden="true"></div>',
+      '<div class="kl-lock-modal" id="kl-lock-modal" aria-hidden="true"></div>',
       '<div class="kl-inspector" id="kl-inspector" aria-hidden="true"></div>',
       '<div class="kl-toast" id="kl-toast" role="status" aria-live="polite"></div>'
     ].join('');
@@ -318,6 +319,7 @@
     var world = shadow.getElementById('kl-world');
     var artifactModal = shadow.getElementById('kl-artifact-modal');
     var moduleModal = shadow.getElementById('kl-module-modal');
+    var lockModal = shadow.getElementById('kl-lock-modal');
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
     var heroPreviewSkin = null;
@@ -809,6 +811,37 @@
       showModuleCelebration(next.id);
     }
 
+    function openLockModal(mod) {
+      var p = compute();
+      var zone = ZONES.filter(function (z) { return z.id === mod.zone; })[0];
+      if (!zone) return;
+      var remaining = p.skills.filter(function (s) { return s.data.zone === mod.zone && !s.unlocked; });
+      var next = remaining[0];
+      if (!next) return;
+      var voiceText = 'Модуль «' + mod.title + '» ещё не установлен. Зона «' + zone.label +
+        '» не завершена. Следующий тренажёр — «' + next.data.title + '». Нажми «Перейти», если готов.';
+      lockModal.innerHTML = '<div class="kl-lock-dialog">' +
+        '<button type="button" class="kl-x" data-kl="close-lock" aria-label="Закрыть предупреждение">×</button>' +
+        '<span class="kl-eyebrow">СИСТЕМА ЕЩЁ НЕ УСТАНОВЛЕНА</span>' +
+        '<h3>«' + esc(mod.title) + '»</h3>' +
+        '<p>Модуль появится, когда зона «' + esc(zone.label) + '» будет пройдена полностью. Осталось навыков: <b>' + remaining.length + '</b>.</p>' +
+        '<p>Следующий тренажёр: <b>«' + esc(next.data.title) + '»</b>.</p>' +
+        '<p class="kl-lock-warning">Ты сейчас перейдёшь на страницу этого тренажёра. Можно остаться в архиве и вернуться позже.</p>' +
+        '<div class="kl-lock-actions">' +
+        '<button type="button" class="kl-lock-stay" data-kl="close-lock">Остаться</button>' +
+        '<button type="button" class="kl-lock-go" data-kl="confirm-zone" data-url="' + esc(next.data.url) + '">Перейти к тренажёру</button>' +
+        '</div></div>';
+      lockModal.classList.add('is-open');
+      lockModal.setAttribute('aria-hidden', 'false');
+      if (voiceEnabled) speakAudio(base + 'klyuch/voice/locked/' + next.data.id + '.ogg', voiceText);
+    }
+
+    function closeLockModal() {
+      lockModal.classList.remove('is-open');
+      lockModal.setAttribute('aria-hidden', 'true');
+      stopVoice();
+    }
+
     function renderPanel() {
       var p = compute();
       var zoneHtml = ZONES.map(function (z) {
@@ -940,12 +973,18 @@
           renderInspector();
           render();
         } else {
-          goToZoneNext(mod.zone);
+          openLockModal(mod);
         }
         return;
       }
       if (action === 'close-artifact') { closeArtifact(); return; }
       if (action === 'close-module') { closeModuleCelebration(); return; }
+      if (action === 'close-lock') { closeLockModal(); return; }
+      if (action === 'confirm-zone') {
+        var url = el.getAttribute('data-url');
+        if (url) { stopVoice(); location.href = rootUrl + url; }
+        return;
+      }
       if (action === 'zone') {
         var z = ZONES.filter(function (x) { return x.id === el.getAttribute('data-zone'); })[0];
         if (z) {
