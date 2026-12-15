@@ -262,7 +262,7 @@
       completedZones: completedZones,
       activeZone: activeModule ? activeModule.zone : null,
       activeModule: activeModule,
-      formLabel: final ? 'Открытие' : (activeModule ? activeModule.title : 'База'),
+      formLabel: final ? 'Открытие' : (activeModule ? activeModule.title : 'Прототип'),
       vprCount: vprCount
     };
   }
@@ -306,7 +306,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216k';
+    link.href = base + 'companion.css?v=20261216l';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -695,9 +695,9 @@
 
     function inspectorModuleInfo(p, active) {
       if (!active) {
-        return '<span class="kl-eyebrow">СБОРКА</span>' +
-          '<h3>База</h3>' +
-          '<p>Корпус пуст. Пройди первую зону, и установится первый модуль.</p>' +
+        return '<span class="kl-eyebrow">ПРОТОТИП</span>' +
+          '<h3>Память не загружена</h3>' +
+          '<p>Пройди первую зону, и я начну собираться.</p>' +
           '<p>Установлено систем: <b>0 / 7</b>. Активная система: нет.</p>';
       }
       var count = p.completedZones.length;
@@ -914,6 +914,10 @@
 
     function renderPanel() {
       var p = compute();
+      var systems = p.completedZones.length;
+      var memory = systems === 7 ? 'восстановлена' : (systems ? 'восстанавливается' : 'не активна');
+      var keyState = systems === 7 ? 'проворачивается' : (systems ? 'ждёт полной сборки' : 'не проворачивается');
+      var stageText = systems === 7 ? 'Сборка завершена' : (systems ? 'Системы: ' + systems + ' / 7' : 'Память не загружена');
       var zoneHtml = ZONES.map(function (z) {
         var total = p.skills.filter(function (s) { return s.data.zone === z.id; }).length;
         var on = p.byZone[z.id] || 0;
@@ -925,18 +929,23 @@
       }).join('');
 
       panel.innerHTML = '<div class="kl-panel-head">' +
-        '<div><span class="kl-eyebrow">ТВОЙ НАПАРНИК</span><span class="kl-panel-title">КЛЮЧ</span>' +
-        '<span class="kl-panel-stage">' + esc(p.formLabel) + '</span></div>' +
+        '<div><span class="kl-eyebrow">ПРОТОТИП</span><span class="kl-panel-title">КЛЮЧ</span>' +
+        '<span class="kl-panel-stage' + (systems === 7 ? ' is-ready' : '') + '">' + esc(stageText) + '</span></div>' +
         '<div class="kl-head-actions">' +
         '<button type="button" class="kl-voice-btn' + (voiceEnabled ? '' : ' is-off') + '" data-kl="voice" aria-pressed="' + (voiceEnabled ? 'true' : 'false') + '" aria-label="Голос Ключа" title="' + (voiceEnabled ? 'Выключить голос' : 'Включить голос') + '">' + (voiceEnabled ? '🔊' : '🔇') + '</button>' +
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div></div>' +
-        '<div class="kl-panel-subhead"><span>ПРОГРЕСС ПО ЗОНАМ</span><button type="button" class="kl-stats-play" data-kl="stats" aria-label="Озвучить статистику" title="Озвучить статистику">▶</button></div>' +
+        '<div class="kl-panel-protocol">' +
+        '<div class="kl-protocol-row' + (systems ? ' is-ok' : ' is-warn') + '"><span>Память</span><b>' + esc(memory) + '</b></div>' +
+        '<div class="kl-protocol-row' + (systems === 7 ? ' is-ok' : ' is-warn') + '"><span>Ключ в груди</span><b>' + esc(keyState) + '</b></div>' +
+        '</div>' +
+        '<div class="kl-panel-collection"><span>Чипы: <b>' + p.count + ' / 30</b></span><span>Слепки: <b>' + systems + ' / 7</b></span></div>' +
+        '<div class="kl-panel-subhead"><span>СБОРКА СИСТЕМ</span><button type="button" class="kl-stats-play" data-kl="stats" aria-label="Озвучить статистику" title="Озвучить статистику">▶</button></div>' +
         '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
         '<div class="kl-panel-actions">' +
-        '<button type="button" class="kl-world-btn" data-kl="open-inspector">Герой</button>' +
-        '<button type="button" class="kl-inspector-btn" data-kl="open-world">Мастерская</button>' +
+        '<button type="button" class="kl-world-btn" data-kl="open-inspector">Сборка</button>' +
+        '<button type="button" class="kl-inspector-btn" data-kl="open-world">Лаборатория</button>' +
         '</div>' +
-        '<div class="kl-panel-note">Прогресс хранится в этом браузере. Названия зон ведут к следующему тренажёру.</div>' +
+        '<div class="kl-panel-note">Память Ключа хранится в этом браузере. Названия зон ведут к следующему тренажёру.</div>' +
         '<div class="kl-panel-links"><button type="button" class="kl-intro-link" data-kl="intro">Посмотреть завязку</button></div>';
     }
 
