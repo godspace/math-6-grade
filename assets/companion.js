@@ -78,7 +78,9 @@
 
   var MENU_VOICES = {
     hero: { file: 'klyuch/voice/menu-hero-evolution.ogg', text: 'Это моя эволюция. Семь зон открывают семь систем. Выбирай модуль, чтобы рассмотреть. Если система ещё не установлена, я сначала предупрежу, куда мы пойдём.' },
-    world: { file: 'klyuch/voice/menu-world.ogg', text: 'Это мастерская. Здесь всё, что мы открыли вместе. Я до сих пор удивляюсь, сколько всего уже есть.' }
+    'world-none': { file: 'klyuch/voice/menu-world-none.ogg', text: 'Это лаборатория. Пока здесь пусто: только мои детали на столе, пустые гнёзда и ни одного чипа. Здесь будет собираться мой корпус. Начнём с первого задания?' },
+    'world-some': { file: 'klyuch/voice/menu-world-some.ogg', text: 'Это лаборатория. Здесь уже появились первые следы работы: чипы, пластины, детали. Но не все системы ещё собраны. Продолжим?' },
+    'world-all': { file: 'klyuch/voice/menu-world-all.ogg', text: 'Это лаборатория. Все семь систем на месте. Здесь собрано всё, что мы прошли: слепки и чипы. Я собрал себя. Спасибо, что был рядом.' }
   };
 
   var SKIN_VOICES = {
@@ -306,7 +308,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216m';
+    link.href = base + 'companion.css?v=20261216n';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -579,10 +581,17 @@
         });
     }
 
+    function worldVoiceKey() {
+      var p = compute();
+      if (p.final) return 'world-all';
+      if (p.count > 0) return 'world-some';
+      return 'world-none';
+    }
+
     function setWorld(open) {
       world.classList.toggle('is-open', open);
       world.setAttribute('aria-hidden', open ? 'false' : 'true');
-      if (open) { setPanel(false); renderWorld(); playMenuVoiceOnce('world'); }
+      if (open) { setPanel(false); renderWorld(); playMenuVoiceOnce(worldVoiceKey()); }
       else stopVoice();
     }
 
