@@ -140,6 +140,10 @@
     delivery: 'Навигационная',
     opening: 'Пульт запуска'
   };
+  var SECTION_ARTS = {
+    paint: 'mixing', bench: 'balance', storage: 'assembly', furniture: 'design',
+    showcase: 'energy', delivery: 'navigation', opening: 'launch'
+  };
   var activeModuleId = null;
 
   function zoneDone(progress, zoneId) {
@@ -331,6 +335,7 @@
     var moduleModal = shadow.getElementById('kl-module-modal');
     var lockModal = shadow.getElementById('kl-lock-modal');
     var intro = shadow.getElementById('kl-intro');
+    var introScene = 0;
     var inspector = shadow.getElementById('kl-inspector');
     var inspectorZone = 'all';
     var heroPreviewSkin = null;
@@ -853,31 +858,83 @@
       stopVoice();
     }
 
-    function showIntro() {
-      stopVoice();
-      var baseImg = base + 'klyuch/evolution/rig/base.png';
+    var INTRO_SCENES = [
+      { label: 'ПАМЯТЬ', scene: 'memory', text: 'Привет. Я Ключ. Память не загрузилась: блок низкоуровневой памяти ещё не активирован.' },
+      { label: 'ЗАПЧАСТИ', scene: 'parts', text: 'Зато лаборатория вокруг выглядит так, будто здесь разбирали именно меня. Детали, модули, разъёмы — всё сходится. Либо я на ремонте, либо меня не дособрали.' },
+      { label: 'КЛЮЧ В ГРУДИ', scene: 'key', text: 'В груди — ключ. Что он открывает — без понятия.' },
+      { label: 'ЗАДАНИЯ', scene: 'tasks', text: 'И как всё это работает, я тоже пока не знаю. Но рядом есть задания. Ты ведь умеешь решать? Давай проверим на первом — и посмотрим, что изменится.' }
+    ];
+
+    function introSeen() {
+      try { return localStorage.getItem('klyuch.intro.seen.v1') === '1'; } catch (e) { return false; }
+    }
+
+    function updateAttract() {
+      if (!character) return;
+      character.classList.toggle('is-attracting', !introSeen());
+    }
+
+    function introStageHtml(scene) {
+      if (scene === 'memory') {
+        return '<div class="kl-intro-stage kl-intro-stage-memory" aria-label="Ключ в лаборатории"><img src="' + base + 'klyuch/evolution/rig/base.png" alt="Ключ"></div>';
+      }
+      if (scene === 'parts') {
+        return '<div class="kl-intro-stage kl-intro-stage-parts" aria-label="Запчасти Ключа"><div class="kl-intro-parts">' +
+          MODULES.map(function (m) { return '<img src="' + base + m.image + '" alt="">'; }).join('') +
+          '</div></div>';
+      }
+      if (scene === 'key') {
+        return '<div class="kl-intro-stage kl-intro-stage-key" aria-label="Ключ в груди Ключа"><img class="kl-intro-key" src="' + base + 'klyuch/intro/key-detail.webp" alt="Ключ в груди"></div>';
+      }
+      return '<div class="kl-intro-stage kl-intro-stage-tasks" aria-label="Задания в лаборатории"><div class="kl-intro-tasks">' +
+        ZONES.map(function (z) {
+          return '<div class="kl-intro-task"><img src="' + base + 'klyuch/lab-sections/' + SECTION_ARTS[z.id] + '.webp" alt=""><span>' + esc(z.label) + '</span></div>';
+        }).join('') + '</div></div>';
+    }
+
+    function renderIntroScene() {
+      var sc = INTRO_SCENES[introScene] || INTRO_SCENES[0];
       intro.innerHTML = '<div class="kl-intro-inner">' +
         '<button type="button" class="kl-intro-skip" data-kl="close-intro" aria-label="Пропустить завязку">Пропустить</button>' +
         '<div class="kl-intro-copy">' +
-        '<span class="kl-eyebrow">ЗАВЯЗКА</span><h1>Ключ</h1><p class="kl-intro-sub">Прототип инженерного робота</p>' +
-        '<div class="kl-intro-dialogue"><span class="kl-intro-speaker">КЛЮЧ</span>' +
-        '<p>Привет. Я Ключ. Память не загрузилась: блок низкоуровневой памяти ещё не активирован.</p>' +
-        '<p>Зато лаборатория вокруг выглядит так, будто здесь разбирали именно меня. Детали, модули, разъёмы — всё сходится. Либо я на ремонте, либо меня не дособрали.</p>' +
-        '<p>В груди — ключ. Что он открывает — без понятия.</p>' +
-        '<p>И как всё это работает, я тоже пока не знаю. Но рядом есть задания. Ты ведь умеешь решать? Давай проверим на первом — и посмотрим, что изменится.</p></div>' +
-        '<div class="kl-intro-actions"><button type="button" class="kl-intro-listen" data-kl="intro-voice">▶ Послушать Ключа</button>' +
-        '<button type="button" class="kl-intro-enter" data-kl="close-intro">Войти в лабораторию</button></div>' +
+        '<span class="kl-eyebrow">ЗАВЯЗКА · ' + (introScene + 1) + ' / ' + INTRO_SCENES.length + '</span><h1>Ключ</h1><p class="kl-intro-sub">Прототип инженерного робота</p>' +
+        '<div class="kl-intro-dialogue"><span class="kl-intro-speaker">КЛЮЧ · ' + sc.label + '</span>' +
+        '<p>' + esc(sc.text) + '</p></div>' +
+        '<div class="kl-intro-dots" aria-hidden="true">' + INTRO_SCENES.map(function (_, i) { return '<span' + (i === introScene ? ' class="is-active"' : '') + '></span>'; }).join('') + '</div>' +
+        '<div class="kl-intro-actions">' +
+        (introScene > 0 ? '<button type="button" class="kl-intro-back" data-kl="intro-prev">Назад</button>' : '') +
+        (introScene < INTRO_SCENES.length - 1
+          ? '<button type="button" class="kl-intro-enter" data-kl="intro-next">Далее</button>'
+          : '<button type="button" class="kl-intro-enter" data-kl="close-intro">Войти в лабораторию</button>') +
+        '<button type="button" class="kl-intro-listen" data-kl="intro-voice">▶ Послушать Ключа</button>' +
+        '</div>' +
         '<span class="kl-intro-voice-note" id="kl-intro-voice-note"></span>' +
         '</div>' +
-        '<div class="kl-intro-stage" aria-label="Ключ в лаборатории"><img src="' + baseImg + '" alt="Ключ"></div>' +
+        introStageHtml(sc.scene) +
         '</div>';
+    }
+
+    function showIntro() {
+      stopVoice();
+      introScene = 0;
+      renderIntroScene();
       intro.classList.add('is-open'); intro.setAttribute('aria-hidden', 'false');
       try { localStorage.setItem('klyuch.intro.seen.v1', '1'); } catch (e) {}
+      updateAttract();
     }
 
     function closeIntro() {
       intro.classList.remove('is-open'); intro.setAttribute('aria-hidden', 'true');
       stopVoice();
+      updateAttract();
+    }
+
+    function introNext() {
+      if (introScene < INTRO_SCENES.length - 1) { introScene += 1; renderIntroScene(); }
+    }
+
+    function introPrev() {
+      if (introScene > 0) { introScene -= 1; renderIntroScene(); }
     }
 
     function introVoice() {
@@ -897,6 +954,7 @@
       try { if (localStorage.getItem('klyuch.intro.seen.v1') === '1') return; } catch (e) {}
       showIntro();
     }
+
 
     function renderPanel() {
       var p = compute();
@@ -1005,6 +1063,7 @@
       syncCookieBanner();
       var p = compute();
       character.innerHTML = avatarLayerHtml(p, p.activeModule ? p.activeModule.id : null, 'avatar');
+      updateAttract();
       maybeCelebrate();
       var toggleBtn = shadow.querySelector('[data-kl="toggle"]');
       if (toggleBtn) toggleBtn.setAttribute('aria-label', 'Ключ: открыть прогресс. Открыто ' + p.count + ' из 30 навыков');
@@ -1021,6 +1080,7 @@
       if (!el) return;
       var action = el.getAttribute('data-kl');
       if (action === 'toggle') {
+        if (!introSeen()) { showIntro(); return; }
         setPanel(!panel.classList.contains('is-open'));
         return;
       }
@@ -1057,6 +1117,8 @@
       if (action === 'close-lock') { closeLockModal(); return; }
       if (action === 'close-intro') { closeIntro(); return; }
       if (action === 'intro-voice') { introVoice(); return; }
+      if (action === 'intro-next') { introNext(); return; }
+      if (action === 'intro-prev') { introPrev(); return; }
       if (action === 'intro') { showIntro(); return; }
       if (action === 'confirm-zone') {
         var url = el.getAttribute('data-url');
@@ -1112,7 +1174,7 @@
     try {
       if (!sessionStorage.getItem('klyuchHintSeen')) {
         var hp = compute();
-        hint.textContent = hp.count > 0 ? 'У меня уже ' + hp.count + ' навыков. Нажми — покажу.' : 'Привет! Я Ключ. Нажми, чтобы посмотреть прогресс.';
+        hint.textContent = !introSeen() ? 'Нажми на меня — расскажу, кто я.' : (hp.count > 0 ? 'У меня уже ' + hp.count + ' навыков. Нажми — покажу.' : 'Привет! Я Ключ. Нажми, чтобы посмотреть прогресс.');
         setTimeout(function () {
           hint.classList.add('is-show');
           setTimeout(function () { hint.classList.remove('is-show'); }, 5200);
@@ -1123,7 +1185,6 @@
 
     initCelebrations();
     render();
-    maybeShowIntro();
     setPanel(false);
     setWorld(false);
     setInspector(false);
