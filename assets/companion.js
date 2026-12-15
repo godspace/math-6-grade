@@ -131,6 +131,15 @@
     { id: 'delivery', zone: 'delivery', layer: 'motion', title: 'Движение', subtitle: 'Вектор', image: 'klyuch/evolution/thumbs/motion.png', text: 'Ботинки с колёсами. Ключ быстрее добирается до задачи по координатам.' },
     { id: 'opening', zone: 'opening', layer: 'opening', title: 'Открытие', subtitle: 'Доступ', image: 'klyuch/evolution/thumbs/opening.png', text: 'Экран-интерфейс на предплечье. Ключ открывает мастерскую и завершает сборку.' }
   ];
+  var SECTION_NAMES = {
+    paint: 'Смесительная',
+    bench: 'Стенд равновесия',
+    storage: 'Сборочный цех',
+    furniture: 'Конструкторская',
+    showcase: 'Энергоцентр',
+    delivery: 'Навигационная',
+    opening: 'Пульт запуска'
+  };
   var activeModuleId = null;
 
   function zoneDone(progress, zoneId) {
@@ -293,7 +302,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216a';
+    link.href = base + 'companion.css?v=20261216c';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -700,7 +709,7 @@
       var p = compute();
       var active = p.activeModule;
       var activeId = active ? active.id : null;
-      var selectedBg = p.final ? 'klyuch/zones/opening.webp' : 'klyuch/workshop.webp';
+      var selectedBg = 'klyuch/lab.webp';
       inspector.style.backgroundImage = 'linear-gradient(90deg,rgba(3,15,23,.93),rgba(3,15,23,.65)),url("' + base + selectedBg + '")';
       inspector.innerHTML = '<div class="kl-inspector-inner">' +
         '<div class="kl-inspector-head"><div><span class="kl-eyebrow">КРУПНЫЙ ПЛАН</span><h2>Ключ</h2>' +
@@ -891,6 +900,23 @@
           '<span class="kl-sign-state">' + esc(state) + '</span></button>';
       }).join('');
 
+      var sectionHtml = ZONES.map(function (z) {
+        var skills = p.skills.filter(function (s) { return s.data.zone === z.id; });
+        var onCount = skills.filter(function (s) { return s.unlocked; }).length;
+        var done = onCount === skills.length;
+        var next = skills.filter(function (s) { return !s.unlocked; })[0] || null;
+        var mod = MODULES.filter(function (m) { return m.zone === z.id; })[0] || null;
+        var pct = skills.length ? Math.round(onCount / skills.length * 100) : 0;
+        var state = done ? 'готово' : (onCount ? 'в работе' : 'пусто');
+        return '<div class="kl-section' + (done ? ' is-done' : (onCount ? ' is-working' : ' is-empty')) + '">' +
+          '<div class="kl-section-head">' + (mod ? '<img src="' + base + mod.image + '" alt="">' : '') +
+          '<div class="kl-section-titles"><span class="kl-section-area">' + esc(SECTION_NAMES[z.id] || z.label) + '</span><b>' + esc(z.label) + '</b></div></div>' +
+          '<div class="kl-section-bar"><span style="width:' + pct + '%"></span></div>' +
+          '<div class="kl-section-foot"><span>' + onCount + ' / ' + skills.length + ' · ' + state + '</span>' +
+          (done ? '<span class="kl-section-go is-done">зона пройдена</span>' : '<button type="button" class="kl-section-go" data-kl="zone-next" data-zone="' + esc(z.id) + '" title="' + esc(next ? 'Следующий тренажёр: ' + next.data.title : 'Перейти к зоне') + '" aria-label="' + esc('Перейти к следующему тренажёру зоны «' + z.label + '»') + '">К тренажёру</button>') +
+          '</div></div>';
+      }).join('');
+
       var trayHtml = ZONES.map(function (z) {
         var skills = p.skills.filter(function (s) { return s.data.zone === z.id; });
         var onCount = skills.filter(function (s) { return s.unlocked; }).length;
@@ -907,9 +933,10 @@
       }).join('');
 
       world.innerHTML = '<div class="kl-world-inner">' +
-        '<div class="kl-world-head"><div><span class="kl-eyebrow">ПАМЯТЬ И НАВЫКИ</span><h2>Архив Ключа</h2>' +
-        '<p>Семь знаковых слепков зон и 30 чипов навыков. Слепок — знак зоны, чип — запись отдельного тренажёра.</p></div>' +
-        '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть архив">×</button></div>' +
+        '<div class="kl-world-head"><div><span class="kl-eyebrow">МАСТЕРСКАЯ</span><h2>Лаборатория Ключа</h2>' +
+        '<p>Семь секций-зон, и в центре — архив слепков и чипов. Секция ведёт к своему следующему тренажёру, архив хранит память о пройденном.</p></div>' +
+        '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть лабораторию">×</button></div>' +
+        '<div class="kl-lab-sections" aria-label="Семь секций лаборатории">' + sectionHtml + '</div>' +
         '<div class="kl-world-top"><div class="kl-world-topline"><b>' + p.count + ' / 30 чипов</b>' +
         '<span>' + p.zones + ' / 7 зон · ' + esc(p.formLabel) + '</span></div>' +
         '<div class="kl-archive-head"><span class="kl-eyebrow">ЗНАКОВЫЕ СЛЕПКИ</span><span>' + doneSigns + ' / 7</span></div>' +
