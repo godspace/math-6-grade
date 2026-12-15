@@ -308,7 +308,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216n';
+    link.href = base + 'companion.css?v=20261216o';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -978,7 +978,8 @@
         var done = artComplete(a, p);
         var state = done ? 'завершён' : (on ? 'проявляется' : 'закрыт');
         return '<button type="button" class="kl-sign' + (on ? ' is-on' : ' is-locked') + (done ? ' is-done' : '') + '" data-kl="artifact" data-artifact="' + esc(a.id) + '" aria-label="' + esc('Слепок «' + a.title + '» — ' + state) + '" title="' + esc('Слепок «' + a.title + '» — ' + state) + '">' +
-          '<img src="' + base + a.image + '" alt="" loading="lazy">' +
+          '<img class="kl-sign-back" src="' + base + a.image + '" alt="" aria-hidden="true" loading="lazy">' +
+          '<img class="kl-sign-front" src="' + base + a.image + '" alt="" loading="lazy">' +
           '<span class="kl-sign-state">' + esc(state) + '</span></button>';
       }).join('');
 
