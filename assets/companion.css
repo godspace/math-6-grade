@@ -435,3 +435,6 @@
 .kl-sign.is-on:not(.is-done) img.kl-sign-front{opacity:.84;filter:saturate(.85) brightness(.98) drop-shadow(0 7px 8px rgba(0,0,0,.42))}
 .kl-sign.is-done img.kl-sign-front{filter:drop-shadow(0 7px 8px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(126,238,242,.28))}
 .kl-sign.is-locked img.kl-sign-front{opacity:.11;filter:grayscale(1) brightness(.7)}
+
+/* Alignment only: image must stay inside its grid column */
+.kl-artifact-dialog img{box-sizing:border-box;min-width:0}
