@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ключ-инженер — проверка модулей</title>
+<style>
+  :root {
+    --bg: #071b26;
+    --panel: rgba(6, 31, 43, .92);
+    --line: rgba(142, 233, 242, .2);
+    --text: #eaf9ff;
+    --muted: #9fc3ce;
+    --cyan: #7eeef2;
+    --cyan-dim: #2e9fb1;
+    --amber: #f5b23f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: "Segoe UI", Arial, sans-serif; }
+  body {
+    background:
+      radial-gradient(900px 520px at 78% 12%, rgba(61, 179, 201, .18), transparent 65%),
+      radial-gradient(700px 460px at 10% 90%, rgba(21, 82, 108, .24), transparent 70%),
+      #071b26;
+  }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 28px 20px 44px; }
+  header h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 46px); letter-spacing: -.03em; }
+  header p { margin: 0; max-width: 760px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; margin-top: 22px; align-items: start; }
+  .stage-card {
+    position: relative;
+    min-height: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(5, 25, 36, .78), rgba(3, 17, 25, .9)),
+      url('../assets/klyuch/workshop.webp') center / cover no-repeat;
+  }
+  .stage-card::after {
+    content: "";
+    position: absolute;
+    inset: auto 10% 0;
+    height: 80px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .46), transparent 70%);
+    pointer-events: none;
+  }
+  .stage {
+    position: relative;
+    z-index: 1;
+    height: min(76vh, 700px);
+    aspect-ratio: 570 / 1005;
+    max-width: 100%;
+    filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .36));
+  }
+  .stage img {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    transition: opacity .25s ease, filter .25s ease;
+  }
+  .stage img.is-active {
+    filter: drop-shadow(0 0 16px rgba(126, 238, 242, .85));
+  }
+  .stage img.is-hidden { opacity: 0; }
+  .stage-note {
+    position: absolute;
+    left: 20px;
+    bottom: 16px;
+    z-index: 2;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--panel);
+    padding: 18px;
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 18px;
+  }
+  .panel-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+  .panel-head h2 { margin: 0 0 4px; font-size: 18px; }
+  .panel-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .counter { color: var(--cyan); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 12px; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 999px;
+    border: 1px solid rgba(142, 233, 242, .24);
+    background: rgba(255, 255, 255, .05);
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 12px;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  button:hover, button:focus-visible { border-color: var(--amber); color: #ffd08a; outline: none; }
+  button.primary { background: var(--cyan); border-color: var(--cyan); color: #062331; font-weight: 700; }
+  button.primary:hover, button.primary:focus-visible { background: #a5f6f8; color: #062331; }
+  button:disabled { opacity: .35; cursor: default; }
+  .list { display: grid; gap: 8px; }
+  .module-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid rgba(142, 233, 242, .14);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .035);
+    transition: border-color .15s, background .15s;
+  }
+  .module-row.is-active { border-color: var(--cyan); background: rgba(24, 84, 102, .65); box-shadow: 0 0 0 1px rgba(142, 233, 242, .25); }
+  .module-row.is-off { opacity: .55; }
+  .module-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .module-check input { accent-color: var(--cyan); width: 17px; height: 17px; flex: 0 0 auto; }
+  .module-check img { width: 38px; height: 38px; object-fit: contain; flex: 0 0 auto; }
+  .module-check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .active-btn { padding: 6px 9px; font-size: 10px; }
+  .active-btn[aria-pressed="true"] { background: rgba(126, 238, 242, .16); border-color: var(--cyan); color: var(--cyan); }
+  .hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel { position: static; order: 2; }
+    .stage-card { min-height: 560px; order: 1; }
+    .stage { height: min(66vh, 600px); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ключ-инженер</h1>
+    <p>Проверка семи модулей: включай и выключай слои, выбирай активную систему и смотри, как собирается финальная версия. Прогресс и задания здесь не участвуют.</p>
+  </header>
+
+  <div class="layout">
+    <section class="stage-card" aria-label="Проверка сборки Ключа">
+      <div class="stage" id="stage" aria-label="Ключ, собранный из выбранных модулей"></div>
+      <div class="stage-note">База + установленные модули. Активный модуль подсвечен.</div>
+    </section>
+
+    <aside class="panel" aria-label="Управление модулями">
+      <div class="panel-head">
+        <div>
+          <h2>Семь систем</h2>
+          <p>Проверь каждый слой отдельно и все вместе.</p>
+        </div>
+        <span class="counter" id="counter">7 / 7</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="all-btn">Все модули</button>
+        <button type="button" id="reset-btn">Базовый корпус</button>
+        <button type="button" id="final-btn">Финальная сборка</button>
+      </div>
+      <div class="list" id="list"></div>
+      <p class="hint">Галочка устанавливает или снимает модуль. «Активен» подсвечивает выбранную систему; снять галочку можно в любой момент.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var MODULES = [
+    { id: 'paint', title: 'Дроби', layer: 'fractions' },
+    { id: 'bench', title: 'Уравнения', layer: 'equations' },
+    { id: 'storage', title: 'Делимость', layer: 'divisibility' },
+    { id: 'furniture', title: 'Геометрия', layer: 'geometry' },
+    { id: 'showcase', title: 'Проценты', layer: 'percents' },
+    { id: 'delivery', title: 'Движение', layer: 'motion' },
+    { id: 'opening', title: 'Открытие', layer: 'opening' }
+  ];
+  var ASSETS = '../assets/klyuch/evolution/';
+  var checked = new Set(MODULES.map(function (m) { return m.id; }));
+  var active = 'opening';
+  var stage = document.getElementById('stage');
+  var list = document.getElementById('list');
+  var counter = document.getElementById('counter');
+
+  function renderStage() {
+    var html = '<img src="' + ASSETS + 'rig/base.png" alt="База Ключа">';
+    MODULES.forEach(function (m) {
+      if (!checked.has(m.id)) return;
+      html += '<img class="' + (active === m.id ? 'is-active' : '') + '" src="' + ASSETS + 'rig/' + m.layer + '.png" alt="' + m.title + '">';
+    });
+    stage.innerHTML = html;
+    counter.textContent = checked.size + ' / 7';
+  }
+
+  function renderList() {
+    list.innerHTML = MODULES.map(function (m) {
+      var on = checked.has(m.id);
+      var isActive = on && active === m.id;
+      return '<div class="module-row' + (isActive ? ' is-active' : '') + (on ? '' : ' is-off') + '">' +
+        '<label class="module-check">' +
+        '<input type="checkbox" data-check="' + m.id + '"' + (on ? ' checked' : '') + '>' +
+        '<img src="' + ASSETS + 'thumbs/' + m.layer + '.png" alt="">' +
+        '<span>' + m.title + '</span>' +
+        '</label>' +
+        '<button type="button" class="active-btn" data-active="' + m.id + '" aria-pressed="' + (isActive ? 'true' : 'false') + '"' + (on ? '' : ' disabled') + '>' + (isActive ? 'Активен' : 'Выбрать') + '</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function render() {
+    renderStage();
+    renderList();
+  }
+
+  list.addEventListener('change', function (e) {
+    var input = e.target.closest ? e.target.closest('[data-check]') : null;
+    if (!input) return;
+    var id = input.getAttribute('data-check');
+    if (input.checked) {
+      checked.add(id);
+      if (!active) active = id;
+    } else {
+      checked.delete(id);
+      if (active === id) active = checked.size ? MODULES.filter(function (m) { return checked.has(m.id); })[0].id : null;
+    }
+    render();
+  });
+
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-active]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-active');
+    if (!checked.has(id)) return;
+    active = id;
+    render();
+  });
+
+  document.getElementById('all-btn').addEventListener('click', function () {
+    checked = new Set(MODULES.map(function (m) { return m.id; }));
+    active = 'opening';
+    render();
+  });
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    checked = new Set();
+    active = null;
+    render();
+  });
+  document.getElementById('final-btn').addEventListener('click', function () {
+    checked = new Set(MODULES.map(function (m) { return m.id; }));
+    active = 'opening';
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
