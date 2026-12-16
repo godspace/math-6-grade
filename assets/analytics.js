@@ -135,101 +135,129 @@ window.RewardSystem = {
     injectStyles() {
         const style = document.createElement('style');
         style.innerHTML = `
-            /* Стили окна Лутбокса */
+            /* Партнёрская награда в стиле лаборатории Ключа */
             .lootbox-overlay {
                 position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
+                background: rgba(2, 11, 18, 0.86); backdrop-filter: blur(9px);
                 display: flex; justify-content: center; align-items: center;
-                z-index: 10000; opacity: 0; pointer-events: none;
-                transition: opacity 0.4s ease; font-family: 'Segoe UI', sans-serif;
+                padding: 16px; box-sizing: border-box;
+                z-index: 10002; opacity: 0; pointer-events: none;
+                transition: opacity 0.35s ease; font-family: 'Segoe UI', Arial, sans-serif;
             }
             .lootbox-overlay.active { opacity: 1; pointer-events: all; }
-            
+
             .lootbox-modal {
-                background: linear-gradient(145deg, #1e293b, #0f172a);
-                border: 2px solid #f59e0b; border-radius: 24px;
-                padding: 40px 30px; max-width: 420px; width: 90%; text-align: center;
-                box-shadow: 0 20px 50px rgba(245, 158, 11, 0.2), inset 0 0 20px rgba(245, 158, 11, 0.05);
-                transform: scale(0.5) translateY(50px);
-                transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
                 position: relative; overflow: hidden;
+                width: min(480px, 100%); max-height: calc(100vh - 32px); overflow-y: auto;
+                padding: 24px 26px 20px; box-sizing: border-box; text-align: left;
+                background:
+                    radial-gradient(circle at 85% 0%, rgba(142, 233, 242, 0.13), transparent 38%),
+                    linear-gradient(158deg, #0a2c3d, #051a25 80%);
+                border: 1px solid rgba(142, 233, 242, 0.28); border-radius: 22px;
+                box-shadow: 0 30px 90px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                transform: translateY(18px) scale(0.97); opacity: 0;
+                transition: transform 0.3s ease, opacity 0.3s ease;
             }
-            .lootbox-overlay.active .lootbox-modal { transform: scale(1) translateY(0); }
+            .lootbox-overlay.active .lootbox-modal { transform: translateY(0) scale(1); opacity: 1; }
 
-            /* Анимированная эмблема (Favicon) */
-            .lootbox-icon-wrapper {
-                position: relative; width: 100px; height: 100px; margin: 0 auto 20px auto;
-                display: flex; justify-content: center; align-items: center;
-            }
-            .lootbox-glow {
-                position: absolute; width: 100%; height: 100%;
-                background: conic-gradient(from 0deg, transparent, #f59e0b, transparent, #3b82f6, transparent);
-                border-radius: 50%;
-                animation: spinGlow 4s linear infinite;
-                filter: blur(10px); opacity: 0.7;
-            }
-            .lootbox-icon {
-                font-size: 4rem; position: relative; z-index: 2;
-                animation: floatIcon 3s ease-in-out infinite;
-                filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.8));
-            }
+            .lootbox-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+            .lootbox-eyebrow { color: #8ee9f2; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+            .lootbox-brand { color: #f5a623; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 
-            @keyframes spinGlow { 100% { transform: rotate(360deg); } }
-            @keyframes floatIcon {
-                0%, 100% { transform: translateY(0) scale(1); }
-                50% { transform: translateY(-10px) scale(1.1); }
+            .lootbox-icon-wrapper { width: 82px; height: 82px; margin: 2px 0 18px; display: flex; align-items: center; justify-content: center; }
+            .lootbox-badge {
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                width: 74px; height: 74px; box-sizing: border-box;
+                border: 1px solid rgba(245, 166, 35, 0.62); border-radius: 50%;
+                background: radial-gradient(circle at 50% 35%, rgba(245, 166, 35, 0.2), rgba(5, 26, 37, 0.85) 68%);
+                box-shadow: 0 0 0 5px rgba(245, 166, 35, 0.05), 0 0 28px rgba(245, 166, 35, 0.14);
             }
+            .lootbox-badge-num { color: #ffc46b; font-size: 29px; line-height: 1; font-weight: 800; }
+            .lootbox-badge-label { margin-top: 3px; color: #d7edf3; font-size: 8px; line-height: 1.1; letter-spacing: 0.07em; text-transform: uppercase; }
 
-            .lootbox-title { color: #f59e0b; font-size: 1.8rem; font-weight: 900; text-transform: uppercase; margin-bottom: 10px; text-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
-            .lootbox-text { color: #e2e8f0; font-size: 1.05rem; line-height: 1.5; margin-bottom: 25px; }
-            
+            .lootbox-title { color: #ffffff; font-size: 27px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+            .lootbox-text { color: #b6d9e4; font-size: 14px; line-height: 1.55; margin-bottom: 20px; }
             .lootbox-btn {
-                display: inline-block; background: linear-gradient(135deg, #f59e0b, #d97706);
-                color: white; text-decoration: none; padding: 16px 35px; border-radius: 30px;
-                font-size: 1.2rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
-                box-shadow: 0 5px 20px rgba(245, 158, 11, 0.4); transition: all 0.2s; margin-bottom: 15px;
+                display: block; width: 100%; box-sizing: border-box; text-align: center;
+                background: linear-gradient(120deg, #8ee9f2, #65d5e3); color: #062331;
+                text-decoration: none; padding: 12px 18px; border-radius: 999px;
+                font-size: 13px; font-weight: 800; letter-spacing: 0.01em;
+                box-shadow: 0 8px 22px rgba(101, 213, 227, 0.2); transition: transform 0.18s ease, filter 0.18s ease;
             }
-            .lootbox-btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(245, 158, 11, 0.6); }
-            
-            .lootbox-close { background: transparent; border: none; color: #94a3b8; font-size: 0.95rem; cursor: pointer; text-decoration: underline; transition: color 0.2s; }
-            .lootbox-close:hover { color: white; }
-            .lootbox-legal { font-size: 0.6rem; color: #475569; margin-top: 20px; line-height: 1.2; }
+            .lootbox-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+            .lootbox-close {
+                display: block; width: 100%; margin: 12px 0 0; padding: 2px;
+                background: transparent; border: 0; color: #9fc3ce; font-family: inherit;
+                font-size: 11px; line-height: 1.4; text-decoration: underline; cursor: pointer;
+            }
+            .lootbox-close:hover { color: #eaf9ff; }
+            .lootbox-legal { color: #6f96a3; font-size: 9px; line-height: 1.45; margin-top: 16px; }
 
-            /* Стили для мягкой подсказки (Спасательный круг) */
+            /* Мягкая подсказка после ошибок */
             .soft-lifeline {
                 display: none; position: fixed; bottom: 20px; right: 20px;
-                background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
-                border-left: 4px solid #3b82f6; border-radius: 12px; padding: 15px 20px;
-                max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 9998;
-                font-family: 'Segoe UI', sans-serif; animation: slideInRight 0.4s ease forwards;
+                width: min(360px, calc(100vw - 32px)); max-width: calc(100vw - 32px); box-sizing: border-box;
+                background: linear-gradient(158deg, rgba(10, 44, 61, 0.98), rgba(5, 26, 37, 0.98));
+                border: 1px solid rgba(142, 233, 242, 0.24); border-left: 3px solid #f5a623;
+                border-radius: 16px; padding: 14px 16px 12px;
+                box-shadow: 0 18px 45px rgba(0, 0, 0, 0.52);
+                z-index: 10001; font-family: 'Segoe UI', Arial, sans-serif;
+                animation: lifelineIn 0.35s ease forwards;
             }
-            @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-            .soft-lifeline .title { color: white; font-weight: bold; margin-bottom: 5px; font-size: 0.95rem; }
-            .soft-lifeline .text { color: #94a3b8; font-size: 0.85rem; margin-bottom: 10px; line-height: 1.4; }
-            .soft-lifeline a { color: #60a5fa; text-decoration: none; font-size: 0.85rem; font-weight: bold; border: 1px solid rgba(59,130,246,0.3); padding: 5px 10px; border-radius: 15px; display: inline-block; transition: 0.2s; }
-            .soft-lifeline a:hover { background: #3b82f6; color: white; }
-            .soft-lifeline .close { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #94a3b8; cursor: pointer; }
+            @keyframes lifelineIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+            .soft-lifeline .title { color: #ffffff; font-weight: 700; font-size: 14px; line-height: 1.3; margin-bottom: 5px; padding-right: 22px; }
+            .soft-lifeline .text { color: #b6d9e4; font-size: 12px; line-height: 1.45; margin-bottom: 11px; }
+            .soft-lifeline a {
+                display: inline-block; color: #8ee9f2; text-decoration: none; font-size: 11px; font-weight: 700;
+                border: 1px solid rgba(142, 233, 242, 0.28); padding: 7px 12px; border-radius: 999px; transition: 0.18s ease;
+            }
+            .soft-lifeline a:hover { background: rgba(142, 233, 242, 0.12); }
+            .soft-lifeline .close {
+                position: absolute; top: 7px; right: 9px; width: 26px; height: 26px; padding: 0;
+                background: none; border: none; color: #9fc3ce; font-size: 19px; line-height: 1; cursor: pointer;
+            }
+            .soft-lifeline .close:hover { color: #ffffff; }
+            .soft-lifeline .lifeline-legal { color: #6f96a3; font-size: 8px; line-height: 1.35; margin-top: 7px; }
+
+            /* Ключ уступает место рекламной награде, чтобы не перекрывать её */
+            body.kl-ad-open [data-klyuch-root] { display: none !important; }
+
+            @media (max-width: 520px) {
+                .lootbox-modal { padding: 22px 20px 18px; border-radius: 18px; }
+                .lootbox-title { font-size: 23px; }
+                .lootbox-text { font-size: 13px; }
+                .lootbox-topline { margin-bottom: 16px; }
+                .lootbox-icon-wrapper { width: 70px; height: 70px; margin-bottom: 14px; }
+                .lootbox-badge { width: 64px; height: 64px; }
+                .lootbox-badge-num { font-size: 25px; }
+            }
         `;
         document.head.appendChild(style);
     },
 
     injectHTML() {
-        // Окно Лутбокса
+        // Окно награды
         const overlay = document.createElement('div');
         overlay.className = 'lootbox-overlay';
         overlay.id = 'global-lootbox';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'lootbox-title');
         overlay.innerHTML = `
             <div class="lootbox-modal">
-                <div class="lootbox-icon-wrapper">
-                    <div class="lootbox-glow"></div>
-                    <div class="lootbox-icon">🎮</div>
+                <div class="lootbox-topline">
+                    <span class="lootbox-eyebrow">Бонус партнёра</span>
+                    <span class="lootbox-brand">Фоксфорд</span>
                 </div>
-                <div class="lootbox-title">Уровень пройден!</div>
+                <div class="lootbox-icon-wrapper" aria-hidden="true">
+                    <div class="lootbox-badge"><span class="lootbox-badge-num">2</span><span class="lootbox-badge-label">занятия</span></div>
+                </div>
+                <div class="lootbox-title" id="lootbox-title">Уровень пройден</div>
                 <div class="lootbox-text" id="lootbox-message">
-                    Отличная работа! Ты получаешь редкий лут: 2 бесплатных занятия с крутыми преподавателями.
+                    Отличная работа! Тебе открыт бонус: 2 бесплатных занятия с преподавателями Фоксфорда.
                 </div>
-                <a href="#" target="_blank" class="lootbox-btn" id="lootbox-action-btn" rel="noopener">Забрать награду</a><br>
-                <button class="lootbox-close" onclick="window.RewardSystem.closeWin()">Продолжить тренировку</button>
+                <a href="#" target="_blank" class="lootbox-btn" id="lootbox-action-btn" rel="noopener">Забрать бонус</a>
+                <button type="button" class="lootbox-close" onclick="window.RewardSystem.closeWin()">Продолжить тренировку</button>
                 <div class="lootbox-legal">${this.legalText}</div>
             </div>
         `;
@@ -239,14 +267,24 @@ window.RewardSystem = {
         const lifeline = document.createElement('div');
         lifeline.className = 'soft-lifeline';
         lifeline.id = 'global-lifeline';
+        lifeline.setAttribute('role', 'complementary');
+        lifeline.setAttribute('aria-label', 'Помощь с заданием');
         lifeline.innerHTML = `
-            <button class="close" onclick="document.getElementById('global-lifeline').style.display='none'">✖</button>
-            <div class="title">💡 Нужна помощь?</div>
-            <div class="text">Застрял? Разбери сложную тему с преподавателем бесплатно, чтобы щёлкать такие задачи как орешки.</div>
-            <a href="#" target="_blank" id="lifeline-action-btn" rel="noopener">Забрать 2 урока ➔</a>
-            <div style="font-size: 0.55rem; color: #475569; margin-top: 5px;">${this.legalText}</div>
+            <button type="button" class="close" aria-label="Закрыть подсказку" onclick="window.RewardSystem.closeLifeline()">×</button>
+            <div class="title">Нужна помощь?</div>
+            <div class="text">Если задача не поддаётся, её можно разобрать с преподавателем. 2 бесплатных занятия от Фоксфорда.</div>
+            <a href="#" target="_blank" id="lifeline-action-btn" rel="noopener">Забрать 2 занятия</a>
+            <div class="lifeline-legal">${this.legalText}</div>
         `;
         document.body.appendChild(lifeline);
+    },
+
+    syncAdUi() {
+        const overlay = document.getElementById('global-lootbox');
+        const lifeline = document.getElementById('global-lifeline');
+        const open = !!(overlay && overlay.classList.contains('active')) ||
+            !!(lifeline && lifeline.style.display && lifeline.style.display !== 'none');
+        document.body.classList.toggle('kl-ad-open', open);
     },
 
     showWin(customMessage, subId = 'general', opts) {
@@ -256,18 +294,20 @@ window.RewardSystem = {
             if (opts && opts.final) window.trackGoal('course_finished', { trainer: subId });
         }
         if (customMessage) {
-            document.getElementById('lootbox-message').innerHTML = customMessage + "<br><br>Ты получаешь редкий лут: 2 бесплатных занятия с крутыми преподавателями.";
+            document.getElementById('lootbox-message').innerHTML = customMessage + "<br><br>Тебе открыт бонус: 2 бесплатных занятия с преподавателями Фоксфорда.";
         }
-        
+
         // Формируем финальную динамическую ссылку с передачей ID тренажёра
         const finalLink = `${this.basePartnerLink}&sub1=${subId}`;
         document.getElementById('lootbox-action-btn').href = finalLink;
-        
+
         document.getElementById('global-lootbox').classList.add('active');
+        this.syncAdUi();
     },
 
     closeWin() {
         document.getElementById('global-lootbox').classList.remove('active');
+        this.syncAdUi();
     },
 
     registerError(subId = 'general') {
@@ -276,13 +316,21 @@ window.RewardSystem = {
             const finalLink = `${this.basePartnerLink}&sub1=${subId}_error_help`;
             document.getElementById('lifeline-action-btn').href = finalLink;
             document.getElementById('global-lifeline').style.display = 'block';
+            this.syncAdUi();
         }
+    },
+
+    closeLifeline() {
+        const lifeline = document.getElementById('global-lifeline');
+        if (lifeline) lifeline.style.display = 'none';
+        this.syncAdUi();
     },
 
     resetErrors() {
         this.errorsCount = 0;
         const lifeline = document.getElementById('global-lifeline');
         if (lifeline) lifeline.style.display = 'none';
+        this.syncAdUi();
     }
 };
 
