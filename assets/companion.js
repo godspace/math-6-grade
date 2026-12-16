@@ -308,7 +308,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216u';
+    link.href = base + 'companion.css?v=20261216v';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -936,9 +936,6 @@
     function renderPanel() {
       var p = compute();
       var systems = p.completedZones.length;
-      var memory = systems === 7 ? 'восстановлена' : (systems ? 'восстанавливается' : 'не активна');
-      var keyState = systems === 7 ? 'проворачивается' : (systems ? 'ждёт полной сборки' : 'не проворачивается');
-      var stageText = systems === 7 ? 'Сборка завершена' : (systems ? 'Системы: ' + systems + ' / 7' : 'Память не загружена');
       var zoneHtml = ZONES.map(function (z) {
         var total = p.skills.filter(function (s) { return s.data.zone === z.id; }).length;
         var on = p.byZone[z.id] || 0;
@@ -952,15 +949,10 @@
       }).join('');
 
       panel.innerHTML = '<div class="kl-panel-head">' +
-        '<div><span class="kl-eyebrow">ПРОТОТИП</span><span class="kl-panel-title">КЛЮЧ</span>' +
-        '<span class="kl-panel-stage' + (systems === 7 ? ' is-ready' : '') + '">' + esc(stageText) + '</span></div>' +
+        '<div><span class="kl-eyebrow">ПРОТОТИП</span><span class="kl-panel-title">КЛЮЧ</span></div>' +
         '<div class="kl-head-actions">' +
         '<button type="button" class="kl-voice-btn' + (voiceEnabled ? '' : ' is-off') + '" data-kl="voice" aria-pressed="' + (voiceEnabled ? 'true' : 'false') + '" aria-label="Голос Ключа" title="' + (voiceEnabled ? 'Выключить голос' : 'Включить голос') + '">' + (voiceEnabled ? '🔊' : '🔇') + '</button>' +
         '<button type="button" class="kl-x" data-kl="close-panel" aria-label="Закрыть панель">×</button></div></div>' +
-        '<div class="kl-panel-protocol">' +
-        '<div class="kl-protocol-row' + (systems ? ' is-ok' : ' is-warn') + '"><span>Память</span><b>' + esc(memory) + '</b></div>' +
-        '<div class="kl-protocol-row' + (systems === 7 ? ' is-ok' : ' is-warn') + '"><span>Ключ в груди</span><b>' + esc(keyState) + '</b></div>' +
-        '</div>' +
         '<div class="kl-panel-collection"><span>Чипы: <b>' + p.count + ' / 30</b></span><span>Слепки: <b>' + systems + ' / 7</b></span></div>' +
         '<div class="kl-panel-subhead"><span>СБОРКА СИСТЕМ</span><button type="button" class="kl-stats-play" data-kl="stats" aria-label="Озвучить статистику" title="Озвучить статистику">▶</button></div>' +
         '<div class="kl-zone-progress">' + zoneHtml + '</div>' +
