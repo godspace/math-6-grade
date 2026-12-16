@@ -24,7 +24,8 @@
 - Презентация: [hackathon/Ключ_презентация.pdf](hackathon/Ключ_презентация.pdf).
 - HTML-демка семи модулей: [evolution-demo/index.html](evolution-demo/index.html).
 - HTML-демка архива: [archive-demo/index.html](archive-demo/index.html).
-- Новогоднее настроение на главной (1 декабря — 14 января): снегопад на canvas, гирлянда и поздравление в hero; при `prefers-reduced-motion` снегопад отключается.
+- Новогоднее настроение на главной (1 декабря — 14 января): снегопад на canvas и гирлянда; при `prefers-reduced-motion` снегопад отключается. Поздравительную плашку в hero убрали.
+- Hero главной: «Лаборатория Ключа», 7 систем / 30 навыков / 7 слепков, строка состояния памяти, ссылка «К зонам» вместо кнопки «В бой» и тихая ссылка «Поддержать».
 
 ## ✖️ Уравнения
 - Раскрытие скобок (https://godspace.github.io/math-6-grade/trainers/equations/opening.html)

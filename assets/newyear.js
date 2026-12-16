@@ -13,14 +13,6 @@
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  // Поздравление
-  var greeting = document.createElement('div');
-  greeting.className = 'ny-greeting';
-  greeting.innerHTML = '<span aria-hidden="true">❄</span><span>' +
-    (month === 0 ? 'С Новым годом!' : 'С наступающим Новым годом!') +
-    '</span><span aria-hidden="true">❄</span>';
-  hero.insertBefore(greeting, hero.firstChild);
-
   // Гирлянда
   var garland = document.createElement('div');
   garland.className = 'ny-garland';

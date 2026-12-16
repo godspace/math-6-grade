@@ -201,25 +201,95 @@
             background: linear-gradient(90deg, transparent, var(--accent-neon), var(--accent-purple), transparent);
         }
 
-        /* Новогоднее настроение: 1 декабря — 14 января */
-        .ny-greeting {
-            position: relative;
-            z-index: 2;
+        .hero-eyebrow {
+            display: inline-block;
+            margin: 0 0 16px;
+            padding: 5px 11px;
+            border: 1px solid rgba(142, 233, 242, 0.2);
+            border-radius: 999px;
+            background: rgba(3, 14, 22, 0.5);
+            color: #8ee9f2;
+            font: 800 10px/1.2 "Montserrat", sans-serif;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 0 14px;
+        }
+        .hero-stats span {
+            padding: 6px 12px;
+            border: 1px solid rgba(142, 233, 242, 0.18);
+            border-radius: 999px;
+            background: rgba(3, 14, 22, 0.42);
+            color: #a8cbd5;
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        .hero-stats b { color: #f8fafc; font-weight: 700; }
+        .hero-signal {
             display: inline-flex;
             align-items: center;
             gap: 9px;
-            margin: 0 0 18px;
-            padding: 8px 15px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 210, 120, .38);
-            background: rgba(255, 210, 120, .13);
-            color: #ffe2a6;
-            font: 800 12px/1.2 "Montserrat", "Segoe UI", Arial, sans-serif;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            box-shadow: 0 0 24px rgba(255, 193, 94, .12);
+            margin: 0 0 22px;
+            color: #a8cbd5;
+            font-size: 12.5px;
+            line-height: 1.4;
         }
-        .ny-greeting span[aria-hidden] { font-size: 14px; }
+        .hero-signal::before {
+            content: '';
+            flex: 0 0 auto;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f5a623;
+            box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.12), 0 0 14px rgba(245, 166, 35, 0.5);
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+        }
+        .hero-scroll {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 2px;
+            color: #dff7fc;
+            border-bottom: 1px solid rgba(142, 233, 242, 0.35);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            transition: color 0.18s ease, border-color 0.18s ease;
+        }
+        .hero-scroll:hover { color: #8ee9f2; border-color: #8ee9f2; }
+        .hero-scroll:focus-visible { outline: 2px solid #8ee9f2; outline-offset: 4px; border-radius: 3px; }
+        .support-btn.hero-support {
+            gap: 6px;
+            padding: 7px 2px;
+            border: 0;
+            border-bottom: 1px solid rgba(159, 195, 206, 0.25);
+            border-radius: 0;
+            background: transparent;
+            color: #9fc3ce;
+            font: 600 12px/1.3 "Inter", sans-serif;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .support-btn.hero-support:hover {
+            color: #ffc46b;
+            border-color: rgba(255, 196, 107, 0.65);
+            background: transparent;
+            transform: none;
+        }
+
+        /* Новогоднее настроение: 1 декабря — 14 января */
         .ny-garland {
             position: absolute;
             top: 10px;
@@ -288,30 +358,6 @@
         }
         .hero-lobby .subtitle { color: var(--text-muted); font-size: 1.2rem; margin-bottom: 35px; }
         
-        .play-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
-            color: white;
-            padding: 18px 40px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 800;
-            font-size: 1.3rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), inset 0 2px 0 rgba(255,255,255,0.2);
-            border: none;
-        }
-        .play-btn:hover { 
-            transform: scale(1.05) translateY(-2px); 
-            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6), inset 0 2px 0 rgba(255,255,255,0.2); 
-        }
-        .play-btn:active { transform: scale(0.95); }
-
         /* Заметный вход в Math Board: часть пользователей приходит на главную только за доской */
         .board-btn {
             display: inline-flex;
@@ -645,8 +691,6 @@
             .mock-foot { flex-wrap: wrap; font-size: 0.72rem; }
         }
 
-        .cta-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: stretch; }
-
         .support-btn {
             display: inline-flex;
             align-items: center;
@@ -940,8 +984,9 @@
         @media (max-width: 600px) {
             .hero-lobby h1 { font-size: 2.1rem; }
             .hero-lobby { padding: 40px 15px; }
-            .play-btn { width: 100%; justify-content: center; box-sizing: border-box;}
-            .cta-row { flex-direction: column; align-items: stretch; }
+            .hero-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+            .hero-scroll { justify-content: center; }
+            .support-btn.hero-support { width: auto; align-self: center; padding: 7px 2px; font-size: 12px; }
             .support-btn { width: 100%; box-sizing: border-box; padding: 14px 20px; font-size: 1rem; }
             .board-btn { width: 100%; box-sizing: border-box; padding: 14px 20px; font-size: 1rem; }
             .board-showcase { padding: 20px 16px; border-radius: 20px; }
@@ -960,7 +1005,7 @@
     <script src="assets/missions.js" defer></script>
     <script src="assets/progress.js" defer></script>
     <script src="assets/companion.js?v=20261216r" defer></script>
-    <script src="assets/newyear.js" defer></script>
+    <script src="assets/newyear.js?v=20261216t" defer></script>
 </head>
 <body>
 
@@ -968,11 +1013,18 @@
 
     <!-- ИГРОВОЕ ЛОББИ -->
     <header class="hero-lobby">
+        <span class="hero-eyebrow">Лаборатория Ключа</span>
         <h1>Тренажёры по математике <br><span class="highlight">6 класс</span></h1>
-        <p class="subtitle">Онлайн-задания по всем темам 6 класса — дроби, уравнения, проценты, ВПР. Без регистрации. Без скуки.</p>
-        <div class="cta-row">
-            <a href="#map" class="play-btn">▶ В БОЙ</a>
-            <button type="button" class="support-btn" id="support-open" aria-haspopup="dialog">♥ Поддержать</button>
+        <p class="subtitle">Онлайн-задания по всем темам 6 класса. Без регистрации.</p>
+        <div class="hero-stats" aria-label="Содержимое лаборатории">
+            <span><b>7</b> систем</span>
+            <span><b>30</b> навыков</span>
+            <span><b>7</b> слепков</span>
+        </div>
+        <p class="hero-signal">Память не загружена. Но задания уже рядом.</p>
+        <div class="hero-actions">
+            <a href="#map" class="hero-scroll">К зонам <span aria-hidden="true">↓</span></a>
+            <button type="button" class="support-btn hero-support" id="support-open" aria-haspopup="dialog">♥ Поддержать</button>
         </div>
     </header>
 
