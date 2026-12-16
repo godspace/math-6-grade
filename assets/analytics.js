@@ -126,6 +126,7 @@ window.RewardSystem = {
     legalText: "Реклама. ООО ФОКСФОРД, ИНН 7726464100, erid: 2VfnxyV46NP",
     
     errorsCount: 0,
+    pendingAd: null,
 
     init() {
         this.injectStyles();
@@ -293,6 +294,19 @@ window.RewardSystem = {
             window.trackGoal('reward_shown', { trainer: subId });
             if (opts && opts.final) window.trackGoal('course_finished', { trainer: subId });
         }
+        if (opts && opts.ad === false) return;
+
+        // Поздравление Ключа важнее партнёрского окна: если зона закрыта,
+        // сначала показываем новый модуль/слепок, а рекламу откладываем до закрытия.
+        if (window.Klyuch && typeof window.Klyuch.hasPendingCelebration === 'function' && window.Klyuch.hasPendingCelebration()) {
+            this.pendingAd = { customMessage, subId };
+            return;
+        }
+
+        this.showAd(customMessage, subId);
+    },
+
+    showAd(customMessage, subId = 'general') {
         if (customMessage) {
             document.getElementById('lootbox-message').innerHTML = customMessage + "<br><br>Тебе открыт бонус: 2 бесплатных занятия с преподавателями Фоксфорда.";
         }
@@ -303,6 +317,17 @@ window.RewardSystem = {
 
         document.getElementById('global-lootbox').classList.add('active');
         this.syncAdUi();
+    },
+
+    flushPendingAd() {
+        if (!this.pendingAd) return;
+        const pending = this.pendingAd;
+        this.pendingAd = null;
+        if (window.Klyuch && typeof window.Klyuch.hasPendingCelebration === 'function' && window.Klyuch.hasPendingCelebration()) {
+            this.pendingAd = pending;
+            return;
+        }
+        this.showAd(pending.customMessage, pending.subId);
     },
 
     closeWin() {

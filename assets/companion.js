@@ -822,9 +822,13 @@
       moduleModal.classList.remove('is-open');
       moduleModal.setAttribute('aria-hidden', 'true');
       maybeCelebrate();
+      if (!moduleModal.classList.contains('is-open') && window.RewardSystem && typeof window.RewardSystem.flushPendingAd === 'function') {
+        window.RewardSystem.flushPendingAd();
+      }
     }
 
     function maybeCelebrate() {
+      if (document.body.classList.contains('kl-ad-open')) return;
       if (moduleModal.classList.contains('is-open')) return;
       var seen = readCelebrated();
       if (!seen) return;
@@ -835,6 +839,14 @@
       writeCelebrated(seen);
       showModuleCelebration(next.id);
     }
+
+    window.Klyuch = window.Klyuch || {};
+    window.Klyuch.hasPendingCelebration = function () {
+      var seen = readCelebrated();
+      if (!seen) return false;
+      var p = compute();
+      return p.completedZones.some(function (z) { return seen.indexOf(z.id) < 0; });
+    };
 
     function openLockModal(mod) {
       var p = compute();
