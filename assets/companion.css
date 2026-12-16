@@ -483,3 +483,28 @@
   .kl-world-head p,.kl-world-note,.kl-archive-lens{display:none}
   .kl-world-head h2{font-size:23px}
 }
+
+/* Horizontal drums: larger, readable section cards and artifact plates */
+.kl-drum{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:6px;align-items:center;min-width:0}
+.kl-drum-viewport{min-width:0;overflow:hidden}
+.kl-drum-arrow{width:30px;height:54px;padding:0;border:1px solid rgba(142,233,242,.24);border-radius:10px;background:rgba(4,17,26,.82);color:#8ee9f2;font:700 24px/1 "Segoe UI",Arial,sans-serif;cursor:pointer;transition:border-color .18s ease,color .18s ease,background .18s ease}
+.kl-drum-arrow:hover{border-color:#f5a623;color:#ffc46b;background:rgba(8,34,48,.95)}
+.kl-drum-arrow:focus-visible{outline:2px solid #8ee9f2;outline-offset:3px}
+.kl-lab-sections,.kl-sign-row{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(142,233,242,.4) transparent;padding:2px 2px 8px;min-width:0}
+.kl-lab-sections::-webkit-scrollbar,.kl-sign-row::-webkit-scrollbar{height:6px}
+.kl-lab-sections::-webkit-scrollbar-thumb,.kl-sign-row::-webkit-scrollbar-thumb{border-radius:99px;background:rgba(142,233,242,.35)}
+.kl-lab-sections::-webkit-scrollbar-track,.kl-sign-row::-webkit-scrollbar-track{background:transparent}
+.kl-lab-sections .kl-section{flex:0 0 clamp(210px,24vw,280px);width:clamp(210px,24vw,280px);padding:10px;scroll-snap-align:start}
+.kl-lab-sections .kl-section-head img{width:42px;height:42px;flex-basis:42px}
+.kl-lab-sections .kl-section-area{font-size:9px}
+.kl-lab-sections .kl-section-titles b{font-size:15px}
+.kl-lab-sections .kl-section-bar{margin:7px 0 5px}
+.kl-lab-sections .kl-section-foot>span{font-size:10px}
+.kl-lab-sections .kl-section-go{padding:5px 8px;font-size:9px}
+.kl-drum .kl-sign{flex:0 0 clamp(132px,15vw,178px);width:clamp(132px,15vw,178px);scroll-snap-align:start}
+.kl-drum .kl-sign img.kl-sign-front{height:clamp(110px,17vh,160px);aspect-ratio:auto}
+.kl-drum .kl-sign-state{font-size:9px}
+@media (max-width:700px){
+  .kl-drum{grid-template-columns:1fr}
+  .kl-drum-arrow{display:none}
+}

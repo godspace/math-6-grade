@@ -308,7 +308,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + 'companion.css?v=20261216s';
+    link.href = base + 'companion.css?v=20261216u';
     shadow.appendChild(link);
 
     var ui = document.createElement('div');
@@ -983,6 +983,11 @@
 
     function renderWorld() {
       var p = compute();
+      var prevSections = world.querySelector('.kl-lab-sections');
+      var prevSigns = world.querySelector('.kl-sign-row');
+      var sectionsLeft = prevSections ? prevSections.scrollLeft : 0;
+      var signsLeft = prevSigns ? prevSigns.scrollLeft : 0;
+      var worldTop = world.scrollTop;
       var doneSigns = ARTIFACTS.filter(function (a) { return artComplete(a, p); }).length;
 
       var signHtml = ARTIFACTS.map(function (a) {
@@ -1031,16 +1036,27 @@
         '<div class="kl-world-head"><div><span class="kl-eyebrow">МАСТЕРСКАЯ</span><h2>Лаборатория Ключа</h2>' +
         '<p>Семь секций-зон, и в центре — архив слепков и чипов. Секция ведёт к своему следующему тренажёру, архив хранит память о пройденном.</p></div>' +
         '<button type="button" class="kl-x" data-kl="close-world" aria-label="Закрыть лабораторию">×</button></div>' +
-        '<div class="kl-lab-sections" aria-label="Семь секций лаборатории">' + sectionHtml + '</div>' +
+        '<div class="kl-drum" data-drum="sections">' +
+        '<button type="button" class="kl-drum-arrow kl-drum-prev" data-kl="drum-prev" data-drum="sections" aria-label="Пролистать секции влево">‹</button>' +
+        '<div class="kl-drum-viewport"><div class="kl-lab-sections" aria-label="Семь секций лаборатории">' + sectionHtml + '</div></div>' +
+        '<button type="button" class="kl-drum-arrow kl-drum-next" data-kl="drum-next" data-drum="sections" aria-label="Пролистать секции вправо">›</button></div>' +
         '<div class="kl-world-top"><div class="kl-world-topline"><b>' + p.count + ' / 30 чипов</b>' +
         '<span>' + p.zones + ' / 7 зон · ' + esc(p.formLabel) + '</span></div>' +
         '<div class="kl-archive-head"><span class="kl-eyebrow">ЗНАКОВЫЕ СЛЕПКИ</span><span>' + doneSigns + ' / 7</span></div>' +
-        '<div class="kl-sign-row">' + signHtml + '</div>' +
+        '<div class="kl-drum" data-drum="signs">' +
+        '<button type="button" class="kl-drum-arrow kl-drum-prev" data-kl="drum-prev" data-drum="signs" aria-label="Пролистать слепки влево">‹</button>' +
+        '<div class="kl-drum-viewport"><div class="kl-sign-row">' + signHtml + '</div></div>' +
+        '<button type="button" class="kl-drum-arrow kl-drum-next" data-kl="drum-next" data-drum="signs" aria-label="Пролистать слепки вправо">›</button></div>' +
         '<div class="kl-archive-lens' + (doneSigns === 7 ? ' is-full' : '') + '"><span class="kl-lens-core"></span><span class="kl-lens-label">' + doneSigns + ' / 7</span></div></div>' +
         '<div class="kl-trays">' + trayHtml + '</div>' +
         '<div class="kl-world-note">' + (p.next ? 'Следующий шаг: ' + esc(p.next.data.title) + '. ' : 'Все 30 навыков открыты. ') +
         'Архив читает локальный прогресс; после прохождения тренажёров он обновляется автоматически.</div>' +
         '</div>';
+      var nextSections = world.querySelector('.kl-lab-sections');
+      var nextSigns = world.querySelector('.kl-sign-row');
+      if (nextSections) nextSections.scrollLeft = sectionsLeft;
+      if (nextSigns) nextSigns.scrollLeft = signsLeft;
+      world.scrollTop = worldTop;
     }
     function syncCookieBanner() {
       try {
@@ -1074,6 +1090,16 @@
         return;
       }
       if (action === 'zone-next') { goToZoneNext(el.getAttribute('data-zone')); return; }
+      if (action === 'drum-prev' || action === 'drum-next') {
+        var drumKey = el.getAttribute('data-drum');
+        var track = shadow.querySelector(drumKey === 'sections' ? '.kl-lab-sections' : '.kl-sign-row');
+        if (!track) return;
+        var direction = action === 'drum-next' ? 1 : -1;
+        var step = Math.max(220, Math.round(track.clientWidth * 0.68));
+        if (typeof track.scrollBy === 'function') track.scrollBy({ left: direction * step, behavior: 'smooth' });
+        else track.scrollLeft += direction * step;
+        return;
+      }
       if (action === 'stats') { replayStats(); return; }
       if (action === 'help') { playTrainerHelp(); return; }
       if (action === 'voice') { setVoice(!voiceEnabled); return; }
