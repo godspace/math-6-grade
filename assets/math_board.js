@@ -1845,7 +1845,7 @@
                 row.appendChild(bottomArea);
                 rowsContainer.appendChild(row);
 
-                stepInput.addEventListener('input', () => {
+                stepInput.addEventListener('change', () => {
                     if (syncing) return;
                     rowModel.step = parseInputVal(stepInput.value);
                     rowModel.length = rowModel.step * rowModel.parts;
@@ -1853,8 +1853,9 @@
                     updateInputUI(lenInput, rowModel.length);
                     syncing = false;
                     updateContainer();
+                    scheduleSave();
                 });
-                lenInput.addEventListener('input', () => {
+                lenInput.addEventListener('change', () => {
                     if (syncing) return;
                     let totalLen = parseInputVal(lenInput.value);
                     rowModel.length = totalLen;
@@ -1863,6 +1864,15 @@
                     updateInputUI(stepInput, rowModel.step);
                     syncing = false;
                     updateContainer();
+                    scheduleSave();
+                });
+                [stepInput, lenInput].forEach(inp => {
+                    inp.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            inp.blur();
+                        }
+                    });
                 });
 
                 rowModel.renderGraphics = () => {
