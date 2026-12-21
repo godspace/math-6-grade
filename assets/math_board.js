@@ -1857,11 +1857,12 @@
                 });
                 lenInput.addEventListener('change', () => {
                     if (syncing) return;
-                    let totalLen = parseInputVal(lenInput.value);
-                    rowModel.length = totalLen;
-                    rowModel.step = totalLen / rowModel.parts;
+                    const totalLen = parseInputVal(lenInput.value);
+                    const wantedParts = Math.round(totalLen / rowModel.step);
+                    rowModel.parts = Math.max(1, Math.min(wantedParts || 1, 150));
+                    rowModel.length = rowModel.step * rowModel.parts;
                     syncing = true;
-                    updateInputUI(stepInput, rowModel.step);
+                    updateInputUI(lenInput, rowModel.length);
                     syncing = false;
                     updateContainer();
                     scheduleSave();
@@ -1890,7 +1891,8 @@
                         tick.className = 'segment-tick';
                         tick.style.left = (i * partWidth) + 'px';
                         graphics.appendChild(tick);
-                        if (i !== 0 && i !== rowModel.parts && i % labelEvery !== 0) continue;
+                        const tooCloseToEnd = i !== 0 && i !== rowModel.parts && (rowModel.parts - i) * partWidth < 32;
+                        if (i !== 0 && i !== rowModel.parts && (i % labelEvery !== 0 || tooCloseToEnd)) continue;
                         const label = document.createElement('div');
                         label.className = 'segment-label';
                         label.style.left = (i * partWidth) + 'px';
