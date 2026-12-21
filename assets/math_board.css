@@ -364,12 +364,12 @@
         .operator-text { font-size: 28px; font-weight: bold; color: #334155; padding: 0 4px; }
 
         /* Отрезки */
-        .seg-container { display: flex; flex-direction: column; gap: 16px; padding: 4px; min-width: 350px; background: rgba(255,255,255,0.92); border-radius: 10px; border: 1px solid #e2e8f0; }
-        .seg-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px dashed #e2e8f0; padding-bottom: 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: #475569; gap: 12px; }
-        .scale-wrap { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+        .seg-container { display: flex; flex-direction: column; gap: 16px; padding: 4px; min-width: min(400px, calc(100vw - 32px)); background: rgba(255,255,255,0.92); border-radius: 10px; border: 1px solid #e2e8f0; }
+        .seg-header { display: flex; flex-wrap: wrap; row-gap: 10px; align-items: center; justify-content: space-between; border-bottom: 2px dashed #e2e8f0; padding-bottom: 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: #475569; gap: 12px; }
+        .scale-wrap { display: flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
         .scale-input { border: none; border-bottom: 2px solid #cbd5e1; font-family: 'Cambria Math', serif; font-size: 16px; width: 45px; text-align: center; color: var(--primary-color); font-weight: bold; outline: none; transition: 0.2s; background: transparent; }
         .scale-input:focus { border-bottom-color: var(--primary-color); }
-        .auto-scale-label { display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; color: #64748b; user-select: none; }
+        .auto-scale-label { display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; color: #64748b; user-select: none; white-space: nowrap; }
         .auto-scale-label input { cursor: pointer; }
         .seg-rows { display: flex; flex-direction: column; gap: 24px; }
         .seg-row { display: flex; flex-direction: column; gap: 8px; }
@@ -869,3 +869,5 @@
         @media (max-width: 420px) {
             .share-dialog { padding: 18px 16px; }
         }
+
+.seg-header .action-btn { white-space: nowrap; }

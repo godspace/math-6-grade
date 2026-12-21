@@ -201,8 +201,15 @@
             if (data.type === 'segment') {
                 const scaleInput = item.querySelector('.scale-input');
                 if (scaleInput) data.scale = scaleInput.value;
+                const autoCb = item.querySelector('.auto-scale-label input');
+                if (autoCb) data.auto = autoCb.checked;
                 const rows = [];
                 item.querySelectorAll('.seg-row').forEach(row => {
+                    const model = row._rowModel;
+                    if (model) {
+                        rows.push({ step: model.step, len: model.length, parts: model.parts });
+                        return;
+                    }
                     const rowInputs = row.querySelectorAll('.smart-input');
                     if (rowInputs.length >= 2) rows.push({ step: rowInputs[0].value, len: rowInputs[1].value });
                 });
@@ -1723,7 +1730,8 @@
             item.classList.add('item-auto');
             let isAuto = true;
             let localUnitPx = 20;
-            let rowsData = []; 
+            let rowsData = [];
+            let syncing = false;
             const wrapper = document.createElement('div');
             wrapper.className = 'seg-container';
             const header = document.createElement('div');
@@ -1784,13 +1792,22 @@
             autoCb.addEventListener('change', (e) => {
                 isAuto = e.target.checked;
                 updateContainer();
+                scheduleSave();
             });
+            const stopHeaderDrag = (e) => e.stopPropagation();
+            [scaleWrap, autoLabel].forEach(el => {
+                el.addEventListener('mousedown', stopHeaderDrag);
+                el.addEventListener('touchstart', stopHeaderDrag, { passive: false });
+            });
+            const formatSegmentInput = (v) => String(parseFloat(Number(v).toFixed(4)));
 
-            const addSegment = (defaultStep, defaultParts = 3) => {
-                const rowModel = { step: parseFloat(defaultStep) || 1, parts: parseInt(defaultParts) || 3, renderGraphics: null };
+            const addSegment = (defaultStep, defaultParts = 3, defaultLength = null) => {
+                const rowModel = { step: parseFloat(defaultStep) || 1, parts: parseInt(defaultParts) || 3, length: 0, renderGraphics: null };
+                rowModel.length = defaultLength !== null ? (parseFloat(defaultLength) || rowModel.step * rowModel.parts) : rowModel.step * rowModel.parts;
                 rowsData.push(rowModel);
                 const row = document.createElement('div');
                 row.className = 'seg-row';
+                row._rowModel = rowModel;
                 const topArea = document.createElement('div');
                 topArea.className = 'seg-top';
                 const graphics = document.createElement('div');
@@ -1803,7 +1820,7 @@
                 const bottomArea = document.createElement('div');
                 bottomArea.className = 'seg-bottom';
                 bottomArea.appendChild(document.createTextNode('Шаг:'));
-                const stepInput = autoInput(rowModel.step.toString(), { fontSize: 16 });
+                const stepInput = autoInput(formatSegmentInput(rowModel.step), { fontSize: 16 });
                 bottomArea.appendChild(stepInput);
                 const divider = document.createElement('span');
                 divider.textContent = '|';
@@ -1811,7 +1828,7 @@
                 divider.style.margin = '0 6px';
                 bottomArea.appendChild(divider);
                 bottomArea.appendChild(document.createTextNode('Длина:'));
-                const lenInput = autoInput((rowModel.step * rowModel.parts).toString(), { fontSize: 16 });
+                const lenInput = autoInput(formatSegmentInput(rowModel.length), { fontSize: 16 });
                 bottomArea.appendChild(lenInput);
                 const delRowBtn = document.createElement('button');
                 delRowBtn.className = 'seg-row-del';
@@ -1829,14 +1846,22 @@
                 rowsContainer.appendChild(row);
 
                 stepInput.addEventListener('input', () => {
+                    if (syncing) return;
                     rowModel.step = parseInputVal(stepInput.value);
-                    updateInputUI(lenInput, rowModel.step * rowModel.parts);
+                    rowModel.length = rowModel.step * rowModel.parts;
+                    syncing = true;
+                    updateInputUI(lenInput, rowModel.length);
+                    syncing = false;
                     updateContainer();
                 });
                 lenInput.addEventListener('input', () => {
+                    if (syncing) return;
                     let totalLen = parseInputVal(lenInput.value);
+                    rowModel.length = totalLen;
                     rowModel.step = totalLen / rowModel.parts;
+                    syncing = true;
                     updateInputUI(stepInput, rowModel.step);
+                    syncing = false;
                     updateContainer();
                 });
 
@@ -1849,11 +1874,13 @@
                     mainLine.className = 'segment-main-line';
                     mainLine.style.width = totalWidth + 'px';
                     graphics.appendChild(mainLine);
+                    const labelEvery = Math.max(1, Math.ceil(32 / partWidth));
                     for (let i = 0; i <= rowModel.parts; i++) {
                         const tick = document.createElement('div');
                         tick.className = 'segment-tick';
                         tick.style.left = (i * partWidth) + 'px';
                         graphics.appendChild(tick);
+                        if (i !== 0 && i !== rowModel.parts && i % labelEvery !== 0) continue;
                         const label = document.createElement('div');
                         label.className = 'segment-label';
                         label.style.left = (i * partWidth) + 'px';
@@ -1875,7 +1902,10 @@
                         newParts = Math.max(1, Math.min(newParts, 150)); 
                         if (newParts !== rowModel.parts) {
                             rowModel.parts = newParts;
-                            updateInputUI(lenInput, rowModel.step * rowModel.parts);
+                            rowModel.length = rowModel.step * rowModel.parts;
+                            syncing = true;
+                            updateInputUI(lenInput, rowModel.length);
+                            syncing = false;
                             updateContainer();
                         }
                     };
@@ -1904,17 +1934,19 @@
             addBtn.addEventListener('touchstart', blockEvents, { passive: false });
 
             if (initData && initData.rows) {
-                isAuto = false;
-                autoCb.checked = false;
-                if (initData.scale) {
+                isAuto = initData.auto === true;
+                autoCb.checked = isAuto;
+                if (!isAuto && initData.scale) {
                     scaleInput.value = initData.scale;
-                    localUnitPx = parseFloat(initData.scale);
+                    localUnitPx = parseFloat(String(initData.scale).replace(',', '.')) || 20;
                 }
                 initData.rows.forEach(r => {
-                    const step = parseFloat(r.step) || 1;
-                    const len = parseFloat(r.len) || 3;
-                    addSegment(step, Math.round(len / step) || 3);
+                    const step = parseInputVal(String(r.step != null ? r.step : 1));
+                    const len = parseInputVal(String(r.len != null ? r.len : (step * 3)));
+                    const parts = parseInt(r.parts, 10) || Math.round(len / step) || 3;
+                    addSegment(len / parts, parts, len);
                 });
+                updateContainer();
             } else {
                 addSegment(1);
             }
