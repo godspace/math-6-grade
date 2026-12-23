@@ -221,6 +221,9 @@
             if (item._getGraphData) {
                 data.graphData = item._getGraphData();
             }
+            if (item._getGeoData) {
+                data.geoData = item._getGeoData();
+            }
             itemsData.push(data);
         });
         return {
@@ -281,7 +284,7 @@
                     item.style.zIndex = itemData.zIndex;
                     state.zIndex = Math.max(state.zIndex, itemData.zIndex);
                 }
-                if (itemData.type !== 'segment' && itemData.type !== 'graph' && !itemData.type.startsWith('col-') && itemData.inputs) {
+                if (itemData.type !== 'segment' && itemData.type !== 'graph' && itemData.type !== 'geometry' && !itemData.type.startsWith('col-') && itemData.inputs) {
                     const inputs = item.querySelectorAll('.smart-input');
                     itemData.inputs.forEach((val, i) => {
                         if (inputs[i]) {
@@ -1674,6 +1677,12 @@
         } else if (type === 'col-div') {
             item.classList.add('item-auto');
             buildColDivWidget(item, initData ? initData.colData : null);
+        } else if (type === 'geometry') {
+            item.classList.add('item-auto');
+            var geoApi = window.MathBoardGeometry.build(item, initData ? initData.geoData : null, {
+                onChange: scheduleSave
+            });
+            item._getGeoData = geoApi.getData;
         } else if (type === 'graph') {
             item.classList.add('item-auto');
             var graphApi = window.MathBoardGraph.build(item, initData ? initData.graphData : null, {
@@ -2055,9 +2064,10 @@
             const rect = viewport.getBoundingClientRect();
             const worldPos = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
             const isGraph = p.dataset.type === 'graph';
+            const isGeometry = p.dataset.type === 'geometry';
             const item = createItem(p.dataset.type, p.dataset.val,
-                worldPos.x - (isGraph ? 180 : 40),
-                worldPos.y - (isGraph ? 60 : 30));
+                worldPos.x - (isGeometry ? 280 : (isGraph ? 180 : 40)),
+                worldPos.y - (isGeometry ? 200 : (isGraph ? 60 : 30)));
             clearSelection();
             item.classList.add('selected');
             updateSelectionUI();
