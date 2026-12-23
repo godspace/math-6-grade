@@ -5,13 +5,13 @@ window.MathBoardGeometry = (function () {
     'use strict';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
-    const VB_W = 520;
-    const VB_H = 360;
-    const COLS = 12;
-    const ROWS = 8;
-    const CELL = 40;
+    const CELL = 36;
+    const COLS = 30;
+    const ROWS = 20;
     const OX = 20;
-    const OY = 340;
+    const OY = 20 + ROWS * CELL;
+    const VB_W = OX * 2 + COLS * CELL;
+    const VB_H = OY + 20;
 
     const HINTS = {
         rect: 'Прямоугольник: нажми на два противоположных угла.',
@@ -100,16 +100,6 @@ window.MathBoardGeometry = (function () {
         };
     }
 
-    function areaOf(points) {
-        let sum = 0;
-        for (let i = 0; i < points.length; i++) {
-            const a = points[i];
-            const b = points[(i + 1) % points.length];
-            sum += a.x * b.y - b.x * a.y;
-        }
-        return Math.abs(sum) / 2;
-    }
-
     function build(host, initialData, options) {
         const onChange = options && typeof options.onChange === 'function' ? options.onChange : function () {};
         const state = normalizeData(initialData);
@@ -128,7 +118,7 @@ window.MathBoardGeometry = (function () {
         title.textContent = 'Конструктор фигур';
         const scale = document.createElement('span');
         scale.className = 'geo-scale';
-        scale.textContent = '1 клетка = 1 см';
+        scale.textContent = '1 клетка = 1 см · поле прокручивается';
         const drag = document.createElement('span');
         drag.className = 'geo-drag';
         drag.title = 'Перетащить виджет';
@@ -175,6 +165,8 @@ window.MathBoardGeometry = (function () {
         const svg = document.createElementNS(SVG_NS, 'svg');
         svg.setAttribute('class', 'geo-svg');
         svg.setAttribute('viewBox', '0 0 ' + VB_W + ' ' + VB_H);
+        svg.setAttribute('width', VB_W);
+        svg.setAttribute('height', VB_H);
         svg.setAttribute('role', 'img');
         svg.setAttribute('aria-label', 'Сетка для построения геометрических фигур');
         canvasWrap.appendChild(svg);
@@ -349,11 +341,7 @@ window.MathBoardGeometry = (function () {
                 if (pts.length < 3) return;
                 const svgPoints = pts.map(function (p) { return svgX(p.x) + ',' + svgY(p.y); }).join(' ');
                 if (shape.type === 'triangle') {
-                    const area = areaOf(pts);
-                    const cx = pts.reduce(function (s, p) { return s + svgX(p.x); }, 0) / pts.length;
-                    const cy = pts.reduce(function (s, p) { return s + svgY(p.y); }, 0) / pts.length;
                     polygons += '<polygon points="' + svgPoints + '" class="geo-shape geo-shape-triangle"></polygon>';
-                    labels += measureText(cx, cy + 4, fmt(area) + ' см²', 'is-triangle');
                 } else {
                     const xs = pts.map(function (p) { return svgX(p.x); });
                     const ys = pts.map(function (p) { return svgY(p.y); });
@@ -368,7 +356,7 @@ window.MathBoardGeometry = (function () {
                         labels += measureText((minX + maxX) / 2, minY - 5, fmt(w) + ' см', 'is-side');
                         labels += '<text x="' + (minX - 6) + '" y="' + ((minY + maxY) / 2) + '" class="geo-measure is-side" text-anchor="end">' + esc(fmt(h) + ' см') + '</text>';
                     }
-                    labels += measureText(minX + 7, minY + 15, 'S = ' + fmt(areaOf(pts)) + ' см²', 'is-area');
+
                 }
             });
             return { polygons: polygons, labels: labels };
@@ -379,7 +367,7 @@ window.MathBoardGeometry = (function () {
             for (let i = 0; i <= COLS; i++) {
                 const x = svgX(i);
                 html += '<line x1="' + x + '" y1="' + svgY(ROWS) + '" x2="' + x + '" y2="' + svgY(0) + '" class="geo-grid-line"></line>';
-                html += '<text x="' + x + '" y="354" class="geo-axis-label" text-anchor="middle">' + i + '</text>';
+                html += '<text x="' + x + '" y="' + (VB_H - 6) + '" class="geo-axis-label" text-anchor="middle">' + i + '</text>';
             }
             for (let j = 0; j <= ROWS; j++) {
                 const y = svgY(j);
@@ -471,12 +459,10 @@ window.MathBoardGeometry = (function () {
         }
 
         function positionEditor(point) {
-            const svgRect = svg.getBoundingClientRect();
-            const wrapRect = canvasWrap.getBoundingClientRect();
-            const sx = svgRect.left - wrapRect.left + svgX(point.x) * svgRect.width / VB_W;
-            const sy = svgRect.top - wrapRect.top + svgY(point.y) * svgRect.height / VB_H;
-            labelEditor.style.left = sx + 'px';
-            labelEditor.style.top = sy + 'px';
+            const scaleX = svg.clientWidth / VB_W;
+            const scaleY = svg.clientHeight / VB_H;
+            labelEditor.style.left = (svgX(point.x) * scaleX) + 'px';
+            labelEditor.style.top = (svgY(point.y) * scaleY) + 'px';
         }
 
         function finishEditor(commit) {

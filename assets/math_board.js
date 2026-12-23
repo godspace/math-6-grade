@@ -2066,8 +2066,8 @@
             const isGraph = p.dataset.type === 'graph';
             const isGeometry = p.dataset.type === 'geometry';
             const item = createItem(p.dataset.type, p.dataset.val,
-                worldPos.x - (isGeometry ? 280 : (isGraph ? 180 : 40)),
-                worldPos.y - (isGeometry ? 200 : (isGraph ? 60 : 30)));
+                worldPos.x - (isGeometry ? 320 : (isGraph ? 180 : 40)),
+                worldPos.y - (isGeometry ? 230 : (isGraph ? 60 : 30)));
             clearSelection();
             item.classList.add('selected');
             updateSelectionUI();
