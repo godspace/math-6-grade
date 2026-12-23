@@ -14,12 +14,12 @@ window.MathBoardGeometry = (function () {
     const OY = 340;
 
     const HINTS = {
-        rect: 'Прямоугольник: нажми две противоположные вершины.',
-        square: 'Квадрат по диагонали: нажми две противоположные вершины.',
-        point: 'Точка: нажми на клетку.',
-        segment: 'Отрезок: нажми на две точки.',
-        triangle: 'Треугольник: нажми на три точки.',
-        label: 'Буква: нажми на точку, чтобы поменять подпись.'
+        rect: 'Прямоугольник: нажми на два противоположных угла.',
+        square: 'Квадрат: нажми на два противоположных угла.',
+        point: 'Точка: нажми на клетку — появится точка.',
+        segment: 'Отрезок: нажми на первую точку, затем на вторую.',
+        triangle: 'Треугольник: нажми на три точки — он появится сам.',
+        label: 'Подпись: нажми на точку и введи букву.'
     };
 
     function esc(value) {
@@ -115,6 +115,7 @@ window.MathBoardGeometry = (function () {
         const state = normalizeData(initialData);
         let mode = 'rect';
         let pending = [];
+        let previewPos = null;
         let editorPointId = null;
 
         const root = document.createElement('div');
@@ -124,7 +125,7 @@ window.MathBoardGeometry = (function () {
         head.className = 'geo-head';
         const title = document.createElement('span');
         title.className = 'geo-title';
-        title.textContent = 'Геометрия';
+        title.textContent = 'Конструктор фигур';
         const scale = document.createElement('span');
         scale.className = 'geo-scale';
         scale.textContent = '1 клетка = 1 см';
@@ -143,12 +144,12 @@ window.MathBoardGeometry = (function () {
         tools.setAttribute('role', 'toolbar');
         tools.setAttribute('aria-label', 'Инструменты геометрии');
         const toolDefs = [
-            ['rect', 'Прямоугольник'],
-            ['square', 'Квадрат по диагонали'],
-            ['point', 'Точка'],
-            ['segment', 'Отрезок'],
-            ['triangle', 'Треугольник'],
-            ['label', 'Буква']
+            ['rect', 'Прямоугольник', 'Прямоугольник по двум противоположным углам'],
+            ['square', 'Квадрат', 'Квадрат по двум противоположным углам'],
+            ['point', 'Точка', 'Поставить точку на клетку'],
+            ['segment', 'Отрезок', 'Соединить две точки отрезком'],
+            ['triangle', 'Треугольник', 'Треугольник по трём точкам'],
+            ['label', 'Подпись', 'Подписать или переименовать точку']
         ];
         const toolButtons = {};
         toolDefs.forEach(function (def) {
@@ -157,13 +158,15 @@ window.MathBoardGeometry = (function () {
             btn.className = 'geo-tool';
             btn.dataset.tool = def[0];
             btn.textContent = def[1];
+            btn.title = def[2];
+            btn.setAttribute('aria-label', def[2]);
             tools.appendChild(btn);
             toolButtons[def[0]] = btn;
         });
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'geo-tool geo-clear';
-        clearBtn.textContent = 'Очистить';
+        clearBtn.textContent = 'Очистить всё';
         tools.appendChild(clearBtn);
         root.appendChild(tools);
 
@@ -253,10 +256,35 @@ window.MathBoardGeometry = (function () {
             return true;
         }
 
+        function segmentIntersection(a, b, c, d) {
+            const rx = b.x - a.x;
+            const ry = b.y - a.y;
+            const sx = d.x - c.x;
+            const sy = d.y - c.y;
+            const denominator = rx * sy - ry * sx;
+            if (Math.abs(denominator) < 1e-9) return null;
+            const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator;
+            const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator;
+            if (t <= 1e-6 || t >= 1 - 1e-6 || u <= 1e-6 || u >= 1 - 1e-6) return null;
+            return { x: a.x + t * rx, y: a.y + t * ry };
+        }
+
         function addSegment(a, b) {
             if (!a || !b || a === b) return false;
             if (state.segments.some(function (s) { return (s.a === a && s.b === b) || (s.a === b && s.b === a); })) return true;
+            const existing = state.segments.slice();
             state.segments.push({ a: a, b: b });
+            const pa = findPoint(a);
+            const pb = findPoint(b);
+            existing.forEach(function (s) {
+                const pc = findPoint(s.a);
+                const pd = findPoint(s.b);
+                if (!pa || !pb || !pc || !pd) return;
+                const cross = segmentIntersection(pa, pb, pc, pd);
+                if (!cross) return;
+                if (state.points.some(function (p) { return Math.abs(p.x - cross.x) < 1e-6 && Math.abs(p.y - cross.y) < 1e-6; })) return;
+                addPoint(cross.x, cross.y);
+            });
             return true;
         }
 
@@ -370,11 +398,42 @@ window.MathBoardGeometry = (function () {
                 const y = svgY(p.y);
                 const selected = selectedPointClass(p.id);
                 html += '<g class="geo-point-group' + selected + '" data-point-id="' + p.id + '">' +
+                    '<circle cx="' + x + '" cy="' + y + '" r="12" class="geo-point-hit"></circle>' +
                     '<circle cx="' + x + '" cy="' + y + '" r="4" class="geo-point"></circle>' +
                     '<text x="' + (x + 7) + '" y="' + (y - 7) + '" class="geo-point-label" data-point-id="' + p.id + '">' + esc(p.label) + '</text>' +
                     '</g>';
             });
             return html;
+        }
+
+        function renderPreview() {
+            if (!previewPos || !pending.length) return '';
+            if (mode === 'rect') {
+                const a = pending[0];
+                const x = Math.min(svgX(a.x), svgX(previewPos.x));
+                const y = Math.min(svgY(a.y), svgY(previewPos.y));
+                const w = Math.abs(svgX(a.x) - svgX(previewPos.x));
+                const h = Math.abs(svgY(a.y) - svgY(previewPos.y));
+                if (w < 1 || h < 1) return '';
+                return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="geo-preview"></rect>';
+            }
+            if (mode === 'square') {
+                const a = pending[0];
+                return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
+            }
+            if (mode === 'segment') {
+                const a = findPoint(pending[0]);
+                if (!a) return '';
+                return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
+            }
+            if (mode === 'triangle') {
+                return pending.map(function (id) {
+                    const p = findPoint(id);
+                    if (!p) return '';
+                    return '<line x1="' + svgX(p.x) + '" y1="' + svgY(p.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
+                }).join('');
+            }
+            return '';
         }
 
         function render() {
@@ -390,6 +449,7 @@ window.MathBoardGeometry = (function () {
                     return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(b.x) + '" y2="' + svgY(b.y) + '" class="geo-segment"></line>';
                 }).join('') + '</g>' +
                 '<g class="geo-measures">' + shapeParts.labels + '</g>' +
+                '<g class="geo-preview-layer">' + renderPreview() + '</g>' +
                 '<g class="geo-points">' + renderPoints() + '</g>';
 
             Object.keys(toolButtons).forEach(function (key) {
@@ -402,11 +462,11 @@ window.MathBoardGeometry = (function () {
                 svg.innerHTML += '<circle cx="' + svgX(p.x) + '" cy="' + svgY(p.y) + '" r="5" class="geo-pending-point"></circle>';
             }
 
-            if (pending.length === 1 && mode === 'rect') hint.textContent = 'Прямоугольник: нажми на противоположный угол.';
-            else if (pending.length === 1 && mode === 'square') hint.textContent = 'Квадрат по диагонали: нажми на вторую вершину диагонали.';
-            else if (pending.length === 1 && mode === 'segment') hint.textContent = 'Отрезок: нажми на вторую точку.';
-            else if (pending.length === 2 && mode === 'triangle') hint.textContent = 'Треугольник: выбери третью точку.';
-            else if (pending.length === 1 && mode === 'triangle') hint.textContent = 'Треугольник: выбери вторую точку.';
+            if (pending.length === 1 && mode === 'rect') hint.textContent = 'Теперь нажми на противоположный угол.';
+            else if (pending.length === 1 && mode === 'square') hint.textContent = 'Теперь нажми на второй угол квадрата.';
+            else if (pending.length === 1 && mode === 'segment') hint.textContent = 'Теперь нажми на вторую точку.';
+            else if (pending.length === 2 && mode === 'triangle') hint.textContent = 'Осталось выбрать третью точку.';
+            else if (pending.length === 1 && mode === 'triangle') hint.textContent = 'Теперь выбери вторую точку.';
             else hint.textContent = HINTS[mode];
         }
 
@@ -447,6 +507,7 @@ window.MathBoardGeometry = (function () {
         function setMode(nextMode) {
             mode = nextMode;
             pending = [];
+            previewPos = null;
             finishEditor(false);
             render();
         }
@@ -519,6 +580,20 @@ window.MathBoardGeometry = (function () {
                 } else {
                     render();
                 }
+            }
+        });
+
+        svg.addEventListener('pointermove', function (evt) {
+            if (!pending.length || mode === 'point' || mode === 'label') return;
+            const pid = (mode === 'segment' || mode === 'triangle') ? pointIdFromEvent(evt) : null;
+            const point = pid ? findPoint(pid) : null;
+            previewPos = point || eventToGrid(evt);
+            render();
+        });
+        svg.addEventListener('pointerleave', function () {
+            if (previewPos) {
+                previewPos = null;
+                render();
             }
         });
 

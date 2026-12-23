@@ -65,3 +65,7 @@
     font: 700 13px/1 'Inter', Arial, sans-serif; user-select: text;
 }
 .geo-label-editor[hidden] { display: none; }
+
+.geo-point-hit { fill: transparent; stroke: none; pointer-events: all; }
+.geo-preview { fill: none; stroke: #6366f1; stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.geo-preview-layer { pointer-events: none; }
