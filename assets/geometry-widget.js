@@ -1,6 +1,6 @@
 /* Файл: assets/geometry-widget.js
-   Конструктор прямоугольников и треугольников для Math Board.
-   1 клетка = 1 см; всё хранится в geoData элемента доски. */
+   Универсальный конструктор фигур для Math Board.
+   1 клетка = 1 см; geoData v2 хранит точки, отрезки, фигуры и производные точки пересечений. */
 window.MathBoardGeometry = (function () {
     'use strict';
 
@@ -12,14 +12,30 @@ window.MathBoardGeometry = (function () {
     const OY = 20 + ROWS * CELL;
     const VB_W = OX * 2 + COLS * CELL;
     const VB_H = OY + 20;
+    const TOL = 1e-6;
+
+    const TOOL_DEFS = [
+        ['select', 'Выбор', 'Выбрать фигуру, отрезок или точку'],
+        ['rect', 'Прямоугольник', 'Прямоугольник по двум противоположным углам'],
+        ['square', 'Квадрат', 'Квадрат по стороне или по диагонали'],
+        ['point', 'Точка', 'Поставить точку на клетку'],
+        ['segment', 'Отрезок', 'Соединить две точки отрезком'],
+        ['triangle', 'Треугольник', 'Треугольник по трём точкам'],
+        ['label', 'Подпись', 'Подписать или переименовать точку']
+    ];
 
     const HINTS = {
+        select: 'Выбор: нажми на фигуру, отрезок или точку.',
         rect: 'Прямоугольник: нажми на два противоположных угла.',
-        square: 'Квадрат: нажми на два противоположных угла.',
         point: 'Точка: нажми на клетку — появится точка.',
         segment: 'Отрезок: нажми на первую точку, затем на вторую.',
         triangle: 'Треугольник: нажми на три точки — он появится сам.',
         label: 'Подпись: нажми на точку и введи букву.'
+    };
+
+    const SQUARE_HINTS = {
+        side: 'Квадрат: нажми на два соседних угла — они задают сторону.',
+        diagonal: 'Квадрат по диагонали: нажми на два противоположных угла.'
     };
 
     function esc(value) {
@@ -30,6 +46,10 @@ window.MathBoardGeometry = (function () {
 
     function clamp(value, min, max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    function near(a, b) {
+        return Math.abs(a.x - b.x) < TOL && Math.abs(a.y - b.y) < TOL;
     }
 
     function fmt(value) {
@@ -53,19 +73,23 @@ window.MathBoardGeometry = (function () {
             if (!Number.isFinite(x) || !Number.isFinite(y)) return;
             const oldId = raw.id !== undefined ? String(raw.id) : String(index + 1);
             const id = points.length + 1;
-            let label = String(raw.label || String.fromCharCode(65 + (index % 26)));
-            if (usedLabels.has(label)) {
+            let label = raw.label !== undefined
+                ? String(raw.label)
+                : String.fromCharCode(65 + (points.length % 26));
+            if (label && usedLabels.has(label)) {
                 let n = 1;
                 while (usedLabels.has(label + n)) n++;
                 label += n;
             }
-            usedLabels.add(label);
+            if (label) usedLabels.add(label);
             idMap.set(oldId, id);
             points.push({
                 id: id,
                 x: clamp(x, 0, COLS),
                 y: clamp(y, 0, ROWS),
-                label: label
+                label: label,
+                labelVisible: raw.labelVisible !== undefined ? !!raw.labelVisible : !!label,
+                derived: !!raw.derived
             });
         });
 
@@ -77,7 +101,7 @@ window.MathBoardGeometry = (function () {
             const b = idMap.get(String(raw.b));
             if (!a || !b || a === b) return;
             if (segments.some(function (s) { return (s.a === a && s.b === b) || (s.a === b && s.b === a); })) return;
-            segments.push({ a: a, b: b });
+            segments.push({ id: segments.length + 1, a: a, b: b });
         });
 
         const shapes = [];
@@ -89,24 +113,41 @@ window.MathBoardGeometry = (function () {
             if (raw.pts.length !== need) return;
             const ids = raw.pts.map(function (id) { return idMap.get(String(id)); });
             if (ids.some(function (id) { return !id; })) return;
-            shapes.push({ type: raw.type, pts: ids });
+            shapes.push({
+                id: shapes.length + 1,
+                type: raw.type,
+                pts: ids,
+                construction: raw.construction || (raw.type === 'square' ? 'diagonal' : '')
+            });
         });
 
         return {
+            v: 2,
             points: points,
             segments: segments,
             shapes: shapes,
-            nextPointId: points.length + 1
+            nextPointId: points.length + 1,
+            nextSegmentId: segments.length + 1,
+            nextShapeId: shapes.length + 1
         };
     }
 
     function build(host, initialData, options) {
         const onChange = options && typeof options.onChange === 'function' ? options.onChange : function () {};
         const state = normalizeData(initialData);
+
         let mode = 'rect';
+        let squareMode = 'side';
         let pending = [];
         let previewPos = null;
+        let selection = null;
         let editorPointId = null;
+        let notice = '';
+        let zoom = 1;
+        let panMode = false;
+        let panDrag = null;
+        let drag = null;
+        let suppressClick = false;
 
         const root = document.createElement('div');
         root.className = 'geo-container';
@@ -119,30 +160,22 @@ window.MathBoardGeometry = (function () {
         const scale = document.createElement('span');
         scale.className = 'geo-scale';
         scale.textContent = '1 клетка = 1 см · поле прокручивается';
-        const drag = document.createElement('span');
-        drag.className = 'geo-drag';
-        drag.title = 'Перетащить виджет';
-        drag.setAttribute('aria-hidden', 'true');
-        drag.textContent = '⠿';
+        const dragHandle = document.createElement('span');
+        dragHandle.className = 'geo-drag';
+        dragHandle.title = 'Перетащить виджет';
+        dragHandle.setAttribute('aria-hidden', 'true');
+        dragHandle.textContent = '⠿';
         head.appendChild(title);
         head.appendChild(scale);
-        head.appendChild(drag);
+        head.appendChild(dragHandle);
         root.appendChild(head);
 
         const tools = document.createElement('div');
         tools.className = 'geo-tools';
         tools.setAttribute('role', 'toolbar');
         tools.setAttribute('aria-label', 'Инструменты геометрии');
-        const toolDefs = [
-            ['rect', 'Прямоугольник', 'Прямоугольник по двум противоположным углам'],
-            ['square', 'Квадрат', 'Квадрат по двум противоположным углам'],
-            ['point', 'Точка', 'Поставить точку на клетку'],
-            ['segment', 'Отрезок', 'Соединить две точки отрезком'],
-            ['triangle', 'Треугольник', 'Треугольник по трём точкам'],
-            ['label', 'Подпись', 'Подписать или переименовать точку']
-        ];
         const toolButtons = {};
-        toolDefs.forEach(function (def) {
+        TOOL_DEFS.forEach(function (def) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'geo-tool';
@@ -156,9 +189,53 @@ window.MathBoardGeometry = (function () {
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'geo-tool geo-clear';
-        clearBtn.textContent = 'Очистить всё';
+        clearBtn.textContent = 'Очистить поле';
         tools.appendChild(clearBtn);
         root.appendChild(tools);
+
+        const squareModes = document.createElement('div');
+        squareModes.className = 'geo-square-modes';
+        squareModes.hidden = true;
+        const squareLabel = document.createElement('span');
+        squareLabel.textContent = 'Квадрат:';
+        squareModes.appendChild(squareLabel);
+        const squareModeButtons = {};
+        [['side', 'По стороне'], ['diagonal', 'По диагонали']].forEach(function (item) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'geo-square-mode';
+            btn.dataset.squareMode = item[0];
+            btn.textContent = item[1];
+            btn.title = item[0] === 'side'
+                ? 'Две соседние вершины задают сторону квадрата'
+                : 'Две противоположные вершины задают диагональ';
+            squareModes.appendChild(btn);
+            squareModeButtons[item[0]] = btn;
+        });
+        root.appendChild(squareModes);
+
+        const selectionPanel = document.createElement('div');
+        selectionPanel.className = 'geo-selection';
+        selectionPanel.hidden = true;
+        const selectionLabel = document.createElement('span');
+        selectionLabel.className = 'geo-selection-label';
+        selectionPanel.appendChild(selectionLabel);
+        const selectionButtons = {};
+        [
+            ['copy', 'Сделать копию'],
+            ['rotate-ccw', '↺ 90°'],
+            ['rotate-cw', '↻ 90°'],
+            ['delete', 'Удалить']
+        ].forEach(function (item) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'geo-selection-btn';
+            btn.dataset.geoAction = item[0];
+            btn.textContent = item[1];
+            selectionPanel.appendChild(btn);
+            selectionButtons[item[0]] = btn;
+        });
+        root.appendChild(selectionPanel);
 
         const canvasWrap = document.createElement('div');
         canvasWrap.className = 'geo-canvas-wrap';
@@ -179,6 +256,43 @@ window.MathBoardGeometry = (function () {
         canvasWrap.appendChild(labelEditor);
         root.appendChild(canvasWrap);
 
+        const viewControls = document.createElement('div');
+        viewControls.className = 'geo-view';
+        viewControls.setAttribute('role', 'group');
+        viewControls.setAttribute('aria-label', 'Масштаб и перемещение поля');
+        const zoomOutBtn = document.createElement('button');
+        zoomOutBtn.type = 'button';
+        zoomOutBtn.className = 'geo-view-btn';
+        zoomOutBtn.dataset.geoView = 'zoom-out';
+        zoomOutBtn.textContent = '−';
+        zoomOutBtn.title = 'Уменьшить поле';
+        const zoomLabel = document.createElement('span');
+        zoomLabel.className = 'geo-zoom-label';
+        zoomLabel.textContent = '100%';
+        const zoomInBtn = document.createElement('button');
+        zoomInBtn.type = 'button';
+        zoomInBtn.className = 'geo-view-btn';
+        zoomInBtn.dataset.geoView = 'zoom-in';
+        zoomInBtn.textContent = '+';
+        zoomInBtn.title = 'Увеличить поле';
+        const fitBtn = document.createElement('button');
+        fitBtn.type = 'button';
+        fitBtn.className = 'geo-view-btn';
+        fitBtn.dataset.geoView = 'fit';
+        fitBtn.textContent = 'Показать всё';
+        const panBtn = document.createElement('button');
+        panBtn.type = 'button';
+        panBtn.className = 'geo-view-btn';
+        panBtn.dataset.geoView = 'pan';
+        panBtn.textContent = 'Двигать поле';
+        panBtn.title = 'Перемещать поле, не рисуя';
+        viewControls.appendChild(zoomOutBtn);
+        viewControls.appendChild(zoomLabel);
+        viewControls.appendChild(zoomInBtn);
+        viewControls.appendChild(fitBtn);
+        viewControls.appendChild(panBtn);
+        root.appendChild(viewControls);
+
         const hint = document.createElement('div');
         hint.className = 'geo-hint';
         root.appendChild(hint);
@@ -189,8 +303,16 @@ window.MathBoardGeometry = (function () {
             return state.points.find(function (p) { return p.id === Number(id); });
         }
 
+        function findShape(id) {
+            return state.shapes.find(function (s) { return s.id === Number(id); });
+        }
+
+        function findSegment(id) {
+            return state.segments.find(function (s) { return s.id === Number(id); });
+        }
+
         function nextLabel() {
-            const used = new Set(state.points.map(function (p) { return p.label; }));
+            const used = new Set(state.points.filter(function (p) { return p.label; }).map(function (p) { return p.label; }));
             for (let i = 0; i < 26; i++) {
                 const letter = String.fromCharCode(65 + i);
                 if (!used.has(letter)) return letter;
@@ -200,16 +322,79 @@ window.MathBoardGeometry = (function () {
             return 'P' + n;
         }
 
-        function addPoint(x, y, label) {
-            const id = state.nextPointId++;
+        function addPoint(x, y, label, opts) {
+            opts = opts || {};
+            const hasLabel = label !== undefined;
+            const actualLabel = hasLabel ? String(label) : nextLabel();
+            const visible = opts.labelVisible !== undefined ? !!opts.labelVisible : !!actualLabel;
             const point = {
-                id: id,
+                id: state.nextPointId++,
                 x: clamp(x, 0, COLS),
                 y: clamp(y, 0, ROWS),
-                label: label || nextLabel()
+                label: actualLabel,
+                labelVisible: visible,
+                derived: !!opts.derived
             };
             state.points.push(point);
-            return id;
+            return point.id;
+        }
+
+        function pointUsedByShape(id) {
+            return state.shapes.some(function (s) { return s.pts.indexOf(id) >= 0; });
+        }
+
+        function pointUsedBySegment(id) {
+            return state.segments.some(function (s) { return s.a === id || s.b === id; });
+        }
+
+        function pointUsedByAnything(id) {
+            return pointUsedByShape(id) || pointUsedBySegment(id);
+        }
+
+        function segmentIntersection(a, b, c, d) {
+            if (!a || !b || !c || !d) return null;
+            const rx = b.x - a.x;
+            const ry = b.y - a.y;
+            const sx = d.x - c.x;
+            const sy = d.y - c.y;
+            const denominator = rx * sy - ry * sx;
+            if (Math.abs(denominator) < 1e-9) return null;
+            const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator;
+            const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator;
+            if (t <= TOL || t >= 1 - TOL || u <= TOL || u >= 1 - TOL) return null;
+            return { x: a.x + t * rx, y: a.y + t * ry };
+        }
+
+        function allIntersections() {
+            const out = [];
+            for (let i = 0; i < state.segments.length; i++) {
+                const sa = state.segments[i];
+                const a = findPoint(sa.a);
+                const b = findPoint(sa.b);
+                for (let j = i + 1; j < state.segments.length; j++) {
+                    const sb = state.segments[j];
+                    const c = findPoint(sb.a);
+                    const d = findPoint(sb.b);
+                    const cross = segmentIntersection(a, b, c, d);
+                    if (!cross) continue;
+                    if (!out.some(function (p) { return near(p, cross); })) out.push(cross);
+                }
+            }
+            return out;
+        }
+
+        function refreshDerivedPoints() {
+            const wanted = allIntersections();
+            state.points = state.points.filter(function (p) {
+                if (!p.derived) return true;
+                if (wanted.some(function (w) { return near(p, w); })) return true;
+                return pointUsedByShape(p.id);
+            });
+            wanted.forEach(function (w) {
+                if (!state.points.some(function (p) { return near(p, w); })) {
+                    addPoint(w.x, w.y, undefined, { derived: true });
+                }
+            });
         }
 
         function addRect(a, b) {
@@ -224,11 +409,36 @@ window.MathBoardGeometry = (function () {
                 addPoint(right, bottom),
                 addPoint(left, bottom)
             ];
-            state.shapes.push({ type: 'rect', pts: ids });
+            state.shapes.push({ id: state.nextShapeId++, type: 'rect', pts: ids, construction: 'opposite' });
             return true;
         }
 
-        function addSquare(a, b) {
+        function squareSideVertices(a, b) {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            if (dx === 0 && dy === 0) return null;
+            const px = -dy;
+            const py = dx;
+            const variants = [
+                [a, b, { x: b.x + px, y: b.y + py }, { x: a.x + px, y: a.y + py }],
+                [a, b, { x: b.x - px, y: b.y - py }, { x: a.x - px, y: a.y - py }]
+            ];
+            for (let i = 0; i < variants.length; i++) {
+                const verts = variants[i];
+                if (verts.every(function (p) { return p.x >= 0 && p.x <= COLS && p.y >= 0 && p.y <= ROWS; })) return verts;
+            }
+            return null;
+        }
+
+        function addSquareSide(a, b) {
+            const verts = squareSideVertices(a, b);
+            if (!verts) return false;
+            const ids = verts.map(function (p) { return addPoint(p.x, p.y); });
+            state.shapes.push({ id: state.nextShapeId++, type: 'square', pts: ids, construction: 'side' });
+            return true;
+        }
+
+        function addSquareDiag(a, b) {
             if (a.x === b.x && a.y === b.y) return false;
             const cx = (a.x + b.x) / 2;
             const cy = (a.y + b.y) / 2;
@@ -236,55 +446,354 @@ window.MathBoardGeometry = (function () {
             const hy = (b.y - a.y) / 2;
             const rx = -hy;
             const ry = hx;
-            const vertices = [
+            const verts = [
                 { x: a.x, y: a.y },
                 { x: cx + rx, y: cy + ry },
                 { x: b.x, y: b.y },
                 { x: cx - rx, y: cy - ry }
             ];
-            if (vertices.some(function (p) { return p.x < 0 || p.x > COLS || p.y < 0 || p.y > ROWS; })) return false;
-            const ids = vertices.map(function (p) { return addPoint(p.x, p.y); });
-            state.shapes.push({ type: 'square', pts: ids });
+            if (verts.some(function (p) { return p.x < 0 || p.x > COLS || p.y < 0 || p.y > ROWS; })) return false;
+            const ids = verts.map(function (p) { return addPoint(p.x, p.y); });
+            state.shapes.push({ id: state.nextShapeId++, type: 'square', pts: ids, construction: 'diagonal' });
             return true;
-        }
-
-        function segmentIntersection(a, b, c, d) {
-            const rx = b.x - a.x;
-            const ry = b.y - a.y;
-            const sx = d.x - c.x;
-            const sy = d.y - c.y;
-            const denominator = rx * sy - ry * sx;
-            if (Math.abs(denominator) < 1e-9) return null;
-            const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator;
-            const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator;
-            if (t <= 1e-6 || t >= 1 - 1e-6 || u <= 1e-6 || u >= 1 - 1e-6) return null;
-            return { x: a.x + t * rx, y: a.y + t * ry };
         }
 
         function addSegment(a, b) {
             if (!a || !b || a === b) return false;
             if (state.segments.some(function (s) { return (s.a === a && s.b === b) || (s.a === b && s.b === a); })) return true;
-            const existing = state.segments.slice();
-            state.segments.push({ a: a, b: b });
-            const pa = findPoint(a);
-            const pb = findPoint(b);
-            existing.forEach(function (s) {
-                const pc = findPoint(s.a);
-                const pd = findPoint(s.b);
-                if (!pa || !pb || !pc || !pd) return;
-                const cross = segmentIntersection(pa, pb, pc, pd);
-                if (!cross) return;
-                if (state.points.some(function (p) { return Math.abs(p.x - cross.x) < 1e-6 && Math.abs(p.y - cross.y) < 1e-6; })) return;
-                addPoint(cross.x, cross.y);
-            });
+            state.segments.push({ id: state.nextSegmentId++, a: a, b: b });
+            refreshDerivedPoints();
             return true;
         }
 
         function addTriangle(ids) {
-            if (ids.length !== 3) return;
             const unique = Array.from(new Set(ids));
-            if (unique.length !== 3) return;
-            state.shapes.push({ type: 'triangle', pts: unique });
+            if (unique.length !== 3) return false;
+            state.shapes.push({ id: state.nextShapeId++, type: 'triangle', pts: unique, construction: '' });
+            return true;
+        }
+
+        function shapeIndependent(shape) {
+            return shape.pts.every(function (pid) {
+                const inOtherShape = state.shapes.some(function (s) {
+                    return s.id !== shape.id && s.pts.indexOf(pid) >= 0;
+                });
+                return !inOtherShape && !pointUsedBySegment(pid);
+            });
+        }
+
+        function segmentHasUsedDerived(seg) {
+            const a = findPoint(seg.a);
+            const b = findPoint(seg.b);
+            if (!a || !b) return false;
+            return state.points.some(function (p) {
+                if (!p.derived || !pointUsedByShape(p.id)) return false;
+                return state.segments.some(function (other) {
+                    if (other.id === seg.id) return false;
+                    const c = findPoint(other.a);
+                    const d = findPoint(other.b);
+                    const cross = segmentIntersection(a, b, c, d);
+                    return !!cross && near(cross, p);
+                });
+            });
+        }
+
+        function segmentIndependent(seg) {
+            if (segmentHasUsedDerived(seg)) return false;
+            return [seg.a, seg.b].every(function (pid) {
+                const inShape = state.shapes.some(function (s) { return s.pts.indexOf(pid) >= 0; });
+                const inOther = state.segments.some(function (s) {
+                    return s.id !== seg.id && (s.a === pid || s.b === pid);
+                });
+                return !inShape && !inOther;
+            });
+        }
+
+        function selectionPoints(sel) {
+            if (!sel) return [];
+            if (sel.type === 'shape') {
+                const shape = findShape(sel.id);
+                return shape ? shape.pts.map(findPoint).filter(Boolean) : [];
+            }
+            if (sel.type === 'segment') {
+                const seg = findSegment(sel.id);
+                return seg ? [findPoint(seg.a), findPoint(seg.b)].filter(Boolean) : [];
+            }
+            const point = findPoint(sel.id);
+            return point ? [point] : [];
+        }
+
+        function selectionIsIndependent(sel) {
+            if (!sel || sel.type === 'point') return false;
+            if (sel.type === 'shape') {
+                const shape = findShape(sel.id);
+                return !!shape && shapeIndependent(shape);
+            }
+            const seg = findSegment(sel.id);
+            return !!seg && segmentIndependent(seg);
+        }
+
+        function selectionTypeLabel(sel) {
+            if (!sel) return '';
+            if (sel.type === 'point') return 'точка';
+            if (sel.type === 'segment') return 'отрезок';
+            const shape = findShape(sel.id);
+            if (!shape) return 'фигура';
+            if (shape.type === 'triangle') return 'треугольник';
+            if (shape.type === 'square') return 'квадрат';
+            return 'прямоугольник';
+        }
+
+        function changed() {
+            render();
+            onChange();
+        }
+
+        function setNotice(text) {
+            notice = text || '';
+            render();
+        }
+
+        function clearSelection() {
+            selection = null;
+        }
+
+        function cleanupPoints(candidateIds) {
+            const used = new Set();
+            state.shapes.forEach(function (s) { s.pts.forEach(function (id) { used.add(id); }); });
+            state.segments.forEach(function (s) { used.add(s.a); used.add(s.b); });
+            state.points = state.points.filter(function (p) {
+                return used.has(p.id) || candidateIds.indexOf(p.id) < 0;
+            });
+        }
+
+        function copyPointAt(p, dx, dy) {
+            return addPoint(p.x + dx, p.y + dy, '', { labelVisible: false });
+        }
+
+        function copyOffset(points) {
+            let dx = 1;
+            let dy = 0;
+            const inside = function (x, y) { return x >= 0 && x <= COLS && y >= 0 && y <= ROWS; };
+            if (!points.every(function (p) { return inside(p.x + dx, p.y + dy); })) {
+                dx = -1;
+                if (!points.every(function (p) { return inside(p.x + dx, p.y + dy); })) {
+                    dx = 0;
+                    dy = 1;
+                    if (!points.every(function (p) { return inside(p.x + dx, p.y + dy); })) {
+                        dy = -1;
+                        if (!points.every(function (p) { return inside(p.x + dx, p.y + dy); })) return { dx: 0, dy: 0 };
+                    }
+                }
+            }
+            return { dx: dx, dy: dy };
+        }
+
+        function copySelection() {
+            if (!selection) return;
+            const pts = selectionPoints(selection);
+            if (!pts.length) return;
+            const offset = copyOffset(pts);
+            if (selection.type === 'shape') {
+                const shape = findShape(selection.id);
+                if (!shape) return;
+                const map = new Map();
+                const ids = shape.pts.map(function (pid) {
+                    const p = findPoint(pid);
+                    const nid = copyPointAt(p, offset.dx, offset.dy);
+                    map.set(pid, nid);
+                    return nid;
+                });
+                const copy = {
+                    id: state.nextShapeId++,
+                    type: shape.type,
+                    pts: ids,
+                    construction: shape.construction || ''
+                };
+                state.shapes.push(copy);
+                selection = { type: 'shape', id: copy.id };
+            } else if (selection.type === 'segment') {
+                const seg = findSegment(selection.id);
+                if (!seg) return;
+                const a = findPoint(seg.a);
+                const b = findPoint(seg.b);
+                if (!a || !b) return;
+                const na = copyPointAt(a, offset.dx, offset.dy);
+                const nb = copyPointAt(b, offset.dx, offset.dy);
+                const newSeg = { id: state.nextSegmentId++, a: na, b: nb };
+                state.segments.push(newSeg);
+                refreshDerivedPoints();
+                selection = { type: 'segment', id: newSeg.id };
+            } else {
+                const p = findPoint(selection.id);
+                if (!p) return;
+                const id = copyPointAt(p, offset.dx, offset.dy);
+                selection = { type: 'point', id: id };
+            }
+            notice = 'Копия готова — её можно перетащить.';
+            changed();
+        }
+
+        function rotateSelection(direction) {
+            if (!selection || selection.type === 'point') return;
+            if (!selectionIsIndependent(selection)) {
+                setNotice('Вершины связаны с другими объектами. Сделай копию.');
+                return;
+            }
+            const pts = selectionPoints(selection);
+            if (!pts.length) return;
+            const cx = pts.reduce(function (sum, p) { return sum + p.x; }, 0) / pts.length;
+            const cy = pts.reduce(function (sum, p) { return sum + p.y; }, 0) / pts.length;
+            const angle = direction * Math.PI / 2;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const next = pts.map(function (p) {
+                const dx = p.x - cx;
+                const dy = p.y - cy;
+                return {
+                    point: p,
+                    x: Math.round((cx + dx * cos - dy * sin) * 1e6) / 1e6,
+                    y: Math.round((cy + dx * sin + dy * cos) * 1e6) / 1e6
+                };
+            });
+            if (next.some(function (p) { return p.x < 0 || p.x > COLS || p.y < 0 || p.y > ROWS; })) {
+                setNotice('После поворота фигура не помещается в поле.');
+                return;
+            }
+            next.forEach(function (item) {
+                item.point.x = item.x;
+                item.point.y = item.y;
+            });
+            if (selection.type === 'segment') refreshDerivedPoints();
+            changed();
+        }
+
+        function deleteSelection() {
+            if (!selection) return;
+            if (selection.type === 'point') {
+                const p = findPoint(selection.id);
+                if (!p) return;
+                if (pointUsedByAnything(p.id)) {
+                    setNotice('Точка входит в фигуру или отрезок. Сначала удали их.');
+                    return;
+                }
+                state.points = state.points.filter(function (x) { return x.id !== p.id; });
+                refreshDerivedPoints();
+            } else if (selection.type === 'shape') {
+                const shape = findShape(selection.id);
+                if (!shape) return;
+                const candidates = shape.pts.slice();
+                state.shapes = state.shapes.filter(function (s) { return s.id !== shape.id; });
+                cleanupPoints(candidates);
+                refreshDerivedPoints();
+            } else if (selection.type === 'segment') {
+                const seg = findSegment(selection.id);
+                if (!seg) return;
+                if (segmentHasUsedDerived(seg)) {
+                    setNotice('На этом отрезке есть точка пересечения, которая используется фигурой. Сначала убери фигуру.');
+                    return;
+                }
+                const candidates = [seg.a, seg.b];
+                state.segments = state.segments.filter(function (s) { return s.id !== seg.id; });
+                cleanupPoints(candidates);
+                refreshDerivedPoints();
+            }
+            selection = null;
+            notice = '';
+            changed();
+        }
+
+        function startPan(evt) {
+            panDrag = {
+                x: evt.clientX,
+                y: evt.clientY,
+                left: canvasWrap.scrollLeft,
+                top: canvasWrap.scrollTop
+            };
+            const move = function (e) {
+                if (!panDrag) return;
+                canvasWrap.scrollLeft = panDrag.left - (e.clientX - panDrag.x);
+                canvasWrap.scrollTop = panDrag.top - (e.clientY - panDrag.y);
+            };
+            const up = function () {
+                panDrag = null;
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+                window.removeEventListener('pointercancel', up);
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 50);
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
+            evt.preventDefault();
+        }
+
+        function startMove(evt) {
+            if (!selection || selection.type === 'point') return;
+            if (!selectionIsIndependent(selection)) {
+                setNotice('Вершины связаны с другими объектами. Сделай копию.');
+                return;
+            }
+            const pts = selectionPoints(selection);
+            if (!pts.length) return;
+            drag = {
+                selection: selection,
+                start: eventToGrid(evt),
+                points: pts.map(function (p) { return { point: p, x: p.x, y: p.y }; }),
+                moved: false
+            };
+            const move = function (e) {
+                if (!drag) return;
+                const pos = eventToGrid(e);
+                const dx = Math.round(pos.x - drag.start.x);
+                const dy = Math.round(pos.y - drag.start.y);
+                if (!dx && !dy) return;
+                if (drag.points.some(function (item) {
+                    const x = item.x + dx;
+                    const y = item.y + dy;
+                    return x < 0 || x > COLS || y < 0 || y > ROWS;
+                })) return;
+                drag.points.forEach(function (item) {
+                    item.point.x = item.x + dx;
+                    item.point.y = item.y + dy;
+                });
+                drag.moved = true;
+                render();
+            };
+            const up = function () {
+                if (!drag) return;
+                const moved = drag.moved;
+                const type = drag.selection.type;
+                drag = null;
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+                window.removeEventListener('pointercancel', up);
+                if (moved) {
+                    if (type === 'segment') refreshDerivedPoints();
+                    changed();
+                } else {
+                    render();
+                }
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 50);
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
+            evt.preventDefault();
+        }
+
+        function objectFromEvent(evt) {
+            const target = evt.target;
+            if (!target || !target.closest) return null;
+            const pointEl = target.closest('[data-point-id]');
+            if (pointEl) return { type: 'point', id: Number(pointEl.getAttribute('data-point-id')) };
+            const shapeEl = target.closest('[data-shape-id]');
+            if (shapeEl) return { type: 'shape', id: Number(shapeEl.getAttribute('data-shape-id')) };
+            const segEl = target.closest('[data-segment-id]');
+            if (segEl) return { type: 'segment', id: Number(segEl.getAttribute('data-segment-id')) };
+            return null;
         }
 
         function eventToGrid(evt) {
@@ -303,63 +812,59 @@ window.MathBoardGeometry = (function () {
             return el ? Number(el.getAttribute('data-point-id')) : null;
         }
 
-        function changed() {
-            render();
-            onChange();
+        function shapeIdFromEvent(evt) {
+            const target = evt.target;
+            const el = target && target.closest ? target.closest('[data-shape-id]') : null;
+            return el ? Number(el.getAttribute('data-shape-id')) : null;
         }
 
-        function clearAll() {
-            if (!state.points.length && !state.shapes.length && !state.segments.length) return;
-            if (!window.confirm('Очистить все построения?')) return;
-            state.points = [];
-            state.shapes = [];
-            state.segments = [];
-            state.nextPointId = 1;
-            pending = [];
-            editorPointId = null;
-            labelEditor.hidden = true;
-            changed();
+        function segmentIdFromEvent(evt) {
+            const target = evt.target;
+            const el = target && target.closest ? target.closest('[data-segment-id]') : null;
+            return el ? Number(el.getAttribute('data-segment-id')) : null;
         }
 
-        function selectedPointClass(id) {
-            return pending.indexOf(id) >= 0 ? ' is-selected' : '';
+        function currentSquareHint() {
+            return squareMode === 'side' ? SQUARE_HINTS.side : SQUARE_HINTS.diagonal;
         }
 
-        function shapePoints(shape) {
-            return shape.pts.map(findPoint).filter(Boolean);
-        }
-
-        function measureText(x, y, text, cls) {
-            return '<text x="' + x + '" y="' + y + '" class="geo-measure ' + (cls || '') + '">' + esc(text) + '</text>';
+        function shapeMeta(shape) {
+            const pts = shape.pts.map(findPoint).filter(Boolean);
+            if (pts.length < 3) return '';
+            const svgPoints = pts.map(function (p) { return svgX(p.x) + ',' + svgY(p.y); }).join(' ');
+            const selected = selection && selection.type === 'shape' && selection.id === shape.id ? ' is-selected' : '';
+            let html = '<polygon points="' + svgPoints + '" class="geo-shape ' +
+                (shape.type === 'triangle' ? 'geo-shape-triangle' : 'geo-shape-rect') + selected +
+                '" data-shape-id="' + shape.id + '"></polygon>';
+            if (shape.type === 'rect') {
+                const xs = pts.map(function (p) { return svgX(p.x); });
+                const ys = pts.map(function (p) { return svgY(p.y); });
+                const minX = Math.min.apply(null, xs);
+                const maxX = Math.max.apply(null, xs);
+                const minY = Math.min.apply(null, ys);
+                const maxY = Math.max.apply(null, ys);
+                const w = (maxX - minX) / CELL;
+                const h = (maxY - minY) / CELL;
+                html += '<g class="geo-measures">' +
+                    '<text x="' + (minX + maxX) / 2 + '" y="' + (minY - 5) + '" class="geo-measure is-side">' + esc(fmt(w) + ' см') + '</text>' +
+                    '<text x="' + (minX - 6) + '" y="' + (minY + maxY) / 2 + '" class="geo-measure is-side" text-anchor="end">' + esc(fmt(h) + ' см') + '</text>' +
+                    '</g>';
+            }
+            return html;
         }
 
         function renderShapes() {
-            let polygons = '';
-            let labels = '';
-            state.shapes.forEach(function (shape) {
-                const pts = shapePoints(shape);
-                if (pts.length < 3) return;
-                const svgPoints = pts.map(function (p) { return svgX(p.x) + ',' + svgY(p.y); }).join(' ');
-                if (shape.type === 'triangle') {
-                    polygons += '<polygon points="' + svgPoints + '" class="geo-shape geo-shape-triangle"></polygon>';
-                } else {
-                    const xs = pts.map(function (p) { return svgX(p.x); });
-                    const ys = pts.map(function (p) { return svgY(p.y); });
-                    const minX = Math.min.apply(null, xs);
-                    const maxX = Math.max.apply(null, xs);
-                    const minY = Math.min.apply(null, ys);
-                    const maxY = Math.max.apply(null, ys);
-                    const w = (maxX - minX) / CELL;
-                    const h = (maxY - minY) / CELL;
-                    polygons += '<polygon points="' + svgPoints + '" class="geo-shape geo-shape-rect"></polygon>';
-                    if (shape.type === 'rect') {
-                        labels += measureText((minX + maxX) / 2, minY - 5, fmt(w) + ' см', 'is-side');
-                        labels += '<text x="' + (minX - 6) + '" y="' + ((minY + maxY) / 2) + '" class="geo-measure is-side" text-anchor="end">' + esc(fmt(h) + ' см') + '</text>';
-                    }
+            return state.shapes.map(shapeMeta).join('');
+        }
 
-                }
-            });
-            return { polygons: polygons, labels: labels };
+        function renderSegments() {
+            return state.segments.map(function (s) {
+                const a = findPoint(s.a);
+                const b = findPoint(s.b);
+                if (!a || !b) return '';
+                const selected = selection && selection.type === 'segment' && selection.id === s.id ? ' is-selected' : '';
+                return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(b.x) + '" y2="' + svgY(b.y) + '" class="geo-segment' + selected + '" data-segment-id="' + s.id + '"></line>';
+            }).join('');
         }
 
         function renderGrid() {
@@ -384,12 +889,15 @@ window.MathBoardGeometry = (function () {
             state.points.forEach(function (p) {
                 const x = svgX(p.x);
                 const y = svgY(p.y);
-                const selected = selectedPointClass(p.id);
+                const selected = (selection && selection.type === 'point' && selection.id === p.id) ||
+                    pending.indexOf(p.id) >= 0 ? ' is-selected' : '';
                 html += '<g class="geo-point-group' + selected + '" data-point-id="' + p.id + '">' +
-                    '<circle cx="' + x + '" cy="' + y + '" r="12" class="geo-point-hit"></circle>' +
-                    '<circle cx="' + x + '" cy="' + y + '" r="4" class="geo-point"></circle>' +
-                    '<text x="' + (x + 7) + '" y="' + (y - 7) + '" class="geo-point-label" data-point-id="' + p.id + '">' + esc(p.label) + '</text>' +
-                    '</g>';
+                    '<circle cx="' + x + '" cy="' + y + '" r="22" class="geo-point-hit"></circle>' +
+                    '<circle cx="' + x + '" cy="' + y + '" r="4" class="geo-point"></circle>';
+                if (p.label && p.labelVisible) {
+                    html += '<text x="' + (x + 7) + '" y="' + (y - 7) + '" class="geo-point-label" data-point-id="' + p.id + '">' + esc(p.label) + '</text>';
+                }
+                html += '</g>';
             });
             return html;
         }
@@ -407,6 +915,11 @@ window.MathBoardGeometry = (function () {
             }
             if (mode === 'square') {
                 const a = pending[0];
+                if (squareMode === 'side') {
+                    const verts = squareSideVertices(a, previewPos);
+                    if (!verts) return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
+                    return '<polygon points="' + verts.map(function (p) { return svgX(p.x) + ',' + svgY(p.y); }).join(' ') + '" class="geo-preview"></polygon>';
+                }
                 return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
             }
             if (mode === 'segment') {
@@ -424,58 +937,107 @@ window.MathBoardGeometry = (function () {
             return '';
         }
 
-        function render() {
-            svg.innerHTML = renderGrid();
-            const base = svg.innerHTML;
-            const shapeParts = renderShapes();
-            svg.innerHTML = base +
-                '<g class="geo-shapes">' + shapeParts.polygons + '</g>' +
-                '<g class="geo-segments">' + state.segments.map(function (s) {
-                    const a = findPoint(s.a);
-                    const b = findPoint(s.b);
-                    if (!a || !b) return '';
-                    return '<line x1="' + svgX(a.x) + '" y1="' + svgY(a.y) + '" x2="' + svgX(b.x) + '" y2="' + svgY(b.y) + '" class="geo-segment"></line>';
-                }).join('') + '</g>' +
-                '<g class="geo-measures">' + shapeParts.labels + '</g>' +
-                '<g class="geo-preview-layer">' + renderPreview() + '</g>' +
-                '<g class="geo-points">' + renderPoints() + '</g>';
+        function renderSelectionPanel() {
+            selectionPanel.hidden = !(mode === 'select' && selection);
+            if (selectionPanel.hidden) return;
+            selectionLabel.textContent = 'Выбрано: ' + selectionTypeLabel(selection);
+            selectionButtons.copy.disabled = false;
+            selectionButtons.delete.disabled = false;
+            selectionButtons['rotate-ccw'].disabled = selection.type === 'point';
+            selectionButtons['rotate-cw'].disabled = selection.type === 'point';
+        }
 
+        function renderHint() {
+            if (notice) {
+                hint.textContent = notice;
+                return;
+            }
+            if (mode === 'select') {
+                hint.textContent = selection
+                    ? 'Можно перетащить фигуру или нажать «Сделать копию».'
+                    : HINTS.select;
+                return;
+            }
+            if (mode === 'square') {
+                if (pending.length === 1) {
+                    hint.textContent = squareMode === 'side'
+                        ? 'Теперь нажми на соседнюю вершину.'
+                        : 'Теперь нажми на второй угол диагонали.';
+                } else {
+                    hint.textContent = currentSquareHint();
+                }
+                return;
+            }
+            if (pending.length === 1 && mode === 'rect') hint.textContent = 'Теперь нажми на противоположный угол.';
+            else if (pending.length === 1 && mode === 'segment') hint.textContent = 'Теперь нажми на вторую точку.';
+            else if (pending.length === 2 && mode === 'triangle') hint.textContent = 'Осталось выбрать третью точку.';
+            else if (pending.length === 1 && mode === 'triangle') hint.textContent = 'Теперь выбери вторую точку.';
+            else hint.textContent = HINTS[mode] || '';
+        }
+
+        function render() {
+            root.classList.toggle('is-select', mode === 'select');
+            root.classList.toggle('is-pan', panMode);
             Object.keys(toolButtons).forEach(function (key) {
                 toolButtons[key].classList.toggle('is-active', key === mode);
                 toolButtons[key].setAttribute('aria-pressed', key === mode ? 'true' : 'false');
             });
-
+            squareModes.hidden = mode !== 'square';
+            Object.keys(squareModeButtons).forEach(function (key) {
+                squareModeButtons[key].classList.toggle('is-active', key === squareMode);
+                squareModeButtons[key].setAttribute('aria-pressed', key === squareMode ? 'true' : 'false');
+            });
+            renderSelectionPanel();
+            renderHint();
+            const parts = [
+                renderGrid(),
+                '<g class="geo-shapes">' + renderShapes() + '</g>',
+                '<g class="geo-segments">' + renderSegments() + '</g>',
+                '<g class="geo-preview-layer">' + renderPreview() + '</g>',
+                '<g class="geo-points">' + renderPoints() + '</g>'
+            ];
+            svg.innerHTML = parts.join('');
             if (pending.length && (mode === 'rect' || mode === 'square')) {
                 const p = pending[0];
                 svg.innerHTML += '<circle cx="' + svgX(p.x) + '" cy="' + svgY(p.y) + '" r="5" class="geo-pending-point"></circle>';
             }
-
-            if (pending.length === 1 && mode === 'rect') hint.textContent = 'Теперь нажми на противоположный угол.';
-            else if (pending.length === 1 && mode === 'square') hint.textContent = 'Теперь нажми на второй угол квадрата.';
-            else if (pending.length === 1 && mode === 'segment') hint.textContent = 'Теперь нажми на вторую точку.';
-            else if (pending.length === 2 && mode === 'triangle') hint.textContent = 'Осталось выбрать третью точку.';
-            else if (pending.length === 1 && mode === 'triangle') hint.textContent = 'Теперь выбери вторую точку.';
-            else hint.textContent = HINTS[mode];
         }
 
-        function positionEditor(point) {
-            const scaleX = svg.clientWidth / VB_W;
-            const scaleY = svg.clientHeight / VB_H;
-            labelEditor.style.left = (svgX(point.x) * scaleX) + 'px';
-            labelEditor.style.top = (svgY(point.y) * scaleY) + 'px';
+        function applyZoom(next) {
+            zoom = clamp(next, 0.25, 1.5);
+            svg.style.width = Math.round(VB_W * zoom) + 'px';
+            svg.style.height = Math.round(VB_H * zoom) + 'px';
+            zoomLabel.textContent = Math.round(zoom * 100) + '%';
         }
 
-        function finishEditor(commit) {
-            if (!editorPointId) return;
-            const id = editorPointId;
-            editorPointId = null;
-            const point = findPoint(id);
-            const value = labelEditor.value.trim();
-            labelEditor.hidden = true;
-            if (commit && point && value && value !== point.label) {
-                point.label = value.slice(0, 4);
-                changed();
-            }
+        function fitView() {
+            const fit = Math.min(
+                (canvasWrap.clientWidth - 2) / VB_W,
+                (canvasWrap.clientHeight - 2) / VB_H
+            );
+            applyZoom(fit);
+            canvasWrap.scrollLeft = 0;
+            canvasWrap.scrollTop = 0;
+        }
+
+        function setMode(nextMode) {
+            mode = nextMode;
+            pending = [];
+            previewPos = null;
+            notice = '';
+            panMode = false;
+            drag = null;
+            finishEditor(false);
+            if (nextMode !== 'select') selection = null;
+            render();
+        }
+
+        function setSquareMode(nextMode) {
+            squareMode = nextMode;
+            pending = [];
+            previewPos = null;
+            notice = '';
+            render();
         }
 
         function openEditor(pointId) {
@@ -483,33 +1045,94 @@ window.MathBoardGeometry = (function () {
             if (!point) return;
             finishEditor(true);
             editorPointId = point.id;
-            positionEditor(point);
+            const scaleX = svg.clientWidth / VB_W;
+            const scaleY = svg.clientHeight / VB_H;
+            labelEditor.style.left = (svgX(point.x) * scaleX) + 'px';
+            labelEditor.style.top = (svgY(point.y) * scaleY) + 'px';
             labelEditor.value = point.label;
             labelEditor.hidden = false;
             labelEditor.focus();
             labelEditor.select();
         }
 
-        function setMode(nextMode) {
-            mode = nextMode;
-            pending = [];
-            previewPos = null;
-            finishEditor(false);
-            render();
+        function finishEditor(commit) {
+            if (!editorPointId) return;
+            const id = editorPointId;
+            editorPointId = null;
+            const point = findPoint(id);
+            const value = labelEditor.value.trim().slice(0, 4);
+            labelEditor.hidden = true;
+            if (!commit || !point) {
+                render();
+                return;
+            }
+            if (value && state.points.some(function (p) { return p.id !== id && p.label === value; })) {
+                notice = 'Такая буква уже есть — выбери другую.';
+                render();
+                return;
+            }
+            point.label = value;
+            point.labelVisible = !!value;
+            changed();
         }
 
-        toolDefs.forEach(function (def) {
+        function clearAll() {
+            if (!state.points.length && !state.shapes.length && !state.segments.length) return;
+            if (!window.confirm('Очистить все построения?')) return;
+            state.points = [];
+            state.shapes = [];
+            state.segments = [];
+            state.nextPointId = 1;
+            state.nextSegmentId = 1;
+            state.nextShapeId = 1;
+            selection = null;
+            pending = [];
+            editorPointId = null;
+            labelEditor.hidden = true;
+            notice = '';
+            changed();
+        }
+
+        TOOL_DEFS.forEach(function (def) {
             toolButtons[def[0]].addEventListener('click', function () { setMode(def[0]); });
         });
         clearBtn.addEventListener('click', clearAll);
+        Object.keys(squareModeButtons).forEach(function (key) {
+            squareModeButtons[key].addEventListener('click', function () { setSquareMode(key); });
+        });
+        Object.keys(selectionButtons).forEach(function (key) {
+            selectionButtons[key].addEventListener('click', function () {
+                if (key === 'copy') copySelection();
+                else if (key === 'rotate-ccw') rotateSelection(-1);
+                else if (key === 'rotate-cw') rotateSelection(1);
+                else if (key === 'delete') deleteSelection();
+            });
+        });
+        zoomOutBtn.addEventListener('click', function () { applyZoom(zoom / 1.15); });
+        zoomInBtn.addEventListener('click', function () { applyZoom(zoom * 1.15); });
+        fitBtn.addEventListener('click', fitView);
+        panBtn.addEventListener('click', function () {
+            panMode = !panMode;
+            panBtn.classList.toggle('is-active', panMode);
+            panBtn.setAttribute('aria-pressed', panMode ? 'true' : 'false');
+            notice = panMode ? 'Тяни поле, чтобы двигать его. Рисование выключено.' : '';
+            render();
+        });
 
         svg.addEventListener('click', function (evt) {
+            if (suppressClick || panMode) return;
+            if (mode === 'select') {
+                selection = objectFromEvent(evt);
+                notice = '';
+                render();
+                return;
+            }
+            notice = '';
             const pointId = pointIdFromEvent(evt);
             if (mode === 'label') {
                 if (pointId) openEditor(pointId);
                 return;
             }
-
             if (mode === 'point') {
                 const pos = eventToGrid(evt);
                 if (state.points.some(function (p) { return p.x === pos.x && p.y === pos.y; })) return;
@@ -517,7 +1140,6 @@ window.MathBoardGeometry = (function () {
                 changed();
                 return;
             }
-
             if (mode === 'rect' || mode === 'square') {
                 const pos = eventToGrid(evt);
                 if (!pending.length) {
@@ -526,19 +1148,26 @@ window.MathBoardGeometry = (function () {
                     return;
                 }
                 const first = pending[0];
-                const made = mode === 'rect' ? addRect(first, pos) : addSquare(first, pos);
+                let made = false;
+                if (mode === 'rect') made = addRect(first, pos);
+                else if (squareMode === 'side') made = addSquareSide(first, pos);
+                else made = addSquareDiag(first, pos);
                 if (made) {
                     pending = [];
                     changed();
                 } else {
-                    hint.textContent = mode === 'rect'
-                        ? 'Нужны две разные вершины по ширине и высоте.'
-                        : 'Нужны две разные вершины, и квадрат должен помещаться в сетку.';
+                    notice = mode === 'square' && squareMode === 'side'
+                        ? 'Квадрат не помещается в поле. Выбери другую сторону.'
+                        : 'Нужны две разные вершины.';
+                    render();
                 }
                 return;
             }
-
-            if (!pointId) return;
+            if (!pointId) {
+                notice = 'Сначала нажми на точку.';
+                render();
+                return;
+            }
             if (mode === 'segment') {
                 if (!pending.length) {
                     pending = [pointId];
@@ -555,7 +1184,6 @@ window.MathBoardGeometry = (function () {
                 changed();
                 return;
             }
-
             if (mode === 'triangle') {
                 if (pending.indexOf(pointId) >= 0) return;
                 pending.push(pointId);
@@ -569,8 +1197,25 @@ window.MathBoardGeometry = (function () {
             }
         });
 
+        svg.addEventListener('pointerdown', function (evt) {
+            if (panMode) {
+                startPan(evt);
+                return;
+            }
+            if (mode !== 'select' || !selection) return;
+            const target = evt.target;
+            if (!target || !target.closest) return;
+            const selectedShapeId = selection.type === 'shape' ? shapeIdFromEvent(evt) : null;
+            const selectedSegmentId = selection.type === 'segment' ? segmentIdFromEvent(evt) : null;
+            if ((selection.type === 'shape' && selectedShapeId === selection.id) ||
+                (selection.type === 'segment' && selectedSegmentId === selection.id)) {
+                startMove(evt);
+            }
+        });
+
         svg.addEventListener('pointermove', function (evt) {
-            if (!pending.length || mode === 'point' || mode === 'label') return;
+            if (drag || panDrag || panMode) return;
+            if (!pending.length || mode === 'point' || mode === 'label' || mode === 'select') return;
             const pid = (mode === 'segment' || mode === 'triangle') ? pointIdFromEvent(evt) : null;
             const point = pid ? findPoint(pid) : null;
             previewPos = point || eventToGrid(evt);
@@ -601,8 +1246,7 @@ window.MathBoardGeometry = (function () {
         labelEditor.addEventListener('mousedown', function (evt) { evt.stopPropagation(); });
         labelEditor.addEventListener('touchstart', function (evt) { evt.stopPropagation(); }, { passive: false });
 
-        // Внутренние взаимодействия не должны перетаскивать элемент доски;
-        // для перемещения виджета остаётся ручка .geo-drag.
+        // Внутренние действия не перетаскивают элемент доски; для этого есть ручка .geo-drag.
         root.addEventListener('mousedown', function (evt) {
             if (!evt.target.closest('.geo-drag')) evt.stopPropagation();
         });
@@ -610,14 +1254,20 @@ window.MathBoardGeometry = (function () {
             if (!evt.target.closest('.geo-drag')) evt.stopPropagation();
         }, { passive: false });
 
+        applyZoom(1);
         render();
 
         return {
             getData: function () {
                 return {
-                    points: state.points.map(function (p) { return { id: p.id, x: p.x, y: p.y, label: p.label }; }),
-                    shapes: state.shapes.map(function (s) { return { type: s.type, pts: s.pts.slice() }; }),
-                    segments: state.segments.map(function (s) { return { a: s.a, b: s.b }; })
+                    v: 2,
+                    points: state.points.map(function (p) {
+                        return { id: p.id, x: p.x, y: p.y, label: p.label, labelVisible: p.labelVisible, derived: p.derived };
+                    }),
+                    shapes: state.shapes.map(function (s) {
+                        return { id: s.id, type: s.type, pts: s.pts.slice(), construction: s.construction || '' };
+                    }),
+                    segments: state.segments.map(function (s) { return { id: s.id, a: s.a, b: s.b }; })
                 };
             }
         };

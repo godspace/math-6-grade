@@ -23,7 +23,7 @@
 
     const BOARD_SRC = '../trainers/fractions/math_board.html';
     const WAIT_MS = 600;    // > debounce 400 мс в scheduleSave()
-    const GUARD_MS = 15000; // страховка от зависшего iframe
+    const GUARD_MS = 30000; // страховка от зависшего iframe (теперь включает геометрию)
 
     const log = document.getElementById('log');
     const frame = document.getElementById('board');
@@ -385,6 +385,86 @@
             const restoredDel = restoredGraph ? restoredGraph.querySelector('.delete-btn') : null;
             if (restoredDel) restoredDel.click();
             await wait(WAIT_MS);
+        }
+
+        // 14. Геометрия: квадрат по стороне, диагонали, выделение и независимая копия
+        clickPalette(doc, 'geometry');
+        await wait(WAIT_MS);
+        const geoItem = doc.querySelector('.board-item[data-type="geometry"]');
+        check('Геометрия добавлена', !!geoItem);
+        if (geoItem) {
+            const geoSvg = geoItem.querySelector('.geo-svg');
+            const geoBox = geoSvg ? geoSvg.getBoundingClientRect() : null;
+            const geoClick = (gx, gy) => {
+                if (!geoSvg || !geoBox) return;
+                geoSvg.dispatchEvent(new win.MouseEvent('click', {
+                    bubbles: true,
+                    clientX: geoBox.left + (20 + gx * 36) / 1120 * geoBox.width,
+                    clientY: geoBox.top + (740 - gy * 36) / 760 * geoBox.height
+                }));
+            };
+            const geoPoint = (id) => {
+                const el = geoItem.querySelector('.geo-point-group[data-point-id="' + id + '"] circle');
+                if (el) el.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+            };
+            const geoTool = (tool) => {
+                const btn = geoItem.querySelector('.geo-tool[data-tool="' + tool + '"]');
+                if (btn) btn.click();
+            };
+            if (geoBox) {
+                geoTool('square');
+                geoClick(0, 0);
+                geoClick(6, 0);
+                await wait(WAIT_MS);
+                check('Геометрия: квадрат по стороне построен',
+                    geoItem.querySelectorAll('.geo-shape').length === 1 &&
+                        geoItem.querySelectorAll('.geo-point-group').length === 4,
+                    'shapes=' + geoItem.querySelectorAll('.geo-shape').length +
+                        ' points=' + geoItem.querySelectorAll('.geo-point-group').length);
+
+                geoTool('segment');
+                geoPoint(1); geoPoint(3); geoPoint(2); geoPoint(4);
+                await wait(WAIT_MS);
+                check('Геометрия: диагонали дали точку пересечения',
+                    geoItem.querySelectorAll('.geo-point-group').length === 5,
+                    'points=' + geoItem.querySelectorAll('.geo-point-group').length);
+
+                geoTool('triangle');
+                geoPoint(1); geoPoint(2); geoPoint(5);
+                geoPoint(2); geoPoint(3); geoPoint(5);
+                geoPoint(3); geoPoint(4); geoPoint(5);
+                geoPoint(4); geoPoint(1); geoPoint(5);
+                await wait(WAIT_MS);
+                check('Геометрия: треугольники без подсказок площади',
+                    geoItem.querySelectorAll('.geo-shape').length === 5 &&
+                        geoItem.querySelectorAll('.geo-measure.is-area, .geo-measure.is-triangle').length === 0,
+                    'shapes=' + geoItem.querySelectorAll('.geo-shape').length +
+                        ' areas=' + geoItem.querySelectorAll('.geo-measure.is-area, .geo-measure.is-triangle').length);
+
+                geoTool('select');
+                const triangle = geoItem.querySelector('.geo-shape[data-shape-id="2"]');
+                if (triangle) triangle.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+                await wait(100);
+                const copyBtn = geoItem.querySelector('[data-geo-action="copy"]');
+                if (copyBtn) copyBtn.click();
+                await wait(WAIT_MS);
+                check('Геометрия: независимая копия треугольника',
+                    geoItem.querySelectorAll('.geo-shape').length === 6 &&
+                        geoItem.querySelectorAll('.geo-point-group').length === 8,
+                    'shapes=' + geoItem.querySelectorAll('.geo-shape').length +
+                        ' points=' + geoItem.querySelectorAll('.geo-point-group').length);
+
+                const geoData = win.serializeBoard().items.find(it => it.type === 'geometry');
+                check('Геометрия: geoData v2 сохранён',
+                    !!geoData && !!geoData.geoData && geoData.geoData.v === 2 &&
+                        Array.isArray(geoData.geoData.shapes) && geoData.geoData.shapes.length === 6,
+                    geoData ? 'v=' + geoData.geoData.v + ' shapes=' + (geoData.geoData.shapes || []).length : 'нет geoData');
+            }
+
+            const geoDel = geoItem.querySelector('.delete-btn');
+            if (geoDel) geoDel.click();
+            await wait(WAIT_MS);
+            check('Геометрия удаляется', countItems(doc) === 3, 'items=' + countItems(doc));
         }
     }
 
