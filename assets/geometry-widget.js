@@ -18,18 +18,20 @@ window.MathBoardGeometry = (function () {
         ['select', 'Выбор', 'Выбрать фигуру, отрезок или точку'],
         ['rect', 'Прямоугольник', 'Прямоугольник по двум противоположным углам'],
         ['square', 'Квадрат', 'Квадрат по стороне или по диагонали'],
-        ['point', 'Точка', 'Поставить точку на клетку'],
+        ['point', 'Точка', 'Поставить точку на клетку или на отрезок'],
         ['segment', 'Отрезок', 'Соединить две точки отрезком'],
         ['triangle', 'Треугольник', 'Треугольник по трём точкам'],
+        ['polygon', 'Многоугольник', 'Многоугольник по готовым точкам: от 3 до 8 вершин'],
         ['label', 'Подпись', 'Подписать или переименовать точку']
     ];
 
     const HINTS = {
         select: 'Выбор: нажми на фигуру, отрезок или точку.',
         rect: 'Прямоугольник: нажми на два противоположных угла.',
-        point: 'Точка: нажми на клетку — появится точка.',
+        point: 'Точка: нажми на клетку или на отрезок — точка прилипнет к нему.',
         segment: 'Отрезок: нажми на первую точку, затем на вторую.',
         triangle: 'Треугольник: нажми на три точки — он появится сам.',
+        polygon: 'Многоугольник: нажми на вершины по порядку. Закончить — нажми на первую точку.',
         label: 'Подпись: нажми на точку и введи букву.'
     };
 
@@ -83,17 +85,29 @@ window.MathBoardGeometry = (function () {
             }
             if (label) usedLabels.add(label);
             idMap.set(oldId, id);
+            const rawAttach = raw.attach;
+            let attach = null;
+            if (rawAttach && (rawAttach.kind === 'segment' || rawAttach.kind === 'shape')) {
+                attach = {
+                    kind: rawAttach.kind,
+                    id: rawAttach.id,
+                    edge: Number(rawAttach.edge) || 0,
+                    t: clamp(Number(rawAttach.t) || 0, 0, 1)
+                };
+            }
             points.push({
                 id: id,
                 x: clamp(x, 0, COLS),
                 y: clamp(y, 0, ROWS),
                 label: label,
                 labelVisible: raw.labelVisible !== undefined ? !!raw.labelVisible : !!label,
-                derived: !!raw.derived
+                derived: !!raw.derived,
+                attach: attach
             });
         });
 
         const segments = [];
+        const segmentIdMap = new Map();
         const rawSegments = data && Array.isArray(data.segments) ? data.segments : [];
         rawSegments.forEach(function (raw) {
             if (!raw) return;
@@ -101,34 +115,64 @@ window.MathBoardGeometry = (function () {
             const b = idMap.get(String(raw.b));
             if (!a || !b || a === b) return;
             if (segments.some(function (s) { return (s.a === a && s.b === b) || (s.a === b && s.b === a); })) return;
-            segments.push({ id: segments.length + 1, a: a, b: b });
+            let id = raw.id !== undefined && Number.isFinite(Number(raw.id)) ? Number(raw.id) : null;
+            if (id === null || segments.some(function (s) { return s.id === id; })) {
+                id = segments.length + 1;
+                while (segments.some(function (s) { return s.id === id; })) id++;
+            }
+            if (raw.id !== undefined) segmentIdMap.set(String(raw.id), id);
+            segments.push({ id: id, a: a, b: b });
         });
 
         const shapes = [];
+        const shapeIdMap = new Map();
         const rawShapes = data && Array.isArray(data.shapes) ? data.shapes : [];
         rawShapes.forEach(function (raw) {
             if (!raw || !Array.isArray(raw.pts)) return;
-            if (raw.type !== 'rect' && raw.type !== 'square' && raw.type !== 'triangle') return;
+            if (raw.type !== 'rect' && raw.type !== 'square' && raw.type !== 'triangle' && raw.type !== 'polygon') return;
+            if (raw.type === 'polygon' && (raw.pts.length < 3 || raw.pts.length > 8)) return;
             const need = raw.type === 'triangle' ? 3 : 4;
-            if (raw.pts.length !== need) return;
+            if (raw.type !== 'polygon' && raw.pts.length !== need) return;
             const ids = raw.pts.map(function (id) { return idMap.get(String(id)); });
             if (ids.some(function (id) { return !id; })) return;
+            let id = raw.id !== undefined && Number.isFinite(Number(raw.id)) ? Number(raw.id) : null;
+            if (id === null || shapes.some(function (s) { return s.id === id; })) {
+                id = shapes.length + 1;
+                while (shapes.some(function (s) { return s.id === id; })) id++;
+            }
+            if (raw.id !== undefined) shapeIdMap.set(String(raw.id), id);
             shapes.push({
-                id: shapes.length + 1,
+                id: id,
                 type: raw.type,
                 pts: ids,
                 construction: raw.construction || (raw.type === 'square' ? 'diagonal' : '')
             });
         });
 
+        points.forEach(function (point) {
+            if (!point.attach) return;
+            if (point.attach.kind === 'segment') {
+                const mapped = segmentIdMap.get(String(point.attach.id));
+                point.attach.id = mapped === undefined ? null : mapped;
+            } else if (point.attach.kind === 'shape') {
+                const mapped = shapeIdMap.get(String(point.attach.id));
+                point.attach.id = mapped === undefined ? null : mapped;
+            }
+            if (point.attach.id === null) point.attach = null;
+        });
+
+        const maxSegmentId = segments.reduce(function (max, s) { return Math.max(max, s.id); }, 0);
+        const maxShapeId = shapes.reduce(function (max, s) { return Math.max(max, s.id); }, 0);
+
         return {
             v: 2,
+            labelsVisible: !(data && data.labelsVisible === false),
             points: points,
             segments: segments,
             shapes: shapes,
             nextPointId: points.length + 1,
-            nextSegmentId: segments.length + 1,
-            nextShapeId: shapes.length + 1
+            nextSegmentId: maxSegmentId + 1,
+            nextShapeId: maxShapeId + 1
         };
     }
 
@@ -286,11 +330,18 @@ window.MathBoardGeometry = (function () {
         panBtn.dataset.geoView = 'pan';
         panBtn.textContent = 'Двигать поле';
         panBtn.title = 'Перемещать поле, не рисуя';
+        const labelsBtn = document.createElement('button');
+        labelsBtn.type = 'button';
+        labelsBtn.className = 'geo-view-btn';
+        labelsBtn.dataset.geoView = 'labels';
+        labelsBtn.textContent = 'Подписи';
+        labelsBtn.title = 'Показать или скрыть буквы точек';
         viewControls.appendChild(zoomOutBtn);
         viewControls.appendChild(zoomLabel);
         viewControls.appendChild(zoomInBtn);
         viewControls.appendChild(fitBtn);
         viewControls.appendChild(panBtn);
+        viewControls.appendChild(labelsBtn);
         root.appendChild(viewControls);
 
         const hint = document.createElement('div');
@@ -333,7 +384,8 @@ window.MathBoardGeometry = (function () {
                 y: clamp(y, 0, ROWS),
                 label: actualLabel,
                 labelVisible: visible,
-                derived: !!opts.derived
+                derived: !!opts.derived,
+                attach: null
             };
             state.points.push(point);
             return point.id;
@@ -349,6 +401,117 @@ window.MathBoardGeometry = (function () {
 
         function pointUsedByAnything(id) {
             return pointUsedByShape(id) || pointUsedBySegment(id);
+        }
+
+        function closestOnSegment(a, b, p) {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len2 = dx * dx + dy * dy;
+            if (len2 < 1e-12) return { x: a.x, y: a.y, t: 0, dist: Math.hypot(p.x - a.x, p.y - a.y) };
+            const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0, 1);
+            const x = a.x + t * dx;
+            const y = a.y + t * dy;
+            return { x: x, y: y, t: t, dist: Math.hypot(p.x - x, p.y - y) };
+        }
+
+        function nearestAttachment(pos) {
+            const threshold = 0.38;
+            let best = null;
+            function consider(x, y, t, dist, kind, id, edge) {
+                if (dist > threshold) return;
+                if (best && dist >= best.dist) return;
+                best = { x: x, y: y, t: t, dist: dist, kind: kind, id: id, edge: edge || 0 };
+            }
+            state.segments.forEach(function (seg) {
+                const a = findPoint(seg.a);
+                const b = findPoint(seg.b);
+                if (!a || !b) return;
+                const nearPoint = closestOnSegment(a, b, pos);
+                consider(nearPoint.x, nearPoint.y, nearPoint.t, nearPoint.dist, 'segment', seg.id, 0);
+            });
+            state.shapes.forEach(function (shape) {
+                const pts = shape.pts.map(findPoint).filter(Boolean);
+                if (pts.length < 2) return;
+                for (let i = 0; i < pts.length; i++) {
+                    const a = pts[i];
+                    const b = pts[(i + 1) % pts.length];
+                    const nearPoint = closestOnSegment(a, b, pos);
+                    consider(nearPoint.x, nearPoint.y, nearPoint.t, nearPoint.dist, 'shape', shape.id, i);
+                }
+            });
+            if (!best) return null;
+            if (Math.abs(best.t - 0.5) < 0.06) best.t = 0.5;
+            if (best.t === 0.5) {
+                if (best.kind === 'segment') {
+                    const seg = findSegment(best.id);
+                    const a = seg && findPoint(seg.a);
+                    const b = seg && findPoint(seg.b);
+                    if (a && b) { best.x = (a.x + b.x) / 2; best.y = (a.y + b.y) / 2; }
+                } else {
+                    const shape = findShape(best.id);
+                    const pts = shape ? shape.pts.map(findPoint).filter(Boolean) : [];
+                    const a = pts[best.edge];
+                    const b = pts[(best.edge + 1) % pts.length];
+                    if (a && b) { best.x = (a.x + b.x) / 2; best.y = (a.y + b.y) / 2; }
+                }
+                best.t = 0.5;
+            }
+            return {
+                kind: best.kind,
+                id: best.id,
+                edge: best.edge,
+                t: best.t,
+                x: best.x,
+                y: best.y
+            };
+        }
+
+        function updateAttachment(point) {
+            if (!point || !point.attach) return;
+            const attach = point.attach;
+            if (attach.kind === 'segment') {
+                const seg = findSegment(attach.id);
+                const a = seg && findPoint(seg.a);
+                const b = seg && findPoint(seg.b);
+                if (!a || !b) { point.attach = null; return; }
+                point.x = a.x + (b.x - a.x) * attach.t;
+                point.y = a.y + (b.y - a.y) * attach.t;
+            } else if (attach.kind === 'shape') {
+                const shape = findShape(attach.id);
+                const pts = shape ? shape.pts.map(findPoint).filter(Boolean) : [];
+                if (pts.length < 2) { point.attach = null; return; }
+                const edge = ((attach.edge % pts.length) + pts.length) % pts.length;
+                const a = pts[edge];
+                const b = pts[(edge + 1) % pts.length];
+                point.x = a.x + (b.x - a.x) * attach.t;
+                point.y = a.y + (b.y - a.y) * attach.t;
+            }
+        }
+
+        function refreshAttachments() {
+            state.points.forEach(function (point) {
+                if (point.attach) updateAttachment(point);
+            });
+        }
+
+        function shapeHasAttachedUsed(shape) {
+            return state.points.some(function (point) {
+                return point.attach && point.attach.kind === 'shape' &&
+                    point.attach.id === shape.id && pointUsedByAnything(point.id);
+            });
+        }
+
+        function segmentHasAttachedUsed(seg) {
+            return state.points.some(function (point) {
+                return point.attach && point.attach.kind === 'segment' &&
+                    point.attach.id === seg.id && pointUsedByAnything(point.id);
+            });
+        }
+
+        function detachParent(kind, id) {
+            state.points.forEach(function (point) {
+                if (point.attach && point.attach.kind === kind && point.attach.id === id) point.attach = null;
+            });
         }
 
         function segmentIntersection(a, b, c, d) {
@@ -473,7 +636,32 @@ window.MathBoardGeometry = (function () {
             return true;
         }
 
+        function polygonSelfIntersects(ids) {
+            const pts = ids.map(findPoint);
+            if (pts.some(function (p) { return !p; }) || pts.length < 4) return false;
+            for (let i = 0; i < pts.length; i++) {
+                const a = pts[i];
+                const b = pts[(i + 1) % pts.length];
+                for (let j = i + 1; j < pts.length; j++) {
+                    if (j === i || (j + 1) % pts.length === i || (i + 1) % pts.length === j) continue;
+                    const c = pts[j];
+                    const d = pts[(j + 1) % pts.length];
+                    if (segmentIntersection(a, b, c, d)) return true;
+                }
+            }
+            return false;
+        }
+
+        function addPolygon(ids) {
+            const unique = Array.from(new Set(ids));
+            if (unique.length < 3 || unique.length > 8) return false;
+            if (polygonSelfIntersects(unique)) return false;
+            state.shapes.push({ id: state.nextShapeId++, type: 'polygon', pts: unique, construction: 'vertices' });
+            return true;
+        }
+
         function shapeIndependent(shape) {
+            if (shapeHasAttachedUsed(shape)) return false;
             return shape.pts.every(function (pid) {
                 const inOtherShape = state.shapes.some(function (s) {
                     return s.id !== shape.id && s.pts.indexOf(pid) >= 0;
@@ -499,7 +687,7 @@ window.MathBoardGeometry = (function () {
         }
 
         function segmentIndependent(seg) {
-            if (segmentHasUsedDerived(seg)) return false;
+            if (segmentHasUsedDerived(seg) || segmentHasAttachedUsed(seg)) return false;
             return [seg.a, seg.b].every(function (pid) {
                 const inShape = state.shapes.some(function (s) { return s.pts.indexOf(pid) >= 0; });
                 const inOther = state.segments.some(function (s) {
@@ -541,6 +729,7 @@ window.MathBoardGeometry = (function () {
             if (!shape) return 'фигура';
             if (shape.type === 'triangle') return 'треугольник';
             if (shape.type === 'square') return 'квадрат';
+            if (shape.type === 'polygon') return 'многоугольник';
             return 'прямоугольник';
         }
 
@@ -664,6 +853,7 @@ window.MathBoardGeometry = (function () {
                 item.point.x = item.x;
                 item.point.y = item.y;
             });
+            refreshAttachments();
             if (selection.type === 'segment') refreshDerivedPoints();
             changed();
         }
@@ -683,6 +873,7 @@ window.MathBoardGeometry = (function () {
                 const shape = findShape(selection.id);
                 if (!shape) return;
                 const candidates = shape.pts.slice();
+                detachParent('shape', shape.id);
                 state.shapes = state.shapes.filter(function (s) { return s.id !== shape.id; });
                 cleanupPoints(candidates);
                 refreshDerivedPoints();
@@ -694,6 +885,7 @@ window.MathBoardGeometry = (function () {
                     return;
                 }
                 const candidates = [seg.a, seg.b];
+                detachParent('segment', seg.id);
                 state.segments = state.segments.filter(function (s) { return s.id !== seg.id; });
                 cleanupPoints(candidates);
                 refreshDerivedPoints();
@@ -758,6 +950,7 @@ window.MathBoardGeometry = (function () {
                     item.point.x = item.x + dx;
                     item.point.y = item.y + dy;
                 });
+                refreshAttachments();
                 drag.moved = true;
                 render();
             };
@@ -796,13 +989,21 @@ window.MathBoardGeometry = (function () {
             return null;
         }
 
-        function eventToGrid(evt) {
+        function eventToGridRaw(evt) {
             const rect = svg.getBoundingClientRect();
             const px = (evt.clientX - rect.left) * VB_W / rect.width;
             const py = (evt.clientY - rect.top) * VB_H / rect.height;
             return {
-                x: clamp(Math.round((px - OX) / CELL), 0, COLS),
-                y: clamp(Math.round((OY - py) / CELL), 0, ROWS)
+                x: clamp((px - OX) / CELL, 0, COLS),
+                y: clamp((OY - py) / CELL, 0, ROWS)
+            };
+        }
+
+        function eventToGrid(evt) {
+            const pos = eventToGridRaw(evt);
+            return {
+                x: clamp(Math.round(pos.x), 0, COLS),
+                y: clamp(Math.round(pos.y), 0, ROWS)
             };
         }
 
@@ -834,7 +1035,8 @@ window.MathBoardGeometry = (function () {
             const svgPoints = pts.map(function (p) { return svgX(p.x) + ',' + svgY(p.y); }).join(' ');
             const selected = selection && selection.type === 'shape' && selection.id === shape.id ? ' is-selected' : '';
             let html = '<polygon points="' + svgPoints + '" class="geo-shape ' +
-                (shape.type === 'triangle' ? 'geo-shape-triangle' : 'geo-shape-rect') + selected +
+                (shape.type === 'triangle' ? 'geo-shape-triangle' :
+                    (shape.type === 'polygon' ? 'geo-shape-polygon' : 'geo-shape-rect')) + selected +
                 '" data-shape-id="' + shape.id + '"></polygon>';
             if (shape.type === 'rect') {
                 const xs = pts.map(function (p) { return svgX(p.x); });
@@ -894,7 +1096,7 @@ window.MathBoardGeometry = (function () {
                 html += '<g class="geo-point-group' + selected + '" data-point-id="' + p.id + '">' +
                     '<circle cx="' + x + '" cy="' + y + '" r="22" class="geo-point-hit"></circle>' +
                     '<circle cx="' + x + '" cy="' + y + '" r="4" class="geo-point"></circle>';
-                if (p.label && p.labelVisible) {
+                if (state.labelsVisible && p.label && p.labelVisible) {
                     html += '<text x="' + (x + 7) + '" y="' + (y - 7) + '" class="geo-point-label" data-point-id="' + p.id + '">' + esc(p.label) + '</text>';
                 }
                 html += '</g>';
@@ -934,6 +1136,11 @@ window.MathBoardGeometry = (function () {
                     return '<line x1="' + svgX(p.x) + '" y1="' + svgY(p.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
                 }).join('');
             }
+            if (mode === 'polygon') {
+                const p = findPoint(pending[pending.length - 1]);
+                if (!p) return '';
+                return '<line x1="' + svgX(p.x) + '" y1="' + svgY(p.y) + '" x2="' + svgX(previewPos.x) + '" y2="' + svgY(previewPos.y) + '" class="geo-preview"></line>';
+            }
             return '';
         }
 
@@ -968,6 +1175,12 @@ window.MathBoardGeometry = (function () {
                 }
                 return;
             }
+            if (mode === 'polygon') {
+                hint.textContent = pending.length
+                    ? 'Нажимай следующие вершины. Закончить — нажми на первую точку.'
+                    : HINTS.polygon;
+                return;
+            }
             if (pending.length === 1 && mode === 'rect') hint.textContent = 'Теперь нажми на противоположный угол.';
             else if (pending.length === 1 && mode === 'segment') hint.textContent = 'Теперь нажми на вторую точку.';
             else if (pending.length === 2 && mode === 'triangle') hint.textContent = 'Осталось выбрать третью точку.';
@@ -978,6 +1191,8 @@ window.MathBoardGeometry = (function () {
         function render() {
             root.classList.toggle('is-select', mode === 'select');
             root.classList.toggle('is-pan', panMode);
+            labelsBtn.classList.toggle('is-active', state.labelsVisible);
+            labelsBtn.setAttribute('aria-pressed', state.labelsVisible ? 'true' : 'false');
             Object.keys(toolButtons).forEach(function (key) {
                 toolButtons[key].classList.toggle('is-active', key === mode);
                 toolButtons[key].setAttribute('aria-pressed', key === mode ? 'true' : 'false');
@@ -1118,6 +1333,12 @@ window.MathBoardGeometry = (function () {
             notice = panMode ? 'Тяни поле, чтобы двигать его. Рисование выключено.' : '';
             render();
         });
+        labelsBtn.addEventListener('click', function () {
+            state.labelsVisible = !state.labelsVisible;
+            labelsBtn.classList.toggle('is-active', state.labelsVisible);
+            labelsBtn.setAttribute('aria-pressed', state.labelsVisible ? 'true' : 'false');
+            changed();
+        });
 
         svg.addEventListener('click', function (evt) {
             if (suppressClick || panMode) return;
@@ -1134,6 +1355,28 @@ window.MathBoardGeometry = (function () {
                 return;
             }
             if (mode === 'point') {
+                const raw = eventToGridRaw(evt);
+                const attachment = nearestAttachment(raw);
+                if (attachment) {
+                    if (state.points.some(function (p) {
+                        return Math.hypot(p.x - attachment.x, p.y - attachment.y) < 0.15;
+                    })) {
+                        notice = 'Здесь уже есть точка.';
+                        render();
+                        return;
+                    }
+                    const id = addPoint(attachment.x, attachment.y);
+                    const point = findPoint(id);
+                    point.attach = {
+                        kind: attachment.kind,
+                        id: attachment.id,
+                        edge: attachment.edge,
+                        t: attachment.t
+                    };
+                    notice = attachment.t === 0.5 ? 'Точка на середине.' : 'Точка привязана к стороне.';
+                    changed();
+                    return;
+                }
                 const pos = eventToGrid(evt);
                 if (state.points.some(function (p) { return p.x === pos.x && p.y === pos.y; })) return;
                 addPoint(pos.x, pos.y);
@@ -1194,6 +1437,41 @@ window.MathBoardGeometry = (function () {
                 } else {
                     render();
                 }
+                return;
+            }
+            if (mode === 'polygon') {
+                if (!pending.length) {
+                    pending = [pointId];
+                    render();
+                    return;
+                }
+                if (pending[0] === pointId && pending.length >= 3) {
+                    if (addPolygon(pending.slice())) {
+                        pending = [];
+                        changed();
+                    } else {
+                        notice = 'Стороны многоугольника не должны пересекаться.';
+                        render();
+                    }
+                    return;
+                }
+                if (pending[0] === pointId) {
+                    notice = 'Для многоугольника нужно ещё ' + (3 - pending.length) + ' вершин.';
+                    render();
+                    return;
+                }
+                if (pending.indexOf(pointId) >= 0) {
+                    notice = 'Эта вершина уже выбрана.';
+                    render();
+                    return;
+                }
+                if (pending.length >= 8) {
+                    notice = 'В многоугольнике не больше 8 вершин.';
+                    render();
+                    return;
+                }
+                pending.push(pointId);
+                render();
             }
         });
 
@@ -1216,7 +1494,7 @@ window.MathBoardGeometry = (function () {
         svg.addEventListener('pointermove', function (evt) {
             if (drag || panDrag || panMode) return;
             if (!pending.length || mode === 'point' || mode === 'label' || mode === 'select') return;
-            const pid = (mode === 'segment' || mode === 'triangle') ? pointIdFromEvent(evt) : null;
+            const pid = (mode === 'segment' || mode === 'triangle' || mode === 'polygon') ? pointIdFromEvent(evt) : null;
             const point = pid ? findPoint(pid) : null;
             previewPos = point || eventToGrid(evt);
             render();
@@ -1256,13 +1534,20 @@ window.MathBoardGeometry = (function () {
 
         applyZoom(1);
         render();
+        canvasWrap.scrollLeft = 0;
+        canvasWrap.scrollTop = canvasWrap.scrollHeight;
 
         return {
             getData: function () {
                 return {
                     v: 2,
+                    labelsVisible: state.labelsVisible,
                     points: state.points.map(function (p) {
-                        return { id: p.id, x: p.x, y: p.y, label: p.label, labelVisible: p.labelVisible, derived: p.derived };
+                        return {
+                            id: p.id, x: p.x, y: p.y, label: p.label, labelVisible: p.labelVisible,
+                            derived: p.derived,
+                            attach: p.attach ? { kind: p.attach.kind, id: p.attach.id, edge: p.attach.edge, t: p.attach.t } : null
+                        };
                     }),
                     shapes: state.shapes.map(function (s) {
                         return { id: s.id, type: s.type, pts: s.pts.slice(), construction: s.construction || '' };

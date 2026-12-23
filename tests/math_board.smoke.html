@@ -396,11 +396,12 @@
             const geoSvg = geoItem.querySelector('.geo-svg');
             const geoBox = geoSvg ? geoSvg.getBoundingClientRect() : null;
             const geoClick = (gx, gy) => {
-                if (!geoSvg || !geoBox) return;
+                if (!geoSvg) return;
+                const box = geoSvg.getBoundingClientRect();
                 geoSvg.dispatchEvent(new win.MouseEvent('click', {
                     bubbles: true,
-                    clientX: geoBox.left + (20 + gx * 36) / 1120 * geoBox.width,
-                    clientY: geoBox.top + (740 - gy * 36) / 760 * geoBox.height
+                    clientX: box.left + (20 + gx * 36) / 1120 * box.width,
+                    clientY: box.top + (740 - gy * 36) / 760 * box.height
                 }));
             };
             const geoPoint = (id) => {
@@ -441,6 +442,18 @@
                     'shapes=' + geoItem.querySelectorAll('.geo-shape').length +
                         ' areas=' + geoItem.querySelectorAll('.geo-measure.is-area, .geo-measure.is-triangle').length);
 
+                const labelsBtn = geoItem.querySelector('[data-geo-view="labels"]');
+                const labelsBefore = geoItem.querySelectorAll('.geo-point-label').length;
+                if (labelsBtn) labelsBtn.click();
+                await wait(100);
+                const labelsHidden = geoItem.querySelectorAll('.geo-point-label').length;
+                if (labelsBtn) labelsBtn.click();
+                await wait(100);
+                const labelsBack = geoItem.querySelectorAll('.geo-point-label').length;
+                check('Геометрия: подписи скрываются и возвращаются',
+                    labelsBefore > 0 && labelsHidden === 0 && labelsBack === labelsBefore,
+                    'before=' + labelsBefore + ' hidden=' + labelsHidden + ' back=' + labelsBack);
+
                 geoTool('select');
                 const triangle = geoItem.querySelector('.geo-shape[data-shape-id="2"]');
                 if (triangle) triangle.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
@@ -459,6 +472,22 @@
                     !!geoData && !!geoData.geoData && geoData.geoData.v === 2 &&
                         Array.isArray(geoData.geoData.shapes) && geoData.geoData.shapes.length === 6,
                     geoData ? 'v=' + geoData.geoData.v + ' shapes=' + (geoData.geoData.shapes || []).length : 'нет geoData');
+
+                geoTool('point');
+                geoClick(0, 3);
+                await wait(100);
+                check('Геометрия: точка привязывается к стороне',
+                    geoItem.querySelectorAll('.geo-point-group').length === 9 &&
+                        /середине/.test(geoItem.querySelector('.geo-hint').textContent),
+                    'points=' + geoItem.querySelectorAll('.geo-point-group').length +
+                        ' hint=' + geoItem.querySelector('.geo-hint').textContent);
+
+                geoTool('polygon');
+                geoPoint(1); geoPoint(2); geoPoint(3); geoPoint(4); geoPoint(1);
+                await wait(100);
+                check('Геометрия: многоугольник строится по точкам',
+                    geoItem.querySelectorAll('.geo-shape').length === 7,
+                    'shapes=' + geoItem.querySelectorAll('.geo-shape').length);
             }
 
             const geoDel = geoItem.querySelector('.delete-btn');
